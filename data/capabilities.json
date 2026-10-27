@@ -1,0 +1,4926 @@
+{
+  "apparmor_parser": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-Q",
+        "parse and check without loading. A profile that fails to compile is better found here than by the process it was meant to confine"
+      ]
+    ],
+    "caps": [
+      [
+        "Enforcing, or only pretending to",
+        [
+          [
+            "apparmor_parser -r /etc/apparmor.d/<profile>",
+            "load or reload"
+          ],
+          [
+            "apparmor_parser -Q /etc/apparmor.d/<profile>",
+            "parse without loading — a syntax check"
+          ],
+          [
+            "cat /sys/kernel/security/apparmor/profiles",
+            "what is loaded, and in which mode"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "arp": {
+    "name": "ARP cache tool",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "superseded",
+      "by": [
+        "ip neigh"
+      ],
+      "swap": "reflag",
+      "gains": "IPv6 neighbours, which `arp` cannot represent at all: ARP is an IPv4-only protocol, IPv6 uses NDP instead, and `ip neigh` reads both through the one command. (In this lab, where `arp` is a BusyBox applet, `arp -6` answers `unrecognized option: 6`.) Also the NUD state per entry — `REACHABLE`, `STALE`, `FAILED` — which is the field that says whether resolution is working or silently stale, and `ip monitor neigh` to watch it change",
+      "instead": [
+        [
+          "arp -an",
+          "ip neigh"
+        ],
+        [
+          "arp -d 10.0.0.1",
+          "ip neigh del 10.0.0.1 dev eth0"
+        ],
+        [
+          "arp -s <ip> <mac>",
+          "ip neigh add <ip> lladdr <mac> dev <dev> nud permanent"
+        ]
+      ],
+      "why": "reads `/proc/net/arp`, a file with one address column and no address family — so no implementation of `arp` can show an IPv6 neighbour, whether it is net-tools or, as in this lab, a BusyBox applet. `ip neigh` reads netlink instead, and covers ARP and NDP through one command",
+      "evidence": [
+        {
+          "field": "gains",
+          "cmd": "arp -6",
+          "expect": [
+            "unrecognized option: 6"
+          ]
+        }
+      ]
+    },
+    "caps": [
+      [
+        "Recognise it in old runbooks",
+        [
+          [
+            "arp -an",
+            "the cache, read from /proc/net/arp — not netlink, which is why it can disagree with ip neigh"
+          ],
+          [
+            "arp -d <ip>",
+            "delete an entry"
+          ],
+          [
+            "arp -s <ip> <mac>",
+            "a static entry"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "arp -n",
+        "why": "the old tool. `-n` = numeric, don't reverse-resolve",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      }
+    ]
+  },
+  "arping": {
+    "name": "ARP ping",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-I <dev>",
+        "which interface to ARP from. ARP is link-local, so there is no route lookup to fall back on and this is not optional"
+      ],
+      [
+        "-D",
+        "duplicate address detection — ask whether anyone else already answers for this IP, before you assign it"
+      ]
+    ],
+    "caps": [
+      [
+        "Reachability below IP",
+        [
+          [
+            "arping -I <dev> -c 3 <ip>",
+            "proves wire and neighbour work when routing does not"
+          ],
+          [
+            "arping -D -I <dev> <ip>",
+            "duplicate address detection — is someone else already using it"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "arping -c 1 <ip>",
+        "why": "ARP-level reachability: **layer 2 only, no IP involved**. Proves the wire when routing is broken",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      }
+    ]
+  },
+  "bpftool": {
+    "name": "\"BPF tool\" *(folklore — undocumented)*",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The inventory command for an eBPF datapath",
+        [
+          [
+            "bpftool prog show",
+            "every loaded program, its type and where it came from"
+          ],
+          [
+            "bpftool net show",
+            "xdp, tc and tcx attachments per device"
+          ],
+          [
+            "bpftool cgroup tree",
+            "the cgroup hooks — where Cilium's socket load balancing lives"
+          ],
+          [
+            "bpftool map show",
+            "every map"
+          ],
+          [
+            "bpftool map dump id <n>",
+            "its contents — the actual service table"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "bpftrace": {
+    "name": "BPF trace",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-l",
+        "list the probes this kernel actually exposes. The available tracepoints are a property of the running kernel, so this is discovery, not documentation"
+      ],
+      [
+        "-e",
+        "the program itself, inline. The whole tool is this flag"
+      ]
+    ],
+    "caps": [
+      [
+        "Probes on a live box, at near-zero cost",
+        [
+          [
+            "bpftrace -l 'tracepoint:*'",
+            "list every available probe"
+          ],
+          [
+            "bpftrace -e 'tracepoint:syscalls:sys_enter_connect { printf(\"%s\\n\", comm); }'",
+            "who is calling connect"
+          ],
+          [
+            "bpftrace -e 'kprobe:tcp_retransmit_skb { @[comm] = count(); }'",
+            "count retransmits by process"
+          ],
+          [
+            "bpftrace -e 'kretprobe:inet_csk_accept { @ = hist(retval); }'",
+            "a histogram, aggregated in-kernel"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "bridge": {
+    "name": "—",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The forwarding database",
+        [
+          [
+            "bridge fdb show",
+            "MAC to port — what the bridge has learned"
+          ],
+          [
+            "bridge fdb show br br0",
+            "one bridge only"
+          ],
+          [
+            "bridge fdb add <mac> dev <port> master",
+            "a static entry"
+          ]
+        ]
+      ],
+      [
+        "Ports and their state",
+        [
+          [
+            "bridge link show",
+            "per-port state, STP role, and which bridge each belongs to"
+          ],
+          [
+            "bridge link set dev <port> learning off",
+            "stop learning on one port"
+          ]
+        ]
+      ],
+      [
+        "VLAN filtering",
+        [
+          [
+            "bridge vlan show",
+            "the per-port VLAN table — invisible to ip"
+          ],
+          [
+            "bridge vlan add dev <port> vid 10 pvid untagged",
+            "put a port in a VLAN"
+          ]
+        ]
+      ],
+      [
+        "Watch it change",
+        [
+          [
+            "bridge monitor",
+            "stream fdb and port events"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "bridge fdb show br br0",
+        "why": "the **forwarding database**: which MAC was last seen on which port. `ip` can create a bridge; only `bridge` can show you this",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      }
+    ]
+  },
+  "capsh": {
+    "name": "capability shell",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "--drop",
+        "actually remove a capability, then run something. This is how you prove which capability a tool needed rather than guessing"
+      ],
+      [
+        "--decode",
+        "turn a hex capability mask from `/proc/<pid>/status` into names"
+      ]
+    ],
+    "caps": [
+      [
+        "Which capabilities a process really holds",
+        [
+          [
+            "capsh --print",
+            "the current set, decoded"
+          ],
+          [
+            "capsh --decode=0x00000000a80425fb",
+            "turn a CapEff bitmask from /proc/<pid>/status into names"
+          ],
+          [
+            "capsh --drop=cap_net_raw -- -c 'ping -c1 127.0.0.1'",
+            "prove a capability is what makes a thing work"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "cat": {
+    "name": "concatenate",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The primary interface to /proc and /sys",
+        [
+          [
+            "cat /proc/net/tcp",
+            "every TCP socket, in hex — what ss and netstat read"
+          ],
+          [
+            "cat /proc/net/arp",
+            "the neighbour cache, as a file"
+          ],
+          [
+            "cat /proc/sys/net/ipv4/ip_forward",
+            "a sysctl, as the file it actually is"
+          ],
+          [
+            "cat /proc/<pid>/status",
+            "including CapEff, the capability bitmask"
+          ],
+          [
+            "cat /sys/class/net/<dev>/mtu",
+            "one file per field — guessable paths"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "cat /proc/self/fdinfo/1",
+        "why": "kernel metadata for fd **1**: `pos:` byte offset, `flags:` open mode, `ino:` the inode",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 1 — The file-descriptor table"
+      },
+      {
+        "cmd": "cat /proc/interrupts",
+        "why": "per-device, per-CPU hardware interrupt counts",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 3 — Building minihttp, the listening server"
+      },
+      {
+        "cmd": "cat /proc/net/dev",
+        "why": "per-interface RX/TX byte and packet counters. opt: `\\| grep lo:` for one interface",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 4 — The loopback interface"
+      },
+      {
+        "cmd": "cat /proc/net/tcp",
+        "why": "the raw TCP socket table *for this network namespace* — the path is a symlink to `self/net`, so it is never global. Addresses are hex and **little-endian** (byte-reversed): `0100007F` is `127.0.0.1`",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      },
+      {
+        "cmd": "cat /sys/class/net/eth0/address",
+        "why": "the MAC, read straight from sysfs. One file per field is what makes `/sys` better than `/proc` to script against",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "cat /sys/class/net/eth0/statistics/rx_packets",
+        "why": "a single counter. Everything `ip -s link` prints lives as one file each under `statistics/`",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "cat /proc/net/vlan/config",
+        "why": "each VLAN interface with its parent and tag — the kernel's own view of what you just built",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1b — VLANs and segmentation"
+      },
+      {
+        "cmd": "cat /sys/class/net/eth0.10/address",
+        "why": "**the same MAC as the parent.** A VLAN interface is a tag, not a second network card",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1b — VLANs and segmentation"
+      },
+      {
+        "cmd": "cat /proc/net/route",
+        "why": "the main table in hex, little-endian like `/proc/net/tcp`",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2 — IP and routing"
+      },
+      {
+        "cmd": "cat /proc/net/udp",
+        "why": "the UDP table — the same shape as `/proc/net/tcp` but with no state column, because UDP has no states",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3 — ICMP, UDP, and TTL"
+      },
+      {
+        "cmd": "cat /sys/class/net/eth0/mtu",
+        "why": "the largest payload this device will carry",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3b — MTU and fragmentation"
+      },
+      {
+        "cmd": "cat /etc/resolv.conf",
+        "why": "the recursive resolver's address, the `search` list, and `ndots` — how many dots a name must contain before the resolver tries it as-is instead of appending each `search` domain first. The option behind most cluster DNS surprises",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 4 — DNS"
+      },
+      {
+        "cmd": "cat /proc/self/cgroup",
+        "why": "`0::/` — this process's cgroup path, as seen from inside, where it is always the root",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1b — cgroups"
+      },
+      {
+        "cmd": "cat /sys/fs/cgroup/cpu.max",
+        "why": "two numbers: quota and period. `50000 100000` = 50 ms of CPU per 100 ms, i.e. half a core",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1b — cgroups"
+      },
+      {
+        "cmd": "cat /sys/fs/cgroup/memory.current",
+        "why": "live usage, which is what the limit is compared against",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1b — cgroups"
+      },
+      {
+        "cmd": "cat /sys/fs/cgroup/memory.events",
+        "why": "`oom_kill` is no longer 0. **The evidence lives here**, not in the container's output",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1b — cgroups"
+      },
+      {
+        "cmd": "cat /sys/fs/cgroup/cpu.stat",
+        "why": "`nr_throttled` and `throttled_usec` — the difference between \"slow code\" and \"code being held back by a quota\"",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1b — cgroups"
+      }
+    ]
+  },
+  "cilium": {
+    "name": "—",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "--type",
+        "(`monitor`) which event class. `--type drop` is the direct answer to \"where did my packet go\""
+      ]
+    ],
+    "caps": [
+      [
+        "An eBPF datapath's own view",
+        [
+          [
+            "cilium status --verbose",
+            "datapath mode, masquerading, kube-proxy replacement state"
+          ],
+          [
+            "cilium endpoint list",
+            "every endpoint and its security identity"
+          ],
+          [
+            "cilium policy get",
+            "the policy as the agent compiled it, not as you wrote it"
+          ],
+          [
+            "cilium monitor --type drop",
+            "stream drops with the reason and the identities involved"
+          ],
+          [
+            "cilium bpf lb list",
+            "the load-balancer map — the actual service table"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "conntrack": {
+    "name": "connection tracking",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-E",
+        "the live event stream instead of a snapshot. `-L` shows what is tracked now; `-E` shows what is being created and torn down"
+      ],
+      [
+        "-C",
+        "the current table count — one number, against `nf_conntrack_max`, which is the check that explains a box refusing new connections"
+      ]
+    ],
+    "caps": [
+      [
+        "Read the flow table",
+        [
+          [
+            "conntrack -L",
+            "every tracked flow, with both the original and the reply tuple"
+          ],
+          [
+            "conntrack -L -p tcp --dport 443",
+            "filtered"
+          ],
+          [
+            "conntrack -C",
+            "just the count — the number that hits nf_conntrack_max"
+          ]
+        ]
+      ],
+      [
+        "Watch NAT decisions happen",
+        [
+          [
+            "conntrack -E",
+            "stream NEW/UPDATE/DESTROY — the only way to see a translation being made"
+          ],
+          [
+            "conntrack -E -e NEW",
+            "only new flows"
+          ]
+        ]
+      ],
+      [
+        "Change it",
+        [
+          [
+            "conntrack -D -p tcp --dport 443",
+            "delete matching entries; the next packet is re-evaluated"
+          ],
+          [
+            "conntrack -F",
+            "flush everything — blunt, and it breaks live connections"
+          ]
+        ]
+      ],
+      [
+        "Counters",
+        [
+          [
+            "conntrack -S",
+            "per-CPU stats: insert_failed and drop are the ones that matter"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "conntrack -E -p tcp",
+        "why": "`-E` = **event mode**: stream flows as they change, rather than dumping the table. `-p tcp` filters by protocol. The only way to watch a NAT decision being made",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 2b — conntrack"
+      },
+      {
+        "cmd": "conntrack -C",
+        "why": "`-C` = count the flows tracked right now. opt: `-L` to list them, `-D` to delete one",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 2b — conntrack"
+      }
+    ]
+  },
+  "cosign": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "--key",
+        "verify against a key you hold. Without it, verification is keyless and trusts an OIDC identity plus a public log instead — two different trust models, same subcommand"
+      ]
+    ],
+    "caps": [
+      [
+        "Signed by a key you trust — and the trap",
+        [
+          [
+            "cosign generate-key-pair",
+            "a keypair"
+          ],
+          [
+            "cosign sign --key cosign.key <img>",
+            "sign, which writes a signature to the registry"
+          ],
+          [
+            "cosign verify --key cosign.pub <img>",
+            "verify against a key YOU chose"
+          ],
+          [
+            "cosign verify <img>",
+            "the trap: verifying without pinning a key proves only that someone signed it"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "crane": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "A registry's raw content, without pulling",
+        [
+          [
+            "crane manifest <img>",
+            "the manifest as JSON"
+          ],
+          [
+            "crane digest <img>",
+            "the immutable identity behind a mutable tag"
+          ],
+          [
+            "crane config <img>",
+            "the image config: entrypoint, env, user"
+          ],
+          [
+            "crane ls <repo>",
+            "every tag"
+          ],
+          [
+            "crane copy <src> <dst>",
+            "move an image between registries with no local docker"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "crictl": {
+    "name": "CRI control",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-a",
+        "include exited containers. The one that crashed is the one you wanted to look at, and it is not in the default list"
+      ]
+    ],
+    "caps": [
+      [
+        "The node's runtime, with no API server involved",
+        [
+          [
+            "crictl ps -a",
+            "containers, when kubectl is useless"
+          ],
+          [
+            "crictl pods",
+            "sandboxes"
+          ],
+          [
+            "crictl logs <id>",
+            "logs straight from the runtime"
+          ],
+          [
+            "crictl inspectp <id>",
+            "the pod sandbox config, including its network namespace"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "crictl version",
+        "why": "confirms `crictl` is a second, independent client of the same `containerd` `ctr` and `docker` both talk to",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 6 — The kubelet's side"
+      },
+      {
+        "cmd": "crictl runp sandbox.json",
+        "why": "RunPodSandbox — the two-phase model `ctr run` has no equivalent of: a Pod's network is set up before any container inside it exists, proven by the failure happening at the network step",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 6 — The kubelet's side"
+      }
+    ]
+  },
+  "curl": {
+    "name": "\"a play on *Client for URLs*\"",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-v",
+        "the request and response headers — the actual conversation, rather than the body it produced"
+      ],
+      [
+        "-w",
+        "timing breakdown: `time_namelookup`, `time_connect`, `time_appconnect`, `time_starttransfer`. This is what turns \"it is slow\" into which phase is slow"
+      ],
+      [
+        "--resolve",
+        "pin a hostname to an address for this request only. Test the new server before DNS points at it, with SNI and `Host` still correct"
+      ],
+      [
+        "-k",
+        "skip certificate verification. Not for production — for the diagnosis: if `-k` works, the failure was trust, not connectivity"
+      ]
+    ],
+    "caps": [
+      [
+        "Every byte of an HTTP exchange",
+        [
+          [
+            "curl -v https://example.com",
+            "request and response headers, plus the TLS handshake summary"
+          ],
+          [
+            "curl -sS -o /dev/null -w '%{http_code} %{time_total}\\n' <url>",
+            "just the outcome and the timing"
+          ],
+          [
+            "curl -o /dev/null -s -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}\\n' <url>",
+            "where the time actually goes"
+          ],
+          [
+            "curl --resolve example.com:443:10.0.0.1 https://example.com",
+            "override DNS without touching /etc/hosts"
+          ],
+          [
+            "curl --http3 <url>",
+            "pin the protocol version; also --http2, --http1.1"
+          ],
+          [
+            "curl -k <url>",
+            "skip certificate verification — and know that you did"
+          ],
+          [
+            "curl --unix-socket /var/run/docker.sock http://localhost/version",
+            "HTTP over a Unix socket"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "curl -s localhost:8080",
+        "why": "`curl` = HTTP client; `-s` = silent (no progress meter); `localhost:8080` = host:port",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 3 — Building minihttp, the listening server"
+      },
+      {
+        "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' 127.0.0.1:8080",
+        "why": "`-o /dev/null` = discard the body; `-w` = write out a chosen variable — `%{http_code}` is the status. The way to test reachability without reading a page",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      },
+      {
+        "cmd": "curl --max-time 2 http://172.17.0.3:8081",
+        "why": "`--max-time 2` = give up after 2s, so a bound-to-loopback service fails fast instead of hanging",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      },
+      {
+        "cmd": "curl -s google.com > /dev/null",
+        "why": "make and immediately finish one connection, so there is something in TIME_WAIT to look at",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 2 — TCP states"
+      },
+      {
+        "cmd": "curl -v http://httpbin.org/get 2>&1",
+        "why": "`-v` prints the request and response headers — `>` lines are sent, `<` received. `2>&1` merges stderr, where `-v` writes, so it can be piped",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 4 — HTTP"
+      },
+      {
+        "cmd": "curl -w \"dns: %{time_namelookup}s\\ntcp: %{time_connect}s\\ntls: %{time_appconnect}s\\ntotal: %{time_total}s\\n\" -o /dev/null -s <url>",
+        "why": "`-w` = write-out template with `%{variable}` fields. The cumulative timings that separate \"slow DNS\" from \"slow TLS\" from \"slow server\" in one command",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 4 — HTTP"
+      },
+      {
+        "cmd": "curl -v --http1.1 -o /dev/null <url> 2>&1 \\| grep -i 'alpn\\|^> GET\\|^< HTTP'",
+        "why": "`--http1.1` pins the version; the grep picks out the ALPN negotiation and the request/status lines. Run against `--http2` to see the same page fetched differently",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 4 — HTTP"
+      },
+      {
+        "cmd": "curl -sI <url> \\| grep -i 'alt-svc'",
+        "why": "`-I` = HEAD request, headers only; `alt-svc` is the server advertising HTTP/3 on another transport",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 4 — HTTP"
+      },
+      {
+        "cmd": "curl -V \\| grep -o HTTP3",
+        "why": "`-V` (capital) = curl's **own** build info, not a request. Prints `HTTP3` only if your build supports it",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 4 — HTTP"
+      },
+      {
+        "cmd": "curl -sI http://github.com \\| head -3",
+        "why": "the plain-HTTP response — a redirect, which is a request that already happened in cleartext",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 5 — TLS"
+      },
+      {
+        "cmd": "curl -sI https://github.com \\| grep -i strict-transport",
+        "why": "HSTS: the header that tells a browser never to try `http://` again",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 5 — TLS"
+      }
+    ]
+  },
+  "devlink": {
+    "name": "*no documented expansion*",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "course": [],
+    "caps": []
+  },
+  "dig": {
+    "name": "\"domain information groper\" *(folklore — BIND's docs do not expand it)*",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "@<server>",
+        "ask a *named* resolver instead of the system one. Two resolvers disagreeing is the answer to half of all DNS problems"
+      ],
+      [
+        "+trace",
+        "walk the delegation from the root yourself, so you see which nameserver in the chain is actually wrong"
+      ],
+      [
+        "+tcp",
+        "force TCP. A large answer truncated over UDP fails in a way that looks like nothing at all"
+      ]
+    ],
+    "caps": [
+      [
+        "The full DNS answer",
+        [
+          [
+            "dig example.com",
+            "answer, authority and additional sections, with TTLs"
+          ],
+          [
+            "dig +short example.com",
+            "just the data, for scripts"
+          ],
+          [
+            "dig @1.1.1.1 example.com",
+            "ask a specific server, bypassing resolv.conf"
+          ],
+          [
+            "dig +trace example.com",
+            "walk the delegation from the root — where a broken zone shows itself"
+          ],
+          [
+            "dig -x 10.0.0.1",
+            "reverse lookup"
+          ],
+          [
+            "dig SRV _https._tcp.example.com",
+            "any record type; SRV is how Kubernetes publishes ports"
+          ],
+          [
+            "dig +tcp +dnssec example.com",
+            "force TCP; request DNSSEC records"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "dig +trace google.com",
+        "why": "`+trace` walks the delegation from the root down, one query per level. Note the syntax: `+option`, not `-flag` — `dig` is not a getopt tool",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 4 — DNS"
+      }
+    ]
+  },
+  "docker": {
+    "name": "—",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-f",
+        "(`inspect`) a Go template. `-f '{{.State.Pid}}'` is the pid, which is the handle every `nsenter` command needs"
+      ],
+      [
+        "--network",
+        "which network mode. `host` means no namespace of its own, so the container's ports *are* the host's"
+      ],
+      [
+        "--privileged",
+        "drop the capability and seccomp restrictions. Half the commands in this course need it, and it is worth knowing that is why they work"
+      ]
+    ],
+    "caps": [
+      [
+        "The developer-facing view of Act IV's mechanisms",
+        [
+          [
+            "docker network inspect bridge",
+            "the bridge, subnet and every attached container, as JSON"
+          ],
+          [
+            "docker inspect -f '{{.State.Pid}}' <c>",
+            "the PID — the handle for nsenter"
+          ],
+          [
+            "docker run --rm -it --privileged --network host <img>",
+            "no namespace of its own: the container is in the host's"
+          ],
+          [
+            "docker exec -it <c> sh",
+            "nsenter with a friendlier face"
+          ],
+          [
+            "docker events",
+            "stream container lifecycle events"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "docker build -t netlab course/code",
+        "why": "`build` = build an image; `-t netlab` = tag (name) it; trailing path = the **build context**, the directory holding the `Dockerfile`. From your own folder of the four files that path is `.` — the only command in the course naming a path on your Mac",
+        "act": "",
+        "lesson": "Starting the lab"
+      },
+      {
+        "cmd": "docker run --rm -it --privileged --name lab netlab",
+        "why": "`--rm` = delete the container on exit; `-it` = interactive + TTY; `--privileged` = full kernel access, which is what lets you edit routes and namespaces; `--name lab` = a name to `exec` into later. **Acts I only**",
+        "act": "",
+        "lesson": "Starting the lab"
+      },
+      {
+        "cmd": "docker run --rm -it --privileged --network host --name lab nicolaka/netshoot",
+        "why": "`--network host` = **no network namespace of its own** — the container is *in the host's*. Acts II–IV need this, and it is why their drills change the host's real networking. `netshoot` carries the tools; `netlab` adds a C compiler",
+        "act": "",
+        "lesson": "Starting the lab"
+      },
+      {
+        "cmd": "docker exec -it lab zsh",
+        "why": "`exec` = run a command in an *already running* container; `zsh` = the shell to start",
+        "act": "",
+        "lesson": "Starting the lab"
+      },
+      {
+        "cmd": "docker run --rm -it --privileged -p 8080:8080 --name lab netlab",
+        "why": "`-p 8080:8080` = publish container port to host port. The DNAT rule this writes is opened up in Act IV",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      },
+      {
+        "cmd": "docker diff <container>",
+        "why": "(run on your Mac) the writable layer's changes versus the image: `A` added, `C` changed/copied-up, `D` deleted (a whiteout). Reads `upperdir` for you",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 6b — The container's filesystem (optional)"
+      },
+      {
+        "cmd": "docker volume create <name>",
+        "why": "a persistent volume — a separate filesystem, not part of any overlay",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 6b — The container's filesystem (optional)"
+      },
+      {
+        "cmd": "docker run -v <vol>:/data …",
+        "why": "mount it at `/data`; writes there bypass the overlay and survive the container",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 6b — The container's filesystem (optional)"
+      },
+      {
+        "cmd": "docker run --rm nicolaka/netshoot cat /sys/fs/cgroup/memory.max",
+        "why": "`max` unlimited by default",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1b — cgroups"
+      },
+      {
+        "cmd": "docker run --rm --memory 64m --memory-swap 64m nicolaka/netshoot cat /sys/fs/cgroup/memory.max",
+        "why": "`--memory` sets the limit; `--memory-swap` equal to it disables swap, so the limit is real. The file now reads `67108864`",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1b — cgroups"
+      },
+      {
+        "cmd": "docker run -d -p 8080:80 --name pub nginx",
+        "why": "`-d` detached; `-p 8080:80` publishes host 8080 to container 80 — and *writes the DNAT rule you are about to read*",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3 — iptables and NAT"
+      }
+    ]
+  },
+  "drill": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-S",
+        "chase and verify the DNSSEC signature chain, which is the reason to reach for this over `dig`"
+      ]
+    ],
+    "caps": [
+      [
+        "DNSSEC-aware, and present in netshoot",
+        [
+          [
+            "drill example.com",
+            "a normal query"
+          ],
+          [
+            "drill -S example.com",
+            "chase and verify the DNSSEC chain"
+          ],
+          [
+            "drill @1.1.1.1 example.com A",
+            "a specific server and type"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "etcdctl": {
+    "name": "etcd control",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "--prefix",
+        "operate on a key *subtree*. etcd has no directories, so this is how you list anything at all"
+      ]
+    ],
+    "caps": [
+      [
+        "The layer beneath every Kubernetes object",
+        [
+          [
+            "etcdctl get /registry/pods --prefix --keys-only",
+            "raw keys — the object graph as storage"
+          ],
+          [
+            "etcdctl endpoint health --cluster",
+            "quorum health"
+          ],
+          [
+            "etcdctl member list -w table",
+            "who is in the cluster"
+          ],
+          [
+            "etcdctl snapshot save snap.db",
+            "a backup"
+          ],
+          [
+            "etcdctl watch /registry/services --prefix",
+            "stream changes"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "etcdutl": {
+    "name": "etcd utility",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Offline, so it needs no running etcd",
+        [
+          [
+            "etcdutl snapshot restore snap.db --data-dir /var/lib/etcd-new",
+            "restore into a fresh data directory"
+          ],
+          [
+            "etcdutl snapshot status snap.db -w table",
+            "revision, keys and hash — verify a backup before you trust it"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "ethtool": {
+    "name": "\"ethernet tool\" *(folklore — undocumented)*",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-i",
+        "the driver and firmware behind the interface. A `virtio_net` and an `ixgbe` fail in different ways"
+      ],
+      [
+        "-k",
+        "which offloads are on. `gro`/`tso` on is why `tcpdump` shows you a 64KB \"packet\" that never existed on the wire"
+      ],
+      [
+        "-S",
+        "the NIC's own counters, straight off the hardware — drops the kernel never saw and so never reported"
+      ]
+    ],
+    "caps": [
+      [
+        "What the NIC really is",
+        [
+          [
+            "ethtool <dev>",
+            "negotiated speed, duplex, link detected — the physical truth"
+          ],
+          [
+            "ethtool -i <dev>",
+            "driver and firmware version"
+          ]
+        ]
+      ],
+      [
+        "Offloads — why tcpdump lies about packet size",
+        [
+          [
+            "ethtool -k <dev>",
+            "every offload feature and whether it is on"
+          ],
+          [
+            "ethtool -K <dev> tso off gro off",
+            "turn them off, and captures show 1500-byte packets again"
+          ]
+        ]
+      ],
+      [
+        "Hardware counters and queues",
+        [
+          [
+            "ethtool -S <dev>",
+            "per-queue drops and errors the kernel counters do not show"
+          ],
+          [
+            "ethtool -g <dev>",
+            "ring buffer sizes — undersized rings appear as rx_no_buffer"
+          ],
+          [
+            "ethtool -l <dev>",
+            "queue counts"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "falco": {
+    "name": "—",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Syscall-level events as they happen",
+        [
+          [
+            "falco -r /etc/falco/falco_rules.yaml",
+            "run with a ruleset"
+          ],
+          [
+            "falco -L",
+            "list loaded rules"
+          ],
+          [
+            "falco --list=syscall",
+            "which events can be matched at all"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "getent hosts": {
+    "name": "get entries",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "What the application will actually get",
+        [
+          [
+            "getent hosts example.com",
+            "resolves the way glibc does: nsswitch.conf, then /etc/hosts, then DNS"
+          ],
+          [
+            "getent hosts localhost",
+            "answered from /etc/hosts with no socket opened at all"
+          ],
+          [
+            "getent ahostsv4 example.com",
+            "IPv4 only, via the same NSS path"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "getpcaps": {
+    "name": "get process capabilities",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "What capsh decodes, for a running PID",
+        [
+          [
+            "getpcaps <pid>",
+            "the decoded capability set"
+          ],
+          [
+            "getpcaps 1",
+            "PID 1 in a container — usually more than you expected"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "helm": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "What a chart renders to, before it is applied",
+        [
+          [
+            "helm pull <repo>/<chart> --untar",
+            "the chart on disk — Chart.yaml, values.schema.json, and whether it has a crds/ directory at all"
+          ],
+          [
+            "helm template <rel> <chart> -f values.yaml",
+            "the manifests, locally, with no cluster involved"
+          ],
+          [
+            "helm template <rel> <chart> --include-crds",
+            "the CRDs as well: plain `helm template` omits `crds/` entirely"
+          ],
+          [
+            "helm install <rel> <chart> --dry-run=server",
+            "a render whose `lookup` calls can see the cluster — plain `--dry-run` is client-side and returns empty"
+          ],
+          [
+            "helm get manifest <rel>",
+            "what is actually installed"
+          ],
+          [
+            "helm history <rel>",
+            "revisions, so you can roll back"
+          ],
+          [
+            "helm diff upgrade <rel> <chart>",
+            "the change an upgrade would make"
+          ]
+        ]
+      ],
+      [
+        "What state the release is in, and who is holding it",
+        [
+          [
+            "helm status <rel> -o json",
+            "the release's own status word — `deployed`, `failed`, `pending-upgrade`"
+          ],
+          [
+            "kubectl get secret -l owner=helm -o custom-columns=NAME:.metadata.name,STATUS:.metadata.labels.status",
+            "the same word at its source: the release Secret, which is a lock as well as a record"
+          ],
+          [
+            "helm rollback <rel> <rev>",
+            "replays a stored manifest — and is what clears a `pending-upgrade` that no process is holding"
+          ],
+          [
+            "kubectl get crd",
+            "what `helm uninstall` left behind: `crds/` is install-only in both directions"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "host": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-t <type>",
+        "the record type. The default shows A, AAAA and MX — so `TXT`, `SRV` and `NS` are simply absent unless you ask"
+      ]
+    ],
+    "caps": [
+      [
+        "One line, which is what a loop wants",
+        [
+          [
+            "host example.com",
+            "the short answer"
+          ],
+          [
+            "host -t MX example.com",
+            "one record type"
+          ],
+          [
+            "host 10.0.0.1",
+            "reverse"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "ip": {
+    "name": "internet protocol utility",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-d",
+        "the interface **kind** — `veth`, `bridge`, `vxlan`, `bond`. Without it every one of them is a device with a MAC and the topology is invisible"
+      ],
+      [
+        "-s",
+        "counters: packets, errors, drops, overruns. `ip -s link` is where a cable or a driver problem becomes a number"
+      ],
+      [
+        "-n <ns>",
+        "run it in another network namespace without entering one — the whole of `ip netns exec <ns> ip …` in three characters"
+      ]
+    ],
+    "caps": [
+      [
+        "Links — interfaces and their state",
+        [
+          [
+            "ip link show",
+            "every interface: index, MAC, MTU, flags, oper state"
+          ],
+          [
+            "ip -d link show <dev>",
+            "-d adds the kind: veth, bridge, vxlan, dummy, bond"
+          ],
+          [
+            "ip link add v0 type veth peer name v1",
+            "create a virtual cable — both ends at once"
+          ],
+          [
+            "ip link set <dev> up | mtu 1400 | master br0",
+            "bring up, resize, enslave to a bridge"
+          ],
+          [
+            "ip link set <dev> netns blue",
+            "move an interface into another namespace — it vanishes from here"
+          ]
+        ]
+      ],
+      [
+        "Addresses",
+        [
+          [
+            "ip addr show",
+            "every address on every interface, with scope and lifetime"
+          ],
+          [
+            "ip -br addr",
+            "one line per interface — the form you actually read"
+          ],
+          [
+            "ip addr add 10.0.0.1/24 dev <dev>",
+            "fails with EEXIST if it is already there"
+          ],
+          [
+            "ip addr replace 10.0.0.1/24 dev <dev>",
+            "same end state either way — the idempotent form"
+          ],
+          [
+            "ip addr flush dev <dev>",
+            "remove all of them"
+          ]
+        ]
+      ],
+      [
+        "Routes — how the kernel picks an exit",
+        [
+          [
+            "ip route show",
+            "the main table"
+          ],
+          [
+            "ip route get 8.8.8.8",
+            "the decision for one destination: which route, source and device"
+          ],
+          [
+            "ip route add 10.2.0.0/24 via 10.0.0.2 dev <dev>",
+            "a static route"
+          ],
+          [
+            "ip route show table all",
+            "every table, not just main — where policy routing hides"
+          ],
+          [
+            "ip route add default via <gw> metric 200",
+            "a second default, lower priority"
+          ]
+        ]
+      ],
+      [
+        "Neighbours — the ARP/NDP cache",
+        [
+          [
+            "ip neigh show",
+            "IP to MAC, with state: REACHABLE, STALE, FAILED"
+          ],
+          [
+            "ip neigh del <ip> dev <dev>",
+            "force the next packet to re-ARP — the standard poke"
+          ],
+          [
+            "ip neigh add <ip> lladdr <mac> dev <dev> nud permanent",
+            "a static entry"
+          ]
+        ]
+      ],
+      [
+        "Policy routing — more than one table",
+        [
+          [
+            "ip rule show",
+            "which table is consulted for which traffic, in priority order"
+          ],
+          [
+            "ip rule add from 10.0.0.5 table 100",
+            "source-based routing, the basis of multi-homing"
+          ]
+        ]
+      ],
+      [
+        "Watch it change",
+        [
+          [
+            "ip monitor",
+            "stream every netlink event: links, addresses, routes, neighbours"
+          ],
+          [
+            "ip monitor route",
+            "route changes only — catches a flap you could never poll fast enough for"
+          ]
+        ]
+      ],
+      [
+        "Output options that work on every object",
+        [
+          [
+            "ip -j -p link show",
+            "JSON, pretty-printed — then jq, instead of guessing at awk"
+          ],
+          [
+            "ip -6 route show",
+            "restrict to one address family"
+          ],
+          [
+            "ip -s link show <dev>",
+            "counters; -s -s gives more again"
+          ],
+          [
+            "ip -n blue addr",
+            "run the whole command inside namespace blue"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "ip addr show lo",
+        "why": "`ip` = the iproute2 tool; `addr` = the **object** (addresses); `show` = the **verb**; `lo` = which device. opt: `ip a` short form, `ip -br addr` one line per device",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 4 — The loopback interface"
+      },
+      {
+        "cmd": "ip addr show eth0",
+        "why": "the same for the real NIC. opt: `-4` to drop the IPv6 lines",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 4 — The loopback interface"
+      },
+      {
+        "cmd": "ip -4 addr show lo \\| grep inet",
+        "why": "`-4` = IPv4 only, so the output is one line worth reading",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      },
+      {
+        "cmd": "ip -s link show eth0",
+        "why": "`-s` = statistics. opt: `-s -s` **stacks** for per-error-type detail",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "ip -4 addr show eth0",
+        "why": "your address and its prefix length, IPv4 only",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "ip route get 8.8.8.8 \\| awk '{print $3}'",
+        "why": "field 3 of `ip route get`'s answer is the gateway. Note **why this and not `ip route show default`**: `show` reads only the `main` table, and on some hosts — Docker Desktop's VM among them — the default route lives in a separate policy-routing table (`ip rule show` reveals it). `ip route get <dst>` asks which route the kernel would *actually* use, so it finds the gateway whichever table holds it",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "ip neigh flush dev eth0",
+        "why": "`neigh` = the neighbour object; `flush` = empty it; `dev eth0` = scoped to one device. Makes the next ping re-ARP so you can watch it happen",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "ip neigh",
+        "why": "the replacement. With no verb, `show` is implied — true for most `ip` objects",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "ip link add link eth0 name eth0.10 type vlan id 10",
+        "why": "`link add` = create a device; the inner `link eth0` = its **parent**; `name` = what to call it; `type vlan` picks the kind; `id 10` = the 12-bit VLAN tag. The `.10` naming is convention, not a requirement",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1b — VLANs and segmentation"
+      },
+      {
+        "cmd": "ip -d link show eth0.10",
+        "why": "`-d` = details, which is what reveals `vlan protocol 802.1Q id 10`. Without `-d` the VLAN-ness is invisible",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1b — VLANs and segmentation"
+      },
+      {
+        "cmd": "ip route show default",
+        "why": "just the catch-all route — but only from the **main** table. On a host whose default route sits in a policy-routing table (Docker Desktop's VM does this; `ip rule show` reveals the `lookup 2`) this prints **nothing**, and any `$(...)` built on it becomes an empty string rather than an error. Prefer `ip route get <dst>` whenever you are deriving a value to use; `ip route show table all` if you want to see every table",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2 — IP and routing"
+      },
+      {
+        "cmd": "ip route get 8.8.8.8",
+        "why": "**the decision, not the table.** Asks the kernel \"which route would you use, out which device, from which source address\" — the single most useful routing command",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2 — IP and routing"
+      },
+      {
+        "cmd": "ip route get 127.0.0.1",
+        "why": "the same for loopback, which resolves via a different table entirely",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2 — IP and routing"
+      },
+      {
+        "cmd": "ip route show",
+        "why": "note the `proto` word on the rows that have one: who installed this route — `kernel`, `static`, `bgp`, `dhcp`. A route added with no explicit origin is `boot`, and iproute2 prints **nothing** for it — which is why the default route, the first row everyone reads, usually has no `proto` at all",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2b — Routing protocols and BGP"
+      },
+      {
+        "cmd": "ip route add 203.0.113.0/24 dev eth0 proto bgp",
+        "why": "`add` = the verb; `dev eth0` = out which device; `proto bgp` **labels** the origin. Nothing verifies the label — you're pretending a daemon did it",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2b — Routing protocols and BGP"
+      },
+      {
+        "cmd": "ip route show proto bgp",
+        "why": "filter by origin. Any field on the route object can usually be used as a filter",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2b — Routing protocols and BGP"
+      },
+      {
+        "cmd": "ip route add blackhole 208.65.153.0/24",
+        "why": "`blackhole` = a route that silently discards. The BGP hijack, reproduced: a more specific prefix wins over a less specific one regardless of who announced it",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2b — Routing protocols and BGP"
+      },
+      {
+        "cmd": "ip route get 208.65.153.10",
+        "why": "which of the two competing routes wins, decided by prefix length. **Expect an error:** when the blackhole wins, this prints `RTNETLINK answers: Invalid argument` and exits 2. That error *is* the answer — the kernel chose the route that discards. Compare an address inside the wider prefix but outside the hijacked one, which still resolves normally",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2b — Routing protocols and BGP"
+      },
+      {
+        "cmd": "ip route del <prefix>",
+        "why": "`del` — and note you do **not** repeat the `dev`/`proto` attributes to delete",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 2b — Routing protocols and BGP"
+      },
+      {
+        "cmd": "ip link set eth0 mtu 1500",
+        "why": "**do this first.** The pair below assumes a 1500-byte path, and on Docker Desktop `eth0` comes up at MTU 65535, where both sizes succeed and the lesson silently does not happen",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3b — MTU and fragmentation"
+      },
+      {
+        "cmd": "ip link add veth0 type veth peer name veth1",
+        "why": "`type veth` = a virtual Ethernet **pair**; `peer name` names the other end. Always two, like the two plugs of one cable",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip link set veth1 netns ns1",
+        "why": "`set` = the verb; `netns <name>` moves the device **into** a namespace. It vanishes from the host's `ip link` — a device belongs to exactly one namespace",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip addr add 10.10.0.1/24 dev veth0",
+        "why": "adds the address, and the kernel installs the directly-connected route for the whole `/24` **when the interface comes up** — `proto kernel`, because you did not write it. That route, not any `ip route` command, is what makes the first ping work. Check `ip route` straight after this line and you will see nothing: bring the link up and it appears, carrying `linkdown` until the peer is up too",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip link set veth0 up",
+        "why": "interfaces start administratively down. Both ends must be up",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip link add br0 type bridge",
+        "why": "a software switch",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip link set veth-a master br0",
+        "why": "`master` = enslave this device to that bridge — the equivalent of plugging a cable into a switch port. Visible afterwards as `/sys/class/net/br0/brif/veth-a`",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip link del veth-a",
+        "why": "deleting one end deletes the pair, including the end inside a namespace",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip link show docker0",
+        "why": "the bridge Docker created for you: exactly lesson 2's `br0`, under a different name",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3 — iptables and NAT"
+      },
+      {
+        "cmd": "ip link add vxlan0 type vxlan id 42 local 172.31.0.1 remote 172.31.0.2 dstport 4789 dev vu1",
+        "why": "`type vxlan`; `id 42` = the VNI, the tenant identifier; `local`/`remote` = the **underlay** endpoints; `dstport 4789` = the standard VXLAN UDP port (Flannel uses 8472); `dev` = which device carries the outer packet",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 4 — Overlay and VXLAN"
+      },
+      {
+        "cmd": "ip -d link show vxlan0",
+        "why": "`-d` again: without it, none of the `vxlan id 42 local … remote …` detail prints",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 4 — Overlay and VXLAN"
+      },
+      {
+        "cmd": "ip link set vu2 mtu 1400",
+        "why": "shrink the underlay MTU to break the overlay — the failure every real overlay eventually hits",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 4 — Overlay and VXLAN"
+      },
+      {
+        "cmd": "ip -s link show vu2",
+        "why": "the RX `dropped` counter climbing with each large ping. **The evidence that a silent drop is happening**, and where to look for it",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 4 — Overlay and VXLAN"
+      },
+      {
+        "cmd": "ip link set vxlan0 mtu 1350",
+        "why": "the fix: the overlay MTU must leave room for the outer headers. 1400 − 50 for VXLAN = 1350",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 4 — Overlay and VXLAN"
+      }
+    ]
+  },
+  "ip netns": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Named namespaces, as bind mounts",
+        [
+          [
+            "ip netns list",
+            "namespaces under /run/netns — NOT Docker's, which are unnamed"
+          ],
+          [
+            "ip netns add blue",
+            "unshare plus a bind mount; this is why the name persists"
+          ],
+          [
+            "ip netns exec blue ip addr",
+            "run a command inside it"
+          ],
+          [
+            "ip netns exec blue bash",
+            "get a shell inside it"
+          ],
+          [
+            "ls -l /proc/<pid>/ns/net",
+            "the namespace's real identity, as an inode — the test that actually works"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "ip netns add test",
+        "why": "creates a named network namespace as a bind mount under `/run/netns/` — which is why `ip netns list` cannot see Docker's namespaces, which are not created this way",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1 — Namespaces"
+      },
+      {
+        "cmd": "ip netns exec test ip addr",
+        "why": "`exec <name> <cmd>` runs a command inside that namespace. Expect a down `lo` and, depending on which tunnel modules your kernel has loaded, a handful of per-namespace stubs (`tunl0`, `gre0`, `sit0`, …). What matters is what is *absent*: no addresses, no routes, no way out",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1 — Namespaces"
+      },
+      {
+        "cmd": "ip netns exec test ls -la /proc/self/ns/net",
+        "why": "**a different inode from the host's** — the whole proof, in one comparison",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1 — Namespaces"
+      },
+      {
+        "cmd": "ip netns exec test ping 8.8.8.8",
+        "why": "fails, because a namespace with no route and no device cannot reach anything. The failure is the lesson",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1 — Namespaces"
+      },
+      {
+        "cmd": "ip netns del test",
+        "why": "destroys it. opt: `ip netns list` to confirm",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 1 — Namespaces"
+      },
+      {
+        "cmd": "ip netns exec ns1 ip link set lo up",
+        "why": "even loopback starts down in a fresh namespace",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip netns del ns2",
+        "why": "deleting a namespace destroys every device still in it",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 2 — veth and bridge"
+      },
+      {
+        "cmd": "ip netns exec vx1 ping -c3 10.200.0.2",
+        "why": "an overlay address reached across an underlay that has never heard of it",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 4 — Overlay and VXLAN"
+      }
+    ]
+  },
+  "iperf3": {
+    "name": "internet performance",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-u",
+        "UDP, which measures loss and jitter. TCP throughput hides loss by retransmitting it"
+      ],
+      [
+        "-P",
+        "parallel streams. One TCP stream often cannot fill a fat, high-latency link, so a single-stream number under-reports the path"
+      ],
+      [
+        "-R",
+        "reverse the direction. Uplinks and downlinks are not symmetric and are not the same test"
+      ]
+    ],
+    "caps": [
+      [
+        "Achievable throughput, which no passive tool can tell you",
+        [
+          [
+            "iperf3 -s",
+            "run the server side"
+          ],
+          [
+            "iperf3 -c <host>",
+            "ten seconds of TCP, one stream"
+          ],
+          [
+            "iperf3 -c <host> -P 8",
+            "eight parallel streams — often the only way to fill a fast link"
+          ],
+          [
+            "iperf3 -c <host> -u -b 100M",
+            "UDP at a fixed rate, which is how you measure loss"
+          ],
+          [
+            "iperf3 -c <host> -R",
+            "reverse direction"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "ipset": {
+    "name": "IP set",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "course": [],
+    "caps": []
+  },
+  "iptables": {
+    "name": "IP tables",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "superseded",
+      "by": [
+        "nft"
+      ],
+      "swap": "rewrite",
+      "gains": "one ruleset covering IPv4 and IPv6 together instead of two parallel binaries, atomic whole-ruleset replacement (`nft -f`) so a half-applied firewall is not a state you can reach, sets and maps as first-class objects rather than the `ipset` bolt-on, and `nft -j` for JSON",
+      "gotcha": "`iptables` creates its tables and built-in chains for you; `nft` does not. On a fresh host `nft add rule ip filter input tcp dport 80 accept` answers `Could not process rule: No such file or directory` until you have run `nft add table ip filter` and `nft add chain ip filter input { type filter hook input priority 0 \\; }`. Likewise `nft list table ip nat` errors rather than printing an empty table. Measured in this lab — and it is the single most common first hour of an `nft` migration",
+      "but": "every existing cluster, every `kube-proxy` rule and nearly every runbook you will be handed is written in it — and you cannot read an `nft list ruleset` dump back into an `iptables`-shaped mental model without having had the `iptables` one first",
+      "instead": [
+        [
+          "iptables -S",
+          "nft list ruleset"
+        ],
+        [
+          "iptables -t nat -L -n -v",
+          "nft list table ip nat"
+        ],
+        [
+          "iptables -A INPUT -p tcp --dport 80 -j ACCEPT",
+          "nft add rule ip filter input tcp dport 80 accept"
+        ]
+      ],
+      "why": "not a claim about the future — measure it: `iptables -V` in this lab prints `iptables v1.8.11 (nf_tables)`. The binary is already a translation front-end onto nftables' backend, so you are running `nft` whether you meant to or not. Learn it because every existing cluster is written in it",
+      "evidence": [
+        {
+          "field": "why",
+          "cmd": "iptables -V",
+          "expect": [
+            "iptables v1.8.11 (nf_tables)"
+          ]
+        },
+        {
+          "field": "gotcha",
+          "cmd": "nft add rule ip filter input tcp dport 80 accept",
+          "expect": [
+            "Could not process rule: No such file or directory"
+          ],
+          "root": true
+        }
+      ]
+    },
+    "caps": [
+      [
+        "Read a ruleset",
+        [
+          [
+            "iptables -V",
+            "run this FIRST: prints (nf_tables) or (legacy) — two different kernel backends"
+          ],
+          [
+            "iptables -t nat -L -n -v --line-numbers",
+            "one table, numeric, with counters and rule numbers"
+          ],
+          [
+            "iptables -L -n -v",
+            "the filter table"
+          ]
+        ]
+      ],
+      [
+        "The five tables, and what each is for",
+        [
+          [
+            "iptables -t filter …",
+            "accept/drop — the default"
+          ],
+          [
+            "iptables -t nat …",
+            "translation: PREROUTING (DNAT), POSTROUTING (SNAT/MASQUERADE)"
+          ],
+          [
+            "iptables -t mangle …",
+            "rewrite packet fields, set marks"
+          ],
+          [
+            "iptables -t raw …",
+            "NOTRACK — the only place to opt out of conntrack"
+          ],
+          [
+            "iptables -t security …",
+            "SELinux/MAC labels"
+          ]
+        ]
+      ],
+      [
+        "Write rules",
+        [
+          [
+            "iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -j MASQUERADE",
+            "the container-networking rule"
+          ],
+          [
+            "iptables -I INPUT 1 -p tcp --dport 22 -j ACCEPT",
+            "-I inserts at a position; -A appends"
+          ],
+          [
+            "iptables -D INPUT 1",
+            "delete by line number"
+          ],
+          [
+            "iptables -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+            "-m loads a match module"
+          ]
+        ]
+      ],
+      [
+        "Read and restore atomically",
+        [
+          [
+            "iptables-save > rules.v4",
+            "the whole ruleset as diffable text — the only sane way to read a big one"
+          ],
+          [
+            "iptables-restore < rules.v4",
+            "applied atomically; a partial ruleset is never live"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "iptables -S",
+        "why": "`-S` prints a table as the rules that would recreate it. On a fresh container it returns three `-P` policy lines and nothing else, which is the clean slate the whole netfilter floor is built on — you cannot learn a mechanism from a ruleset you did not write",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3 — iptables and NAT"
+      },
+      {
+        "cmd": "iptables -t filter -L -n -v --line-numbers",
+        "why": "`-t filter` = which **table** (`filter` accepts/drops, `nat` rewrites addresses); `-L` = list; `-n` = numeric, no DNS; `-v` = verbose, adding the packet and byte counters — the column that tells you whether a rule is actually being hit; `--line-numbers` gives the index you need to delete or replace one by position",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3 — iptables and NAT"
+      },
+      {
+        "cmd": "iptables -Z",
+        "why": "zero every counter, so the next reading means only what it claims. Without it you are reading a total that started accumulating before you were watching — which is what turns three no-op `ACCEPT` rules into an instrument that says which hook a packet actually walked",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3 — iptables and NAT"
+      },
+      {
+        "cmd": "iptables -t nat -A POSTROUTING -s 10.20.0.0/24 -o eth0 -j MASQUERADE",
+        "why": "the one line that lets a private address reach the internet: source NAT at the last hook before the wire, with the outgoing interface's address filled in per packet rather than named in the rule",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3a — Publishing a port"
+      },
+      {
+        "cmd": "iptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 10.20.0.2:80",
+        "why": "`docker run -p 8080:80`, written by hand. It has to be written **twice** — the same rule in `OUTPUT` too — because a packet that arrived and a packet born here are two different events, which is exactly what `(2 references)` on Docker's own `nat` chain counts",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3a — Publishing a port"
+      },
+      {
+        "cmd": "iptables -L FORWARD -n --line-numbers",
+        "why": "the chain that decides whether traffic may be routed *through* this host, and therefore the hook a published container port actually walks — a `DROP` on `INPUT` leaves it wide open. On a Docker host this chain holds no rules of its own, only jumps into a four-level tree",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3b — Reading a ruleset you did not write"
+      }
+    ]
+  },
+  "iptables-save": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "superseded",
+      "by": [
+        "nft"
+      ],
+      "swap": "rewrite",
+      "gains": "`nft list ruleset` dumps the real backend state rather than an `iptables`-shaped rendering of it, and the output is a file `nft -f` can load back atomically",
+      "but": "the `iptables-save` format is what you will be shown in bug reports and what `kube-proxy` documentation quotes, so you still need to read it.",
+      "instead": [
+        [
+          "iptables-save",
+          "nft list ruleset"
+        ],
+        [
+          "iptables-save -t nat",
+          "nft list table ip nat"
+        ]
+      ],
+      "why": "same binary family, same backend — `iptables-save -V` also prints `(nf_tables)`. `nft list ruleset` dumps the real thing without the translation layer",
+      "evidence": [
+        {
+          "field": "why",
+          "cmd": "iptables-save -V",
+          "expect": [
+            "(nf_tables)"
+          ]
+        }
+      ]
+    },
+    "caps": [
+      [
+        "The whole ruleset as diffable text",
+        [
+          [
+            "iptables-save",
+            "every table at once, atomically consistent"
+          ],
+          [
+            "iptables-save -t nat | grep KUBE-SVC",
+            "how you read kube-proxy's output without going mad"
+          ],
+          [
+            "iptables-save > before.txt",
+            "the before half of a diff — the honest way to see what a controller changed"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "ipvsadm": {
+    "name": "IP virtual server admin",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "course": [],
+    "caps": []
+  },
+  "jq": {
+    "name": "JSON query",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-r",
+        "raw output, without JSON quoting. The difference between `\"10.0.0.1\"` and something a shell can use"
+      ]
+    ],
+    "caps": [
+      [
+        "Field lookups instead of awk guesses",
+        [
+          [
+            "ip -j addr | jq '.[].addr_info[].local'",
+            "every address, as data"
+          ],
+          [
+            "kubectl get pods -o json | jq -r '.items[].status.podIP'",
+            "one field across a list"
+          ],
+          [
+            "docker inspect <c> | jq '.[0].NetworkSettings'",
+            "drill in"
+          ],
+          [
+            "jq -r '.[] | [.a,.b] | @tsv'",
+            "back to columns for a shell loop"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "journalctl": {
+    "name": "“journal control”",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-u <unit>",
+        "one unit's share of the store. A **field match against structured records**, not a text search — which is why it can separate one unit's lines from a thousand interleaved by timestamp, and `grep` on a text log cannot"
+      ],
+      [
+        "-n <count>",
+        "the last *n* records. The flag `exam-prep/kubectl-speed.md` drills as `journalctl -u kubelet -n 50 --no-pager` and no lesson had shown before Act VI 02b"
+      ],
+      [
+        "--no-pager",
+        "do not open an interactive pager. Required through `docker exec`, where there is no terminal for one to attach to"
+      ]
+    ],
+    "caps": [
+      [
+        "One unit's output, when nothing above it will answer",
+        [
+          [
+            "journalctl -u kubelet -n 50 --no-pager",
+            "the last fifty records for one unit"
+          ],
+          [
+            "journalctl -u kubelet --since '-2min' --no-pager",
+            "a bounded window — and `-- No entries --` is a claim about the store, not about the unit"
+          ],
+          [
+            "journalctl --disk-usage",
+            "how much the store holds, which bounds how far back any question can reach"
+          ],
+          [
+            "journalctl --file <path>",
+            "read a journal file directly, with systemd never consulted — the measurement that puts this tool in `local` rather than `httpapi`"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "journalctl -u kubelet --since '-1min' --no-pager",
+        "why": "the evidence that an unmet `ConditionPathExists` is recorded as “skipped, unmet condition check” rather than as a crash — an `inactive` unit whose journal holds no failure, because nothing ran",
+        "act": "Act VI — The cluster that runs itself",
+        "lesson": "Lesson 2b — What starts the kubelet"
+      },
+      {
+        "cmd": "journalctl -u kubelet -n 3 --no-pager",
+        "why": "introduces `-n`, the flag `exam-prep/kubectl-speed.md` drills as reflex for the moment `kubectl` stops answering",
+        "act": "Act VI — The cluster that runs itself",
+        "lesson": "Lesson 2b — What starts the kubelet"
+      }
+    ]
+  },
+  "kind": {
+    "name": "Kubernetes in Docker",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "A real multi-node cluster where nodes are containers",
+        [
+          [
+            "kind create cluster --config cfg.yaml",
+            "multi-node, with port mappings"
+          ],
+          [
+            "kind get nodes",
+            "the node containers"
+          ],
+          [
+            "docker exec -it <node> bash",
+            "the payoff: a node you can actually get inside"
+          ],
+          [
+            "kind load docker-image <img>",
+            "skip the registry entirely"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "kube-bench": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "--targets",
+        "which node role to audit. Control-plane and worker checks are different sets, and running the wrong one reports a clean bill for tests it skipped"
+      ]
+    ],
+    "caps": [
+      [
+        "The CIS benchmark, file by file",
+        [
+          [
+            "kube-bench run --targets master",
+            "control-plane checks"
+          ],
+          [
+            "kube-bench run --targets node",
+            "kubelet and node config"
+          ],
+          [
+            "kube-bench --json",
+            "machine-readable, for a gate"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "kubeadm": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Certificates, version skew, upgrades",
+        [
+          [
+            "kubeadm certs check-expiration",
+            "every control-plane certificate and its expiry"
+          ],
+          [
+            "kubeadm upgrade plan",
+            "which versions are legal from here"
+          ],
+          [
+            "kubeadm token list",
+            "join tokens and their TTLs"
+          ],
+          [
+            "kubeadm config print init-defaults",
+            "the full config, with defaults filled in"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "kubectl": {
+    "name": "—",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "--raw",
+        "the API server's HTTP response, unmediated — no client-side formatting between you and what the API actually returns"
+      ],
+      [
+        "-w",
+        "watch: changes as they happen, rather than one snapshot. Rollouts and endpoint churn only exist over time"
+      ],
+      [
+        "--as",
+        "impersonate. Answers \"can *that* service account do this\", which is the question, not whether you can"
+      ]
+    ],
+    "caps": [
+      [
+        "Find out what exists, without documentation",
+        [
+          [
+            "kubectl api-resources",
+            "every resource type, its short name and whether it is namespaced"
+          ],
+          [
+            "kubectl explain pod.spec.containers --recursive",
+            "the schema, self-describing"
+          ],
+          [
+            "kubectl get --raw /api/v1/namespaces",
+            "the REST API underneath, directly"
+          ]
+        ]
+      ],
+      [
+        "Read state",
+        [
+          [
+            "kubectl get pods -o wide",
+            "adds node and Pod IP — the two columns you always want"
+          ],
+          [
+            "kubectl get pod <p> -o yaml",
+            "the whole object, including what controllers wrote"
+          ],
+          [
+            "kubectl get endpointslices -l kubernetes.io/service-name=<svc>",
+            "which Pods a Service actually points at"
+          ],
+          [
+            "kubectl describe pod <p>",
+            "events at the bottom — where the real reason lives"
+          ]
+        ]
+      ],
+      [
+        "Debug networking from inside the cluster",
+        [
+          [
+            "kubectl run tmp --rm -it --image=nicolaka/netshoot -- bash",
+            "a throwaway Pod with every tool"
+          ],
+          [
+            "kubectl debug <pod> -it --image=nicolaka/netshoot --target=<c>",
+            "an ephemeral container sharing the target's namespaces"
+          ],
+          [
+            "kubectl port-forward svc/<svc> 8080:80",
+            "a tunnel from your laptop into the cluster"
+          ],
+          [
+            "kubectl exec <pod> -- cat /etc/resolv.conf",
+            "what the Pod's resolver is actually configured with"
+          ]
+        ]
+      ],
+      [
+        "Watch and diff",
+        [
+          [
+            "kubectl get pods -w",
+            "stream changes"
+          ],
+          [
+            "kubectl get events --sort-by=.lastTimestamp",
+            "chronological, which the default is not"
+          ],
+          [
+            "kubectl diff -f manifest.yaml",
+            "what applying it would change"
+          ],
+          [
+            "kubectl auth can-i --list --as system:serviceaccount:default:my-sa",
+            "what a service account may do"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "kustomize": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Overlays with no templating language at all",
+        [
+          [
+            "kustomize build overlays/prod",
+            "the fully-resolved manifests"
+          ],
+          [
+            "kubectl kustomize overlays/prod",
+            "the same, built into kubectl"
+          ],
+          [
+            "kustomize edit set image app=repo:tag",
+            "mutate the kustomization file itself"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "lsof": {
+    "name": "list open files",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-i",
+        "network files only, which is the entire reason this tool is in a networking reference"
+      ],
+      [
+        "-p",
+        "one process's file descriptors. The bridge from a pid to the sockets it holds"
+      ],
+      [
+        "-nP",
+        "no host or port name resolution. Also the difference between an instant answer and a tool that hangs on a dead resolver"
+      ]
+    ],
+    "caps": [
+      [
+        "Join a socket back to a process and an fd",
+        [
+          [
+            "lsof -i",
+            "every network connection with its owning process"
+          ],
+          [
+            "lsof -i :443",
+            "who holds this port"
+          ],
+          [
+            "lsof -p <pid>",
+            "one process's open files and sockets, with their types"
+          ],
+          [
+            "lsof -nP -i TCP -sTCP:LISTEN",
+            "listeners only, no name resolution"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "lsof -p $(pgrep -n fd-demo)",
+        "why": "`lsof` (*list open files*); `-p <pid>` = one process's open files and sockets, with a `TYPE` column (`REG`, `IPv4`). Reads the same `/proc/<pid>/fd`. Needs real `lsof` (netlab) — netshoot's is a busybox stub",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 1 — The file-descriptor table"
+      },
+      {
+        "cmd": "lsof -i :8080",
+        "why": "`-i` = internet sockets; `:8080` filters to that port. Needs real `lsof` (netlab)",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      }
+    ]
+  },
+  "ltrace": {
+    "name": "library call trace",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "superseded",
+      "by": [
+        "strace",
+        "bpftrace"
+      ],
+      "swap": "rewrite",
+      "gains": "`strace` actually runs, and covers the syscall boundary — which is where the kernel is, and therefore where every networking question lives. `bpftrace` covers userspace calls via uprobes without ptrace stopping the process at every one",
+      "instead": [
+        [
+          "ltrace ./prog",
+          "strace -f ./prog"
+        ],
+        [
+          "ltrace -e 'malloc*' ./prog",
+          "bpftrace -e 'uprobe:/lib/libc.so.6:malloc { @[comm] = count(); }'"
+        ]
+      ],
+      "why": "last upstream release is 0.7.3, tagged September 2013 — and in this lab image it does not run: `ltrace -e '*' /bin/true` dies on `Assertion failed: bp->libsym == NULL`. Present is not the same as working. `strace -e trace=...` covers the syscall boundary; `bpftrace` covers userspace calls",
+      "evidence": [
+        {
+          "field": "why",
+          "cmd": "ltrace -V",
+          "expect": [
+            "0.7.3"
+          ]
+        },
+        {
+          "field": "why",
+          "cmd": "ltrace -e '*' /bin/true",
+          "expect": [
+            "Assertion failed: bp->libsym == NULL"
+          ]
+        }
+      ]
+    },
+    "caps": [
+      [
+        "One layer up from syscalls",
+        [
+          [
+            "ltrace <cmd>",
+            "libc calls, so you see getaddrinfo rather than the sockets under it"
+          ],
+          [
+            "ltrace -e getaddrinfo <cmd>",
+            "filter to the call you care about"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "ltrace <prog>",
+        "why": "like `strace` but for **library** calls (libc) rather than syscalls — one layer up",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 3 — Building minihttp, the listening server"
+      }
+    ]
+  },
+  "mount": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Which filesystem is grafted where",
+        [
+          [
+            "findmnt",
+            "the whole tree"
+          ],
+          [
+            "findmnt -o TARGET,SOURCE,PROPAGATION",
+            "propagation flags — why a bind mount did or did not appear elsewhere"
+          ],
+          [
+            "findmnt /run/netns",
+            "where ip netns keeps its namespaces"
+          ],
+          [
+            "mount --bind /proc/<pid>/ns/net /run/netns/mine",
+            "make an unnamed namespace visible to ip netns"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "mount",
+        "why": "every filesystem grafted into the tree, as `SOURCE on MOUNTPOINT type FSTYPE (options)`. `proc on /proc type proc` has no backing device. opt: `findmnt` draws it as a tree",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 6 — Everything is a file"
+      },
+      {
+        "cmd": "mount \\| grep 'on / '",
+        "why": "the container's root: `type overlay`, with `lowerdir` (read-only image layers, colon-separated), `upperdir` (the writable layer) and `workdir` (scratch)",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 6b — The container's filesystem (optional)"
+      }
+    ]
+  },
+  "mtr": {
+    "name": "\"Matt's traceroute\" *(after Matt Kimball — widely reported, not in the project's docs)*",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-T",
+        "TCP probes, for the same reason as `traceroute -T`"
+      ],
+      [
+        "-c",
+        "a bounded number of cycles, so it terminates — and per-hop loss over 100 probes is a measurement, where one traceroute is an anecdote"
+      ]
+    ],
+    "caps": [
+      [
+        "Loss per hop, continuously",
+        [
+          [
+            "mtr -n <host>",
+            "the interactive view: one line per hop, loss and latency updating"
+          ],
+          [
+            "mtr -n -r -c 100 <host>",
+            "a report of 100 cycles, for pasting into a ticket"
+          ],
+          [
+            "mtr -n -T -P 443 <host>",
+            "TCP mode"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "nc": {
+    "name": "netcat",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-l",
+        "listen instead of connect. Same binary, opposite end of the conversation"
+      ],
+      [
+        "-u",
+        "UDP instead of TCP — no handshake, so \"it connected\" stops meaning anything"
+      ],
+      [
+        "-z",
+        "scan without sending data: report whether the port opens, then stop"
+      ]
+    ],
+    "caps": [
+      [
+        "The smallest possible client or server",
+        [
+          [
+            "nc -l -p 9000",
+            "listen on a port and print what arrives"
+          ],
+          [
+            "nc 10.0.0.1 9000",
+            "connect and type at it"
+          ],
+          [
+            "nc -z -v -w 2 <host> 443",
+            "just test the port, with a timeout — the reachability one-liner"
+          ],
+          [
+            "nc -u <host> 53",
+            "UDP"
+          ],
+          [
+            "nc -l -p 9000 > out.bin",
+            "receive a file; the sender redirects in"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "nc 127.0.0.1 8080",
+        "why": "`nc` (*netcat*) opens a raw TCP connection and, with nothing typed, just holds it open — so it shows as `ESTAB`. Run with `&` to keep your shell",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5b — TCP states and the SYN scan"
+      },
+      {
+        "cmd": "nc -u -l 9999",
+        "why": "`-u` = UDP; `-l` = listen. There is no handshake, so this \"connection\" is a fiction",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3 — ICMP, UDP, and TTL"
+      },
+      {
+        "cmd": "nc -l 8080",
+        "why": "listen. opt: `nc -l -k 8080` to keep listening after the first client disconnects",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 1 — The three-way handshake"
+      },
+      {
+        "cmd": "nc 127.0.0.1 8080",
+        "why": "connect. Between these two commands, the whole handshake happens",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 1 — The three-way handshake"
+      },
+      {
+        "cmd": "nc -l 8080 \\| (sleep 30; cat)",
+        "why": "listen but **don't read for 30 seconds**. The subshell is what makes the receive buffer fill, so you can watch the window close",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 3 — TCP and reliability"
+      }
+    ]
+  },
+  "netstat": {
+    "name": "network statistics",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "superseded",
+      "by": [
+        "ss"
+      ],
+      "swap": "rename",
+      "gains": "per-socket TCP internals from tcp_diag — `ss -tin` prints `rtt:`, `rto:`, `cwnd:` and `mss:` per connection, which is the congestion state the kernel is actually in — plus server-side filtering (`ss -tn state established`, `ss '( dport = :443 )'`). `netstat` has no such output mode and no filter language",
+      "gotcha": "in this lab `netstat` is a BusyBox applet, so `netstat -i` and `netstat -s` answer `unrecognized option` here even though net-tools supports them. The `ip -s link` and `nstat` columns opposite work either way, which is one more reason to type those",
+      "instead": [
+        [
+          "netstat -tulnp",
+          "ss -tulnp"
+        ],
+        [
+          "netstat -rn",
+          "ip route"
+        ],
+        [
+          "netstat -i",
+          "ip -s link"
+        ],
+        [
+          "netstat -s",
+          "nstat"
+        ]
+      ],
+      "why": "reads `/proc/net/tcp`, and the kernel's own documentation of that file says *\"these interfaces are deprecated in favor of tcp_diag\"*. `ss` is the tool that speaks tcp_diag. Every `netstat` fact is an `ss` fact; the reverse is not true",
+      "evidence": [
+        {
+          "field": "gains",
+          "cmd": "nc -l -p 9000 >/dev/null 2>&1 & sleep 1; (sleep 3) | nc 127.0.0.1 9000 >/dev/null 2>&1 & sleep 1; ss -tin",
+          "expect": [
+            "rtt:",
+            "rto:",
+            "cwnd:",
+            "mss:"
+          ]
+        },
+        {
+          "field": "gotcha",
+          "cmd": "netstat -i",
+          "expect": [
+            "unrecognized option"
+          ]
+        },
+        {
+          "field": "gotcha",
+          "cmd": "netstat -s",
+          "expect": [
+            "unrecognized option"
+          ]
+        }
+      ]
+    },
+    "caps": [
+      [
+        "Recognise it in old runbooks",
+        [
+          [
+            "netstat -tulnp",
+            "the ss -tulnp of its day; reads /proc/net/tcp"
+          ],
+          [
+            "netstat -rn",
+            "the routing table — ip route in old shell scripts"
+          ],
+          [
+            "netstat -i",
+            "per-interface counters"
+          ],
+          [
+            "netstat -s",
+            "protocol statistics"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "netstat -tlnp",
+        "why": "the tool `ss` replaced. Same flags, same idea — recognise it on legacy boxes, prefer `ss`",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      }
+    ]
+  },
+  "nft": {
+    "name": "nftables — netfilter tables",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-a",
+        "rule **handles**, which is the only way to delete one rule rather than reloading the ruleset"
+      ]
+    ],
+    "caps": [
+      [
+        "Read everything at once",
+        [
+          [
+            "nft list ruleset",
+            "every table, chain and rule in one output — no per-table loop"
+          ],
+          [
+            "nft -a list ruleset",
+            "with handles, which is how you delete a specific rule"
+          ],
+          [
+            "nft -j list ruleset",
+            "JSON"
+          ]
+        ]
+      ],
+      [
+        "One grammar for all families",
+        [
+          [
+            "nft add table inet filter",
+            "inet covers IPv4 and IPv6 together — the thing iptables cannot do"
+          ],
+          [
+            "nft add chain inet filter input '{ type filter hook input priority 0; policy drop; }'",
+            "a base chain, hook and policy declared inline"
+          ]
+        ]
+      ],
+      [
+        "Native sets and maps — no ipset needed",
+        [
+          [
+            "nft add set inet filter bad '{ type ipv4_addr; flags interval; }'",
+            "a typed set"
+          ],
+          [
+            "nft add element inet filter bad '{ 10.0.0.0/8, 192.168.1.1 }'",
+            "populate it"
+          ],
+          [
+            "nft add rule inet filter input ip saddr @bad drop",
+            "match the whole set in one rule"
+          ]
+        ]
+      ],
+      [
+        "Watch it change",
+        [
+          [
+            "nft monitor",
+            "stream ruleset changes — see what an orchestrator is writing"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "nft list ruleset",
+        "why": "the whole store, every family and table at once. Run it after writing rules with `iptables` and your rules are in it — which is the point: since 1.8 `iptables` is a front-end and **this** is where it wrote them",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3b — Reading a ruleset you did not write"
+      },
+      {
+        "cmd": "nft list tables",
+        "why": "the CLI↔table relationship, in one line: `iptables` writes into `table ip filter` and `ip6tables` into `table ip6 filter`, so \"you maintain two rulesets\" was never a style complaint about the command — it is the data model",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3b — Reading a ruleset you did not write"
+      },
+      {
+        "cmd": "nft add chain inet mine fw '{ type filter hook forward priority 0; policy accept; }'",
+        "why": "the hook and priority **declared**, not implied by which of five fixed tables you picked — and `inet` means one table covers IPv4 and IPv6. Rule order stops being global and becomes `priority`, which is how two programs share a hook without fighting; `kindnet` does exactly this",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3b — Reading a ruleset you did not write"
+      },
+      {
+        "cmd": "nft add rule inet mine fw ip saddr @blocked drop",
+        "why": "one rule fed by a **named set** (`nft add element inet mine blocked { … }`) instead of a rule per address. The policy changes without the rule being rewritten — `ipset` built in, and the difference between a firewall you edit and one you feed",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3b — Reading a ruleset you did not write"
+      },
+      {
+        "cmd": "nft add rule inet mine fw tcp dport 'vmap { 23 : drop, 80 : accept, 443 : accept }'",
+        "why": "a **verdict map**: one hashed lookup returning what to do, where iptables needs one rule per port walked in order. This is the mechanism behind kube-proxy's nftables mode and the answer to Act V's iptables-walks-rules-linearly problem",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3b — Reading a ruleset you did not write"
+      },
+      {
+        "cmd": "nft -f /tmp/r.nft",
+        "why": "a whole ruleset in **one transaction**, so a half-applied firewall stops being a reachable state. Load one containing `flush ruleset` and a `policy drop` chain, then run `iptables -S`: it reports `-P FORWARD ACCEPT` on a kernel that will drop",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 3b — Reading a ruleset you did not write"
+      },
+      {
+        "cmd": "nft list table inet kindnet-network-policies",
+        "why": "Act V cashes this in: the table `kind`'s CNI writes NetworkPolicy into, holding a `set` of Pod IPs and a `queue` verdict rather than any allow or drop rule",
+        "act": "Act V — Kubernetes networking",
+        "lesson": "Lesson 7 — Network Policy"
+      }
+    ]
+  },
+  "nmap": {
+    "name": "network mapper",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-sS",
+        "half-open SYN scan: raw packets, never a full handshake, so the target application logs nothing. Needs root, and is the `packet` half of this tool"
+      ],
+      [
+        "-sT",
+        "an ordinary `connect()` — no privileges needed, and it *does* appear in the application's log. The default when you are not root"
+      ],
+      [
+        "-Pn",
+        "skip host discovery. Without it a host that ignores pings is written off as down and its ports never get scanned"
+      ],
+      [
+        "-p-",
+        "all 65535 ports. The default is a top-1000 list, so anything on an unusual port is invisible"
+      ]
+    ],
+    "caps": [
+      [
+        "What a scanner sees",
+        [
+          [
+            "nmap -sT -p- <host>",
+            "full TCP connect scan — your application logs every one"
+          ],
+          [
+            "nmap -sS -p 1-1000 <host>",
+            "half-open SYN scan: never completes the handshake, so nothing logs it"
+          ],
+          [
+            "nmap -sU -p 53,123 <host>",
+            "UDP, which is slow and inference-based"
+          ],
+          [
+            "nmap -sV <host>",
+            "service and version detection from banners"
+          ],
+          [
+            "nmap -Pn -n <host>",
+            "skip host discovery and DNS — the flags that matter inside a cluster"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "nmap -sS -p 8080 127.0.0.1",
+        "why": "`nmap` (*network mapper*); `-sS` = SYN (\"stealth\") scan — send SYN, read the reply, send RST instead of ACK. Stops at `SYN_RECV`, so `accept()` never fires and the application never sees it. `-p` = ports. Needs root",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5b — TCP states and the SYN scan"
+      },
+      {
+        "cmd": "nmap -sT -p 8080 127.0.0.1",
+        "why": "`-sT` = connect scan — completes the handshake, so the app *does* see it. opt: `-p 1-1024` a range, `-Pn` skip the host-up probe",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5b — TCP states and the SYN scan"
+      },
+      {
+        "cmd": "nmap --script broadcast-dhcp-discover -e eth0",
+        "why": "`--script` runs an NSE script; this one broadcasts a DHCP DISCOVER; `-e eth0` = out which interface. Shows the offer without accepting it",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3c — DHCP"
+      }
+    ]
+  },
+  "nsenter": {
+    "name": "\"namespace enter\" *(folklore — undocumented)*",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-t <pid>",
+        "the target: whose namespaces to join, named by any process already in them"
+      ],
+      [
+        "-n",
+        "the **network** namespace only. Your filesystem stays yours — so you run *your* `tcpdump` inside a container that has no tools installed"
+      ],
+      [
+        "-a",
+        "all namespaces, which is closer to `docker exec`: their mounts, their binaries, their limits"
+      ]
+    ],
+    "caps": [
+      [
+        "Enter an existing process's namespaces",
+        [
+          [
+            "nsenter -t <pid> -n ip addr",
+            "run in that process's network namespace — the way into a Docker container"
+          ],
+          [
+            "nsenter -t <pid> -a bash",
+            "all namespaces"
+          ],
+          [
+            "nsenter -t 1 -n ss -tanp",
+            "the host's namespace from inside a privileged container"
+          ],
+          [
+            "nsenter -t <pid> -n -- tcpdump -i eth0",
+            "capture inside a container that has no tcpdump"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "nslookup": {
+    "name": "name server lookup",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "superseded",
+      "by": [
+        "dig"
+      ],
+      "swap": "rewrite",
+      "gains": "the whole DNS message rather than a summary of it: header flags (`qr aa rd ra`), the TTL on every record, the authority and additional sections kept separate, `+trace` to walk the delegation from the root yourself, and `+dnssec` with EDNS control",
+      "instead": [
+        [
+          "nslookup example.com",
+          "dig example.com +noall +answer"
+        ],
+        [
+          "nslookup -type=MX example.com",
+          "dig MX example.com"
+        ],
+        [
+          "nslookup example.com 8.8.8.8",
+          "dig @8.8.8.8 example.com"
+        ]
+      ],
+      "why": "it summarises the answer and cannot show you the message. No header flags (`qr rd ra`), no TTLs, no section structure, no `+trace`, no EDNS control — none of which is a missing flag, it has no such output mode. When DNS is the thing that is broken you need the message"
+    },
+    "caps": [
+      [
+        "The one present when nothing else is",
+        [
+          [
+            "nslookup example.com",
+            "a query"
+          ],
+          [
+            "nslookup example.com 10.96.0.10",
+            "against a specific server — the CoreDNS check inside a Pod"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "nstat": {
+    "name": "network statistics",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-a",
+        "every counter, including the ones sitting at zero, so you can find a name you did not know to ask for"
+      ],
+      [
+        "-z",
+        "do **not** zero the counters. `nstat` resets what it reads by default, so the second run of a bare `nstat` disagrees with the first for no reason"
+      ]
+    ],
+    "caps": [
+      [
+        "Counter deltas, not totals",
+        [
+          [
+            "nstat",
+            "everything that changed since the last call — retransmits, overflows, drops"
+          ],
+          [
+            "nstat -az",
+            "absolute values, including zeros"
+          ],
+          [
+            "nstat -a TcpExtListenDrops TcpRetransSegs",
+            "the two counters that explain most \"it hangs\" reports"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "openssl": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-servername",
+        "send SNI. Without it a shared host answers with the *wrong certificate*, and you debug a problem you do not have"
+      ],
+      [
+        "-showcerts",
+        "the whole chain the server sent, not just the leaf — where a missing intermediate becomes visible"
+      ],
+      [
+        "-CAfile",
+        "verify against a specific trust store, which is how you tell \"this cert is bad\" from \"this box does not trust it\""
+      ]
+    ],
+    "caps": [
+      [
+        "Inspect a live TLS connection",
+        [
+          [
+            "openssl s_client -connect example.com:443",
+            "the handshake and the chain as the peer presented it"
+          ],
+          [
+            "openssl s_client -connect example.com:443 -servername example.com",
+            "with SNI — without it you get the default vhost"
+          ],
+          [
+            "openssl s_client -connect <h>:443 -showcerts",
+            "every certificate in the chain, PEM encoded"
+          ],
+          [
+            "openssl s_client -connect <h>:443 -tls1_2",
+            "pin a version to test what is still accepted"
+          ]
+        ]
+      ],
+      [
+        "Read a certificate",
+        [
+          [
+            "openssl x509 -in cert.pem -noout -text",
+            "everything: subject, SAN, validity, extensions"
+          ],
+          [
+            "openssl x509 -in cert.pem -noout -dates -subject -ext subjectAltName",
+            "just the fields you asked for"
+          ],
+          [
+            "openssl verify -CAfile ca.pem cert.pem",
+            "does this chain actually validate"
+          ]
+        ]
+      ],
+      [
+        "Primitives, one command each",
+        [
+          [
+            "openssl dgst -sha256 <file>",
+            "a hash"
+          ],
+          [
+            "openssl dgst -sha256 -hmac <key> <file>",
+            "a keyed hash — authentication, not just integrity"
+          ],
+          [
+            "openssl genpkey -algorithm ed25519 -out key.pem",
+            "a private key"
+          ],
+          [
+            "openssl rand -hex 16",
+            "cryptographically random bytes"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "openssl s_client -connect example.com:443 -servername example.com",
+        "why": "`s_client` = a TLS client you drive by hand; `-connect host:port`; `-servername` sets SNI, without which a shared-IP server can't know which certificate to send",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 5 — TLS"
+      }
+    ]
+  },
+  "pgrep": {
+    "name": "process grep",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-f",
+        "match against the **full command line**, not just the executable name — the only form that finds `python3 server.py`"
+      ],
+      [
+        "-n",
+        "the newest match, which makes `$(pgrep -n <name>)` safe to paste into another command"
+      ]
+    ],
+    "caps": [
+      [
+        "PID lookup, so /proc paths can be built in one line",
+        [
+          [
+            "pgrep -n <name>",
+            "the newest matching PID"
+          ],
+          [
+            "pgrep -f <pattern>",
+            "match the whole command line"
+          ],
+          [
+            "ls -l /proc/$(pgrep -n minihttp)/fd",
+            "the composition that makes pgrep worth a row"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "pgrep -n fd-demo",
+        "why": "`pgrep` (*process grep*) = find pids by name; `-n` = newest match only. opt: `-f` match the full command line, `-l` also print the name",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 2 — What a socket really is"
+      }
+    ]
+  },
+  "ping": {
+    "name": "named after sonar; \"Packet InterNet Groper\" is *(folklore)*",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-M do",
+        "set DF — forbid fragmentation. With `-s`, this is the PMTU probe: the largest packet that fits, found by binary search"
+      ],
+      [
+        "-s <n>",
+        "the payload size. The default 56 bytes fits through everything, which is exactly why it never finds an MTU problem"
+      ],
+      [
+        "-I <dev>",
+        "leave by a named interface, bypassing the route lookup — the way to test a path the routing table would not choose"
+      ]
+    ],
+    "caps": [
+      [
+        "Is it reachable, and how variable is the path",
+        [
+          [
+            "ping -c 4 <host>",
+            "four probes and an RTT summary"
+          ],
+          [
+            "ping -i 0.2 -c 100 <host>",
+            "faster interval, enough samples to see jitter"
+          ],
+          [
+            "ping -M do -s 1472 <host>",
+            "don't fragment at exactly 1500 bytes total — the MTU probe"
+          ],
+          [
+            "ping -I <dev> <host>",
+            "force the source interface"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "ping -c 4 127.0.0.1",
+        "why": "`-c 4` = stop after 4 packets; trailing = target. opt: `-i 0.2` for a shorter interval",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 4 — The loopback interface"
+      },
+      {
+        "cmd": "ping -c 4 172.17.0.3",
+        "why": "the container's own external address — same kernel, so it still never touches a wire",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 4 — The loopback interface"
+      },
+      {
+        "cmd": "ping -c 2 \"$(ip route get 8.8.8.8 \\| awk '{print $3}')\"",
+        "why": "the same lookup, spliced in with `$(…)` so nothing is hardcoded",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "ping -c 2 <unused address in your subnet>",
+        "why": "forces an ARP request for an address nobody owns, so you can watch the request go out and nothing come back",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "ping -c1 -M do -s 1472 <gateway>",
+        "why": "`-M do` = set **Don't Fragment**; `-s 1472` = payload bytes. 1472 + 8 (ICMP) + 20 (IP) = exactly 1500, so it fits. Use your gateway, not `8.8.8.8` — external ICMP is often dropped entirely",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3b — MTU and fragmentation"
+      },
+      {
+        "cmd": "ping -c1 -M do -s 1473 <gateway>",
+        "why": "one byte over, and DF forbids splitting it, so it fails with **`ping: sendmsg: Message too large`**. Note *where* that came from: it is a local `EMSGSIZE` from your own stack, not an ICMP \"fragmentation needed\" from a router — a distinction the path-MTU-discovery story depends on. This pair is how you *measure* a path's MTU rather than guess it",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3b — MTU and fragmentation"
+      }
+    ]
+  },
+  "pwru": {
+    "name": "\"packet, where are you?\"",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "emerging",
+      "since": 2021,
+      "gains": "the one question no other interface can answer: the name of the kernel function that dropped your packet. `tcpdump` can only tell you it never arrived",
+      "why": "Cilium's eBPF packet tracer, first released 2021. Not packaged by any distribution and not in this lab image — you install it deliberately. It answers the one question netlink and procfs cannot: which kernel function dropped this packet"
+    },
+    "keys": [
+      [
+        "--filter-dst-ip",
+        "trace only packets for one destination. Unfiltered, the kernel's per-packet path is far too much output to read"
+      ],
+      [
+        "--all-kmods",
+        "include module functions, not just built-ins — which is where the answer is when a `veth`, `vxlan` or `nf_*` module is the thing dropping it"
+      ]
+    ],
+    "caps": [
+      [
+        "Which kernel function dropped your packet",
+        [
+          [
+            "pwru --filter-dst-ip 10.0.0.1",
+            "trace one destination through every skb-taking function"
+          ],
+          [
+            "pwru 'tcp port 443'",
+            "a pcap-style filter, compiled to eBPF"
+          ],
+          [
+            "pwru --output-tuple --all-kmods",
+            "print the tuple at each hop, across modules"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "readlink": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-f",
+        "follow the whole chain to the real path. On `/proc/<pid>/ns/net` this is what turns a symlink into a namespace identity you can compare"
+      ]
+    ],
+    "caps": [
+      [
+        "A magic symlink's computed target",
+        [
+          [
+            "readlink /proc/self/ns/net",
+            "net:[4026531840] — the namespace identity test"
+          ],
+          [
+            "readlink /proc/<pid>/fd/3",
+            "what fd 3 actually points at: a file, a socket, a pipe"
+          ],
+          [
+            "readlink -f <path>",
+            "resolve every level"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "readlink <name>",
+        "why": "print the path stored inside a symlink. On a magic `/proc` symlink that string is **computed on read**, not stored — which is what makes `/proc/self` work",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 6 — Everything is a file"
+      }
+    ]
+  },
+  "retis": {
+    "name": "—",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "emerging",
+      "since": 2023,
+      "gains": "the same kernel-function-level trace as `pwru`, with a collect-then-analyse split, so you can capture on a broken node and do the reasoning somewhere else",
+      "why": "Red Hat's eBPF packet tracer, first released 2023, and the youngest tool on this roster. Same job as `pwru` from a different vendor, with a collect/post-process split. Two independent teams building the same tool is the signal worth reading here"
+    },
+    "keys": [
+      [
+        "-c",
+        "which collectors run — `skb`, `nft`, `ct`. This decides which subsystems appear in the trace at all"
+      ],
+      [
+        "-f",
+        "a pcap-style filter, so the collectors only fire for the traffic you care about"
+      ]
+    ],
+    "caps": [
+      [
+        "Correlate drops, verdicts and conntrack for one packet",
+        [
+          [
+            "retis collect -c skb-drop",
+            "why packets are dropped, with the kernel's own reason code"
+          ],
+          [
+            "retis collect -f 'tcp port 80' -c skb,nft,ct",
+            "one filter, probes across netfilter and conntrack"
+          ],
+          [
+            "retis sort",
+            "reassemble collected events into per-packet timelines"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "runc": {
+    "name": "run container",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The runtime that actually makes the namespaces",
+        [
+          [
+            "runc list",
+            "containers this runtime knows about"
+          ],
+          [
+            "runc state <id>",
+            "its config and PID"
+          ],
+          [
+            "runc spec",
+            "generate a default config.json — the OCI contract, readable"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "runc run -d -b bundle --pid-file /work/pid.txt box",
+        "why": "reads `config.json` and makes the five namespaces + cgroup itself — the same primitives lessons 01-02 built by hand, called by a program instead of typed",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      },
+      {
+        "cmd": "runc list",
+        "why": "every container this `runc` invocation knows about — and only those; `docker ps` cannot see one runc started directly, because identity lives in the kernel object, not in a daemon's bookkeeping",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      },
+      {
+        "cmd": "runc exec box hostname",
+        "why": "proves UTS isolation the same way lesson 01 proved network isolation — a different answer than the shell running it",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      }
+    ]
+  },
+  "scapy": {
+    "name": "—",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Construct packets instead of watching them",
+        [
+          [
+            "sr1(IP(dst='10.0.0.1')/ICMP())",
+            "send one, get one reply"
+          ],
+          [
+            "Ether()/ARP(op=2, psrc='10.0.0.1', hwsrc='de:ad:be:ef:00:01')",
+            "a forged ARP reply — how you demonstrate spoofing"
+          ],
+          [
+            "sniff(iface='eth0', count=10)",
+            "capture, as a Python list of objects"
+          ],
+          [
+            "IP(dst='10.0.0.1', flags='DF')/TCP()/('x'*2000)",
+            "oversized with DF set — reproduce a black-hole MTU"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "watch -n1 cat /proc/net/arp",
+        "why": "`watch` re-runs a command; `-n1` every second. The neighbour cache filling in, live",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "scapy",
+        "why": "starts the interactive packet-crafting shell",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "req = Ether(dst=\"ff:ff:ff:ff:ff:ff\")/ARP(op=1, pdst=\"<gateway>\")",
+        "why": "`/` stacks layers outward-in; `ff:…:ff` = broadcast; `op=1` = request (`2` = reply); `pdst` = the address you're asking about",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "req.show()",
+        "why": "print every field, including the ones scapy filled in for you. The habit that stops this being paste-and-run",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "reply = srp1(req, iface=\"eth0\", timeout=2)",
+        "why": "`srp1` = **s**end and **r**eceive at layer 2 (**p**acket), return the **1**st reply; `timeout=2` so it gives up",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      },
+      {
+        "cmd": "reply[ARP].hwsrc",
+        "why": "index into the ARP layer of the reply; `hwsrc` = the hardware address of whoever answered",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 1 — The wire and the two names"
+      }
+    ]
+  },
+  "socat": {
+    "name": "SOcket CAT",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "nc, but every socket type on both sides",
+        [
+          [
+            "socat TCP-LISTEN:9000,fork,reuseaddr STDOUT",
+            "a listener that handles more than one connection"
+          ],
+          [
+            "socat TCP-LISTEN:8080,fork TCP:10.0.0.1:80",
+            "a TCP relay — a port forward in one line"
+          ],
+          [
+            "socat UNIX-CONNECT:/var/run/docker.sock STDIO",
+            "speak to a Unix socket by hand"
+          ],
+          [
+            "socat OPENSSL:example.com:443,verify=1 STDIO",
+            "a TLS client"
+          ],
+          [
+            "socat TCP-LISTEN:9000 EXEC:/bin/sh",
+            "the pattern that explains why exposing socat is dangerous"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "ss": {
+    "name": "*\"another utility to investigate sockets\"* — \"socket statistics\" is *(folklore)*",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-i",
+        "the tcp_diag internals — `rtt`, `cwnd`, `retrans`. A second read from a second kernel interface, and the only place the congestion state appears"
+      ],
+      [
+        "-p",
+        "the owning process. Without it you have a port and no idea who holds it, which is usually the actual question"
+      ],
+      [
+        "-a",
+        "**all** states, not just listening. The default hides every established and every `TIME-WAIT` socket"
+      ],
+      [
+        "-E",
+        "sockets as they are *destroyed*. A polling loop cannot see a connection that lived 3ms; this can"
+      ]
+    ],
+    "caps": [
+      [
+        "Which sockets exist",
+        [
+          [
+            "ss -tuln",
+            "TCP+UDP, listening, numeric — the first command on any strange box"
+          ],
+          [
+            "ss -tanp",
+            "all TCP with the owning process"
+          ],
+          [
+            "ss -s",
+            "a summary count by state and family"
+          ]
+        ]
+      ],
+      [
+        "TCP internals no other tool exposes",
+        [
+          [
+            "ss -ti",
+            "RTT, cwnd, retransmits, pacing — per socket"
+          ],
+          [
+            "ss -tm",
+            "send/receive buffer accounting, which is where \"slow\" often lives"
+          ]
+        ]
+      ],
+      [
+        "Attribute a socket to a container",
+        [
+          [
+            "ss --cgroup -tanp",
+            "the cgroup path per socket — the container, without asking the runtime"
+          ]
+        ]
+      ],
+      [
+        "Catch short-lived connections",
+        [
+          [
+            "ss -E",
+            "stream sockets as they are destroyed; a polling loop misses these entirely"
+          ]
+        ]
+      ],
+      [
+        "Its own filter language",
+        [
+          [
+            "ss -tan state established '( dport = :443 or sport = :443 )'",
+            "expressions, not grep"
+          ],
+          [
+            "ss -tan 'dst 10.0.0.0/8'",
+            "by network"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "ss -tlnp",
+        "why": "`-t` TCP; `-l` listening only; `-n` numeric (don't resolve service names); `-p` show the owning process. opt: drop `-l` for all states, `-u` for UDP, `-x` for Unix sockets",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5 — Ports and /proc/net/tcp"
+      },
+      {
+        "cmd": "ss -tan",
+        "why": "`-a` = **all** states, not just listening; the `State` column is `/proc/net/tcp`'s `st` field spelled out",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5b — TCP states and the SYN scan"
+      },
+      {
+        "cmd": "ss -tan state time-wait",
+        "why": "`state time-wait` is **`ss`'s own filter language**, not a flag — and not libpcap's. opt: `state established`, `state syn-sent`, or `state connected` for a group",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 2 — TCP states"
+      },
+      {
+        "cmd": "ss -tmi dst :8080",
+        "why": "`-m` = socket memory; `-i` = internal TCP info; `dst :8080` = a filter on the destination. Together: buffers and congestion state for one connection",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 3 — TCP and reliability"
+      },
+      {
+        "cmd": "ss -ti dst :80",
+        "why": "the same values with names attached, including `rtt`, `retrans` and the congestion algorithm",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 3 — TCP and reliability"
+      }
+    ]
+  },
+  "stat": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Proves a /proc file is not a file",
+        [
+          [
+            "stat /proc/net/tcp",
+            "Size: 0, and yet it has content — the contradiction that gives \"everything is a file\" meaning"
+          ],
+          [
+            "stat -c '%s %F' /proc/self/status",
+            "size and type in one line"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "stat /proc/net/dev",
+        "why": "print a file's metadata. procfs files report `Size: 0` and yet `cat` prints content: the contradiction the lesson is built on",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 6 — Everything is a file"
+      }
+    ]
+  },
+  "strace": {
+    "name": "system call trace",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-e trace=<set>",
+        "which syscalls. `trace=network` cuts thousands of `read`/`write` lines down to the ones about sockets"
+      ],
+      [
+        "-f",
+        "follow forks. Without it, a server that handles each connection in a child shows you the `accept` and nothing after it"
+      ],
+      [
+        "-p <pid>",
+        "attach to something already running, which is the only option when the problem takes an hour to appear"
+      ],
+      [
+        "-c",
+        "a summary count and time per syscall instead of a line each — where the time went, not what happened"
+      ]
+    ],
+    "caps": [
+      [
+        "Exactly which syscalls a process makes",
+        [
+          [
+            "strace -e trace=network <cmd>",
+            "only the socket calls — how you see which kernel API a tool speaks"
+          ],
+          [
+            "strace -f -p <pid>",
+            "attach to a running process and follow its children"
+          ],
+          [
+            "strace -e trace=openat -f <cmd>",
+            "which files it looks for, in order — how you debug config lookup"
+          ],
+          [
+            "strace -c <cmd>",
+            "a summary count per syscall, instead of the firehose"
+          ],
+          [
+            "strace -T -tt <cmd>",
+            "timestamps and per-call duration — where the wait actually is"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "strace -e trace=socket,bind,listen,accept /tmp/minihttp 8080",
+        "why": "`strace` (*system call trace*); `-e trace=…` = a comma list of calls to show; the rest is the program and its args. **Stops the process on every call** — that cost is why eBPF exists",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 3 — Building minihttp, the listening server"
+      },
+      {
+        "cmd": "strace -e trace=accept /code/minihttp 8080",
+        "why": "watch only `accept`: it hangs until a connection reaches ESTABLISHED, then prints `= 4`",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 5b — TCP states and the SYN scan"
+      }
+    ]
+  },
+  "sysctl": {
+    "name": "system control",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-a",
+        "every knob on the box. This is discovery: you cannot grep for a setting whose name you do not know"
+      ],
+      [
+        "-w",
+        "the only form that changes anything — without it `sysctl` is a reader"
+      ]
+    ],
+    "caps": [
+      [
+        "Every kernel tunable by name",
+        [
+          [
+            "sysctl -a | grep <pattern>",
+            "search — the discovery mode"
+          ],
+          [
+            "sysctl net.ipv4.ip_forward",
+            "read one"
+          ],
+          [
+            "sysctl -w net.ipv4.ip_forward=1",
+            "write it, until reboot"
+          ],
+          [
+            "sysctl net.netfilter.nf_conntrack_max",
+            "the ceiling that turns into mysterious drops"
+          ],
+          [
+            "cat /proc/sys/net/ipv4/ip_forward",
+            "the same value; sysctl keys ARE /proc/sys paths, dots for slashes"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "sysctl net.netfilter.nf_conntrack_max",
+        "why": "the table ceiling. Compare against `-C`: as they converge, new connections fail intermittently under load — a failure that looks exactly like a flaky network",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 2b — conntrack"
+      }
+    ]
+  },
+  "systemctl": {
+    "name": "“system control”",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "cat <unit>",
+        "the unit's **definition, merged from disk** — base file plus every drop-in, each path printed as a comment. The only honest way to read a unit"
+      ],
+      [
+        "show -p <prop>",
+        "one property of the definition **currently in memory**. It differs from `cat` exactly when somebody edited a file and did not `daemon-reload`, which is the bug"
+      ],
+      [
+        "is-active <unit>",
+        "one word and an exit code. `3` means not running — the useful check, because `restart` exits **0** even when a condition refused to let the unit run at all"
+      ]
+    ],
+    "caps": [
+      [
+        "What a service is, and what will happen to it",
+        [
+          [
+            "systemctl cat <unit>",
+            "the file, plus its drop-in stack in merge order"
+          ],
+          [
+            "systemctl show <unit> -p Restart -p ConditionResult -p Result",
+            "why it is in the state it is in — `ConditionResult=no` with `Result=success` is a unit that *declined*, not one that failed"
+          ],
+          [
+            "systemctl show <unit> -p FragmentPath -p DropInPaths",
+            "every file that contributed to the definition"
+          ],
+          [
+            "systemctl is-active <unit>",
+            "one word, and an exit code worth reading: `3` is not-running. Check this rather than `restart`'s status, because `restart` exits 0 even when a condition stopped the unit from running"
+          ],
+          [
+            "systemctl daemon-reload",
+            "re-read the files from disk. Without it a `restart` succeeds and runs the old definition"
+          ]
+        ]
+      ],
+      [
+        "What it is using, which is a cgroup read in disguise",
+        [
+          [
+            "systemctl show <unit> -p CPUUsageNSec -p MemoryCurrent",
+            "the same integers as `cpu.stat` and `memory.current` in the unit's own cgroup — measured identical, digit for digit"
+          ],
+          [
+            "systemctl status <unit>",
+            "state, drop-in stack, main PID and the cgroup path, on one screen"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "systemctl cat kubelet",
+        "why": "the whole unit — `ConditionPathExists`, the `Restart=`/`RestartSec=` trio, `Slice=`, and both drop-ins in merge order, including kubeadm's `ExecStart=`-clears-then-resets pattern",
+        "act": "Act VI — The cluster that runs itself",
+        "lesson": "Lesson 2b — What starts the kubelet"
+      },
+      {
+        "cmd": "systemctl show kubelet -p CPUUsageNSec -p MemoryCurrent",
+        "why": "returns the same integers as the unit's `cpu.stat` and `memory.current`, proving `systemctl show` is a formatted read of Act IV's cgroup files rather than a monitoring system of its own",
+        "act": "Act VI — The cluster that runs itself",
+        "lesson": "Lesson 2b — What starts the kubelet"
+      },
+      {
+        "cmd": "systemctl daemon-reload",
+        "why": "earned rather than pasted: the restart before it succeeds, exits 0, warns only on stderr, and runs the old configuration — with the new drop-in absent from `DropInPaths`",
+        "act": "Act VI — The cluster that runs itself",
+        "lesson": "Lesson 2b — What starts the kubelet"
+      }
+    ]
+  },
+  "tc": {
+    "name": "traffic control",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "course": [],
+    "caps": []
+  },
+  "tcpdump": {
+    "name": "TCP dump",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-nn",
+        "resolve neither host nor **port** names. Single `-n` is hosts only. Resolution also generates traffic into your own capture, and stalls on a dead resolver"
+      ],
+      [
+        "-i <dev>",
+        "which link you are watching. `-i any` sees all of them but loses the link-layer header — a different observation, not a wider one"
+      ],
+      [
+        "-e",
+        "the link-layer header, so MAC addresses and VLAN tags appear at all"
+      ],
+      [
+        "-v",
+        "TTL, IP id and flags. Absent by default, and TTL is how you count the hops a packet has already taken"
+      ]
+    ],
+    "caps": [
+      [
+        "Capture",
+        [
+          [
+            "tcpdump -i <dev> -nn",
+            "no name or port resolution — always start here"
+          ],
+          [
+            "tcpdump -i any -nn",
+            "every interface at once"
+          ],
+          [
+            "tcpdump -i <dev> -w cap.pcap",
+            "to a file you can open in Wireshark"
+          ],
+          [
+            "tcpdump -r cap.pcap -nn",
+            "read it back"
+          ],
+          [
+            "tcpdump -i <dev> -c 100 -s 0",
+            "stop after 100 packets; full payload"
+          ]
+        ]
+      ],
+      [
+        "The filter language — compositional, not grep",
+        [
+          [
+            "tcpdump -nn 'tcp port 443'",
+            "host, net, port, and the protocol keywords"
+          ],
+          [
+            "tcpdump -nn 'host 10.0.0.1 and not port 22'",
+            "and / or / not"
+          ],
+          [
+            "tcpdump -nn 'tcp[tcpflags] & tcp-syn != 0'",
+            "byte-level: SYNs only"
+          ],
+          [
+            "tcpdump -nn 'icmp[icmptype] == icmp-unreach'",
+            "the fragmentation-needed message MTU bugs hide in"
+          ]
+        ]
+      ],
+      [
+        "Read the packet",
+        [
+          [
+            "tcpdump -nn -v",
+            "TTL, id and flags"
+          ],
+          [
+            "tcpdump -nn -X",
+            "hex and ASCII payload"
+          ],
+          [
+            "tcpdump -nn -e",
+            "Ethernet headers, so you see MACs and VLAN tags"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "tcpdump -nn -i any icmp",
+        "why": "`-nn` = resolve neither hostnames nor **port names** (single `-n` is hosts only); `-i any` = every interface; `icmp` = the filter expression. opt: `-c 5` stop after 5, `-w f.pcap` write a capture file",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3 — ICMP, UDP, and TTL"
+      },
+      {
+        "cmd": "tcpdump -nn -i eth0 udp port 9999",
+        "why": "`udp port 9999` composes protocol + type + value from libpcap's filter grammar",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3 — ICMP, UDP, and TTL"
+      },
+      {
+        "cmd": "tcpdump -i eth0 -n -v port 67 or port 68",
+        "why": "`or` composes two filter primitives; 67 is the server, 68 the client; `-v` prints the option fields, which is where the interesting content is",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3c — DHCP"
+      },
+      {
+        "cmd": "tcpdump -i any -nn tcp port 8080",
+        "why": "capture both directions of one port. You will see exactly three packets before any data: `[S]`, `[S.]`, `[.]`",
+        "act": "Act III — The internet",
+        "lesson": "Lesson 1 — The three-way handshake"
+      },
+      {
+        "cmd": "tcpdump -ni vu2 -c 4 udp port 4789",
+        "why": "the **outer** packets. Your ICMP is now cargo inside UDP — the encapsulation, visible",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 4 — Overlay and VXLAN"
+      }
+    ]
+  },
+  "traceroute": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-I",
+        "ICMP probes instead of the UDP default. Firewalls treat the two differently, so the hop that goes dark changes"
+      ],
+      [
+        "-T",
+        "TCP probes to a real port, which is the only variant that traces the path your application actually takes"
+      ]
+    ],
+    "caps": [
+      [
+        "The hop list",
+        [
+          [
+            "traceroute -n <host>",
+            "numeric, so a slow reverse lookup cannot stall it"
+          ],
+          [
+            "traceroute -I <host>",
+            "ICMP probes instead of the UDP default"
+          ],
+          [
+            "traceroute -T -p 443 <host>",
+            "TCP to a real port — gets through filters that drop UDP"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "traceroute 8.8.8.8",
+        "why": "sends packets with rising TTL; each hop that discards one replies with ICMP \"time exceeded\", revealing itself. opt: `-n` skip reverse DNS, which makes it much faster",
+        "act": "Act II — Two machines on one wire",
+        "lesson": "Lesson 3 — ICMP, UDP, and TTL"
+      }
+    ]
+  },
+  "trivy": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "--severity",
+        "which findings count. Everything is noise until you pick a floor"
+      ],
+      [
+        "--exit-code",
+        "fail the process on a finding, which is what turns a report into a gate"
+      ]
+    ],
+    "caps": [
+      [
+        "What you are about to ship",
+        [
+          [
+            "trivy image <img>",
+            "known vulnerabilities by severity"
+          ],
+          [
+            "trivy image --severity HIGH,CRITICAL --exit-code 1 <img>",
+            "the CI-gate form"
+          ],
+          [
+            "trivy image --format cyclonedx -o sbom.json <img>",
+            "an SBOM"
+          ],
+          [
+            "trivy fs .",
+            "scan a directory, including IaC misconfiguration"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "tshark": {
+    "name": "terminal shark",
+    "mode": [
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-Y",
+        "a **display** filter — Wireshark's grammar, applied after dissection, so it can match `http.request` and other things libpcap has never heard of"
+      ],
+      [
+        "-e <field>",
+        "with `-T fields`, print named fields only. This is what makes a capture into columns you can feed to `sort` and `awk`"
+      ],
+      [
+        "-z",
+        "a statistics tap — `conv,tcp` for a conversation table, computed over the whole capture rather than per packet"
+      ]
+    ],
+    "caps": [
+      [
+        "tcpdump's bytes, dissected into named fields",
+        [
+          [
+            "tshark -i <dev> -n",
+            "live, with Wireshark's protocol decoders"
+          ],
+          [
+            "tshark -r cap.pcap -Y 'http.request'",
+            "-Y is a display filter — fields, not bytes"
+          ],
+          [
+            "tshark -r cap.pcap -T fields -e ip.src -e tcp.dstport",
+            "extract named fields as columns"
+          ],
+          [
+            "tshark -r cap.pcap -z conv,tcp",
+            "conversation statistics"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "ulimit": {
+    "name": "user limit / process limit",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-n",
+        "the open-file-descriptor ceiling — the one limit a server hits first, because every socket is an fd"
+      ],
+      [
+        "-H",
+        "the **hard** limit rather than the soft one. Two different numbers, and only one of them can be raised back"
+      ],
+      [
+        "--pid",
+        "(`prlimit`) another process's limits, live. `ulimit` can only ever tell you about the shell you typed it in"
+      ]
+    ],
+    "caps": [
+      [
+        "The descriptor ceiling that quietly breaks servers",
+        [
+          [
+            "ulimit -n",
+            "the soft limit for this shell"
+          ],
+          [
+            "ulimit -Hn",
+            "the hard limit — the ceiling you cannot raise yourself"
+          ],
+          [
+            "prlimit --pid <pid>",
+            "every limit on an ALREADY-RUNNING process"
+          ],
+          [
+            "prlimit --pid <pid> --nofile=8192:8192",
+            "raise it without a restart"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "ulimit -n",
+        "why": "`ulimit` (*user limit*); `-n` = max open file descriptors, soft limit. opt: `-Hn` for the hard limit",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 3 — Building minihttp, the listening server"
+      },
+      {
+        "cmd": "prlimit --pid <pid>",
+        "why": "read (or set) the limits of an **already-running** process, which `ulimit` cannot do",
+        "act": "Act I — One machine talking to itself",
+        "lesson": "Lesson 3 — Building minihttp, the listening server"
+      }
+    ]
+  },
+  "unshare": {
+    "name": "—",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "keys": [
+      [
+        "-n",
+        "a new, empty network namespace — loopback and nothing else"
+      ],
+      [
+        "-U",
+        "a new user namespace, which is what lets an unprivileged user create the others at all"
+      ],
+      [
+        "--mount-proc",
+        "remount `/proc` in the new namespace. Skip it and `/proc` still shows the old namespace's processes, so every tool reading it lies to you"
+      ]
+    ],
+    "caps": [
+      [
+        "A new namespace around a new process",
+        [
+          [
+            "unshare -n <cmd>",
+            "a fresh, empty network namespace"
+          ],
+          [
+            "unshare -Urm --fork <cmd>",
+            "user + mount + PID, unprivileged — what a rootless container is"
+          ],
+          [
+            "unshare --net --mount-proc -f bash",
+            "the flag letters ARE the /proc/<pid>/ns filenames"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "wg": {
+    "name": "WireGuard",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Live tunnel state",
+        [
+          [
+            "wg show",
+            "peers, public keys, allowed IPs, last handshake, bytes"
+          ],
+          [
+            "wg show <dev> latest-handshakes",
+            "the field that says whether a peer is actually alive"
+          ],
+          [
+            "wg genkey | tee priv | wg pubkey",
+            "a keypair"
+          ],
+          [
+            "wg setconf <dev> <file>",
+            "apply a configuration"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "xxd": {
+    "name": "hex dump / —",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "When the text view is lying to you",
+        [
+          [
+            "xxd <file> | head",
+            "hex and ASCII side by side"
+          ],
+          [
+            "xxd -p -l 16 /dev/urandom",
+            "plain hex, no offsets"
+          ],
+          [
+            "base64 -d <<< '<b64>' | xxd",
+            "decode then inspect — reading a Kubernetes Secret"
+          ],
+          [
+            "openssl x509 -in cert.pem -outform der | xxd | head",
+            "the bytes behind a certificate"
+          ]
+        ]
+      ]
+    ],
+    "course": []
+  },
+  "ctr": {
+    "name": "containerd's own client",
+    "mode": [
+      "mutate",
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Images",
+        [
+          [
+            "ctr images pull <ref>",
+            "pull straight through containerd, no daemon in front of it"
+          ],
+          [
+            "ctr images ls",
+            "what containerd itself has, independent of `docker images`"
+          ]
+        ]
+      ],
+      [
+        "Tasks — the running processes containerd supervises",
+        [
+          [
+            "ctr run -d <image> <id> <cmd>",
+            "pull-and-run in one call, through the same `containerd-shim` → `runc` chain `docker run` uses"
+          ],
+          [
+            "ctr task ls",
+            "every task this containerd instance is supervising"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "ctr run -d docker.io/library/alpine:latest box2 sleep 300",
+        "why": "one layer above `runc`: the same pull-and-run, through the `containerd-shim` that keeps a container alive even if `containerd` restarts",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      },
+      {
+        "cmd": "ctr task ls",
+        "why": "containerd's own view of what it is supervising, the layer `crictl` sits on in Act VI",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      }
+    ]
+  },
+  "containerd": {
+    "name": "the daemon between docker and runc",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The daemon itself",
+        [
+          [
+            "containerd &",
+            "start it directly — no dockerd required to have a working runtime"
+          ],
+          [
+            "containerd --version",
+            "confirm which build you're running"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "containerd &",
+        "why": "the daemon `dockerd` normally starts for you, run standalone — proof that Docker is a client of this, not a replacement for it",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      }
+    ]
+  },
+  "skopeo": {
+    "name": "copy images between registries, with no daemon",
+    "mode": [
+      "mutate",
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Moving an image without running one",
+        [
+          [
+            "skopeo copy docker://<ref> oci:<dir>:<tag>",
+            "pull straight into an OCI layout on disk — no dockerd, no containerd"
+          ],
+          [
+            "skopeo copy oci:<dir> docker-archive:<file>:<tag>",
+            "convert an OCI layout into the tarball `docker load` accepts"
+          ],
+          [
+            "skopeo inspect oci:<dir>",
+            "the manifest and layer digests, read without unpacking anything"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "skopeo copy docker://alpine:latest oci:alpine-oci:latest",
+        "why": "pulls an image into the OCI Image Layout with no Docker involved — the layers Act I 06b read through `overlay` are these same blobs, arrived at from a registry instead of a running container",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      },
+      {
+        "cmd": "skopeo copy oci:extracted docker-archive:docker-out.tar:localbuild:latest",
+        "why": "the bridge back to a familiar face: convert a raw OCI layout into the one format `docker load` reads",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 7 — How a layer is made"
+      }
+    ]
+  },
+  "umoci": {
+    "name": "unpack and repack an OCI image layout",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The bundle a runtime actually reads",
+        [
+          [
+            "umoci unpack --image <layout>:<tag> <dir>",
+            "flatten every layer into one rootfs plus the config.json runc reads"
+          ],
+          [
+            "umoci repack --image <layout>:<tag> <dir>",
+            "the reverse — turn an edited bundle back into layers"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "umoci unpack --image alpine-oci:latest bundle",
+        "why": "produces the exact bundle shape `runc run -b` expects: `rootfs/` plus `config.json`, with no Docker in the loop",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 5 — Who does this for you"
+      }
+    ]
+  },
+  "buildctl": {
+    "name": "BuildKit's own client",
+    "mode": [
+      "mutate"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Building without docker build",
+        [
+          [
+            "buildctl build --frontend dockerfile.v0 --local context=. --local dockerfile=. --output type=oci,dest=<file>",
+            "run a Dockerfile through BuildKit directly, exporting a real OCI layout"
+          ],
+          [
+            "buildctl debug workers",
+            "confirm a `buildkitd` is reachable and which platforms it can build for"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "buildctl build --frontend dockerfile.v0 --local context=. --local dockerfile=. --output type=oci,dest=out.tar",
+        "why": "the same displacement `ctr` proved for `docker run` in lesson 05 — `docker build` talks to this daemon, not to layers directly",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 7 — How a layer is made"
+      }
+    ]
+  },
+  "buildkitd": {
+    "name": "the daemon docker build actually talks to",
+    "mode": [
+      "mutate",
+      "live"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The daemon itself",
+        [
+          [
+            "buildkitd &",
+            "run it standalone — no dockerd required to build an image, the same proof `containerd &` gave for running one"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "buildkitd &",
+        "why": "docker build has called this daemon since Docker 18.09; running it bare is the proof docker build never built anything itself",
+        "act": "Act IV — One machine pretends to be many",
+        "lesson": "Lesson 7 — How a layer is made"
+      }
+    ]
+  },
+  "prometheus": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "What it scraped, and whether it succeeded",
+        [
+          [
+            "curl <addr>/api/v1/targets",
+            "every scrape target and its last error, if any — the first thing to read before trusting any query"
+          ],
+          [
+            "curl <addr>/api/v1/status/config",
+            "the running config as YAML, including a scrape interval that may not match what a query's range window assumes"
+          ]
+        ]
+      ],
+      [
+        "What it computed from that",
+        [
+          [
+            "curl <addr>/api/v1/query?query=<expr>",
+            "one instant — the same computation `kubectl top` does, minus the aggregation layer"
+          ],
+          [
+            "curl <addr>/api/v1/query_range?query=<expr>&start=&end=&step=",
+            "the exact HTTP call behind every Grafana panel, with no rendering on top of it"
+          ],
+          [
+            "curl <addr>/api/v1/rules",
+            "each alerting rule's own state: inactive, pending, or firing, and for how long"
+          ]
+        ]
+      ],
+      [
+        "Its own health, since it scrapes itself by default",
+        [
+          [
+            "curl <addr>/api/v1/query?query=prometheus_tsdb_head_series",
+            "the one number that predicts a cardinality-driven outage before it happens"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "docker run -d --name prom --network kind -v prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus:v3.0.1",
+        "why": "one container, a hand-written config — the fixed version of the six-line scrape loop written by hand first",
+        "act": "Act XI — Knowing before someone tells you",
+        "lesson": "Lesson 4 — The loop that scrapes"
+      },
+      {
+        "cmd": "curl <addr>/api/v1/query?query=count({__name__=~\".+\"})",
+        "why": "every unique label-value combination is its own series — measured going from 536 to 50,596 on one exporter's one unbounded label",
+        "act": "Act XI — Knowing before someone tells you",
+        "lesson": "Lesson 4b — The cost of one label"
+      },
+      {
+        "cmd": "curl <addr>/api/v1/rules",
+        "why": "a rule's three states — inactive, pending, firing — and why a comparison against a metric that was never scraped can never leave inactive",
+        "act": "Act XI — Knowing before someone tells you",
+        "lesson": "Lesson 5 — An alert is a loop"
+      }
+    ]
+  },
+  "alertmanager": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "What it is currently holding",
+        [
+          [
+            "curl <addr>/api/v2/alerts",
+            "every alert Prometheus has sent it, grouped and deduplicated by label — the label model's third appearance in this course"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "docker run -d --name am --network kind -v alertmanager.yml:/etc/alertmanager/alertmanager.yml prom/alertmanager:v0.28.0",
+        "why": "one container, one hand-written route with group_by — the fix for one node down and forty pages for one root cause",
+        "act": "Act XI — Knowing before someone tells you",
+        "lesson": "Lesson 5 — An alert is a loop"
+      }
+    ]
+  },
+  "grafana": {
+    "name": "—",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "Its own state, provisioned from files rather than clicked",
+        [
+          [
+            "curl <addr>/api/search",
+            "every dashboard it has, including one written entirely as JSON on disk"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "docker run -d --name graf --network kind -v provisioning:/etc/grafana/provisioning -v dashboards:/var/lib/grafana/dashboards grafana/grafana:11.4.0",
+        "why": "a datasource and a dashboard, both YAML/JSON files read at startup — no wizard, because the panel *is* one query_range call",
+        "act": "Act XI — Knowing before someone tells you",
+        "lesson": "Lesson 5b — A panel is a query"
+      }
+    ]
+  },
+  "loki": {
+    "name": "—",
+    "mode": [
+      "mutate",
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "What it will accept",
+        [
+          [
+            "curl -X POST <addr>/loki/api/v1/push -d '{\"streams\":[...]}'",
+            "the same shape a DaemonSet-based shipper sends, one JSON body per batch of lines"
+          ]
+        ]
+      ],
+      [
+        "What it indexes, and what it only greps",
+        [
+          [
+            "curl <addr>/loki/api/v1/labels",
+            "the entire index: label *names* only, regardless of how many distinct log lines exist"
+          ],
+          [
+            "curl <addr>/loki/api/v1/query_range?query={ns=\"x\"}",
+            "a label lookup, narrowing to a stream, before any text filter runs"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "curl <addr>/loki/api/v1/labels",
+        "why": "measured: exactly four label names, total, regardless of log content — the entire index Loki keeps",
+        "act": "Act XI — Knowing before someone tells you",
+        "lesson": "Lesson 2 — Copying it off the node"
+      }
+    ]
+  },
+  "logcli": {
+    "name": "Loki CLI",
+    "mode": [
+      "read-only"
+    ],
+    "standing": {
+      "level": "default"
+    },
+    "caps": [
+      [
+        "The same query language, from a terminal instead of a browser",
+        [
+          [
+            "logcli --addr=<addr> query '{namespace=\"x\"} |= \"error\"'",
+            "a label lookup (fast, indexed) followed by a grep over the chunks it found (not indexed) — the `|=` operator is the scan, never the lookup"
+          ]
+        ]
+      ]
+    ],
+    "course": [
+      {
+        "cmd": "logcli --addr=http://localhost:3100 query '{namespace=\"kube-system\"} |= \"error\"' --since=15m",
+        "why": "confirms Loki's index holds label names only — `|=` is a grep over already-fetched chunks",
+        "act": "Act XI — Knowing before someone tells you",
+        "lesson": "Lesson 2 — Copying it off the node"
+      }
+    ]
+  }
+}

@@ -1,0 +1,2770 @@
+{
+ "groups": [
+  "Interfaces, addresses and routes",
+  "Sockets and connections",
+  "Packets and scanning",
+  "Reachability, path and speed",
+  "DNS, HTTP and TLS",
+  "Firewall, NAT and conntrack",
+  "Host, processes and services",
+  "Containers and Kubernetes"
+ ],
+ "tools": {
+  "ip": {
+   "group": "Interfaces, addresses and routes",
+   "one": "Show and change interfaces, addresses, routes, neighbours and routing policy.",
+   "use_when": [
+    "You need to know which address, route or interface a packet will use.",
+    "A host cannot reach something and you suspect routing or ARP.",
+    "You are wiring namespaces, veth pairs or bridges by hand."
+   ],
+   "examples": [
+    [
+     "ip -br addr",
+     "one line per interface: the form you actually read"
+    ],
+    [
+     "ip route get 8.8.8.8",
+     "the routing decision for one destination"
+    ],
+    [
+     "ip route show table all",
+     "every table, where policy routing hides"
+    ],
+    [
+     "ip neigh show",
+     "the ARP/NDP cache, with state"
+    ],
+    [
+     "ip -s link show <dev>",
+     "packet, error and drop counters"
+    ],
+    [
+     "ip -n blue addr",
+     "run inside the named namespace blue"
+    ],
+    [
+     "ip -j -p link show",
+     "JSON output, ready for jq"
+    ],
+    [
+     "ip monitor",
+     "stream every link, address, route and neighbour change"
+    ]
+   ],
+   "flags": [
+    [
+     "-br",
+     "brief, one line per object"
+    ],
+    [
+     "-n NAME",
+     "run inside a named network namespace"
+    ],
+    [
+     "-j / -p",
+     "JSON / pretty-printed JSON"
+    ],
+    [
+     "-s",
+     "counters (twice for more)"
+    ],
+    [
+     "-4 / -6",
+     "restrict to one address family"
+    ],
+    [
+     "-d",
+     "details, such as the link kind (veth, bridge, vxlan)"
+    ]
+   ],
+   "watch_out": [
+    "Changes are lost on reboot. `ip` edits the running kernel, not a config file.",
+    "`ip addr add` fails with *File exists* if the address is already there. `ip addr replace` is the idempotent form.",
+    "`ip -n NAME` only sees namespaces under `/run/netns`. A container's namespace is not there: use `nsenter -t <pid> -n`.",
+    "`ip route show` prints only the main table. If routes look right but traffic does not follow them, check `ip rule show` and `ip route show table all`."
+   ],
+   "kube": "In a Pod `ip` is usually missing. Use a debug container (`kubectl debug`) or run it on the node.",
+   "see_also": [
+    "ss",
+    "bridge",
+    "nsenter",
+    "sheet:interfaces-and-routes"
+   ]
+  },
+  "bridge": {
+   "group": "Interfaces, addresses and routes",
+   "one": "Inspect a software bridge: learned MACs, port state and VLAN filtering.",
+   "use_when": [
+    "You need to know which port a MAC was learned on.",
+    "Containers on one bridge cannot talk and you suspect L2 or VLAN filtering."
+   ],
+   "examples": [
+    [
+     "bridge fdb show",
+     "MAC to port: what the bridge has learned"
+    ],
+    [
+     "bridge fdb show br br0",
+     "one bridge only"
+    ],
+    [
+     "bridge link show",
+     "per-port state and which bridge each port belongs to"
+    ],
+    [
+     "bridge vlan show",
+     "the per-port VLAN table, which `ip` cannot show"
+    ],
+    [
+     "bridge monitor",
+     "stream fdb and port events"
+    ]
+   ],
+   "flags": [
+    [
+     "fdb",
+     "forwarding database"
+    ],
+    [
+     "link",
+     "ports and their state"
+    ],
+    [
+     "vlan",
+     "VLAN filtering table"
+    ]
+   ],
+   "watch_out": [
+    "`ip` creates and attaches bridges. `bridge` is for reading what they learned.",
+    "Many Kubernetes CNIs do not use a bridge at all (they route per Pod). Empty output is normal there."
+   ],
+   "kube": null,
+   "see_also": [
+    "ip",
+    "sheet:interfaces-and-routes"
+   ]
+  },
+  "ethtool": {
+   "group": "Interfaces, addresses and routes",
+   "one": "Read and set what the NIC itself reports: link speed, offloads, rings and hardware counters.",
+   "use_when": [
+    "`tcpdump` shows packets larger than the MTU.",
+    "You suspect a duplex, speed or ring-buffer problem, or drops the kernel counters do not show."
+   ],
+   "examples": [
+    [
+     "ethtool <dev>",
+     "negotiated speed, duplex, link detected"
+    ],
+    [
+     "ethtool -i <dev>",
+     "driver and firmware version"
+    ],
+    [
+     "ethtool -k <dev>",
+     "every offload feature and whether it is on"
+    ],
+    [
+     "ethtool -K <dev> tso off gro off",
+     "turn offloads off so captures show real frames"
+    ],
+    [
+     "ethtool -S <dev>",
+     "per-queue hardware counters, including drops"
+    ],
+    [
+     "ethtool -g <dev>",
+     "ring buffer sizes"
+    ]
+   ],
+   "flags": [
+    [
+     "-k / -K",
+     "show / set offloads"
+    ],
+    [
+     "-S",
+     "hardware statistics"
+    ],
+    [
+     "-g",
+     "ring sizes"
+    ],
+    [
+     "-i",
+     "driver info"
+    ]
+   ],
+   "watch_out": [
+    "Offloads (TSO, GRO) make `tcpdump` show 64 KB \"packets\" on a 1500-byte link. The wire is fine; the capture point is above the segmentation.",
+    "`-K` and similar changes are not persistent.",
+    "Virtual NICs (veth, bridge) report little. Run it against the physical or virtio device."
+   ],
+   "kube": null,
+   "see_also": [
+    "tcpdump",
+    "ip"
+   ]
+  },
+  "ss": {
+   "group": "Sockets and connections",
+   "one": "List sockets, their state and owners. The modern `netstat`.",
+   "use_when": [
+    "You need to know what is listening, and which process owns it.",
+    "A connection is slow or stuck and you want TCP internals (RTT, retransmits, buffers).",
+    "You are counting connections by state."
+   ],
+   "examples": [
+    [
+     "ss -tuln",
+     "TCP and UDP listeners, numeric: the first command on a strange box"
+    ],
+    [
+     "ss -tanp",
+     "all TCP sockets with the owning process"
+    ],
+    [
+     "ss -s",
+     "summary counts by state"
+    ],
+    [
+     "ss -ti",
+     "RTT, cwnd and retransmits per socket"
+    ],
+    [
+     "ss -tm",
+     "send and receive buffer usage"
+    ],
+    [
+     "ss -tan state established '( dport = :443 or sport = :443 )'",
+     "filter on state and port"
+    ],
+    [
+     "ss -tan 'dst 10.0.0.0/8'",
+     "filter by network"
+    ],
+    [
+     "ss --cgroup -tanp",
+     "which cgroup (so which container) owns each socket"
+    ]
+   ],
+   "flags": [
+    [
+     "-t / -u / -x",
+     "TCP / UDP / Unix sockets"
+    ],
+    [
+     "-l",
+     "listening only"
+    ],
+    [
+     "-a",
+     "all states"
+    ],
+    [
+     "-n",
+     "no name resolution"
+    ],
+    [
+     "-p",
+     "owning process (root to see all)"
+    ],
+    [
+     "-i / -m",
+     "TCP internals / memory"
+    ]
+   ],
+   "watch_out": [
+    "Without `-l` or `-a` you do not see listening sockets.",
+    "`-p` only shows processes you may inspect. Run as root to see them all.",
+    "Many `TIME-WAIT` sockets are normal after short connections. Look at `SYN-SENT` and `SYN-RECV` piling up instead.",
+    "`ss` filters are their own language, not `grep`: `state`, `dport`, `dst`, `and`, `or`."
+   ],
+   "kube": "Run it in the Pod's namespace (`kubectl debug`, or `nsenter -t <pid> -n` on the node) to see the Pod's own sockets.",
+   "see_also": [
+    "lsof",
+    "conntrack",
+    "sheet:sockets-and-connections"
+   ]
+  },
+  "lsof": {
+   "group": "Sockets and connections",
+   "one": "Join a network connection back to the process and file descriptor that owns it.",
+   "use_when": [
+    "You know the port and need the process.",
+    "A process holds a file or socket you cannot delete or unmount."
+   ],
+   "examples": [
+    [
+     "lsof -i",
+     "every network connection with its owner"
+    ],
+    [
+     "lsof -i :443",
+     "who holds this port"
+    ],
+    [
+     "lsof -nP -i TCP -sTCP:LISTEN",
+     "listeners only, no name lookups"
+    ],
+    [
+     "lsof -p <pid>",
+     "one process's open files and sockets"
+    ]
+   ],
+   "flags": [
+    [
+     "-i",
+     "network files, optionally `-i :PORT`"
+    ],
+    [
+     "-n / -P",
+     "no host / port name lookups (much faster)"
+    ],
+    [
+     "-p PID",
+     "one process"
+    ],
+    [
+     "-sTCP:STATE",
+     "filter by TCP state"
+    ]
+   ],
+   "watch_out": [
+    "Without `-n -P` it resolves every name and can take a long time.",
+    "You only see other users' processes as root.",
+    "`ss -p` answers the same question for sockets and is faster on a busy host."
+   ],
+   "kube": null,
+   "see_also": [
+    "ss"
+   ]
+  },
+  "nc": {
+   "group": "Sockets and connections",
+   "one": "Open a TCP or UDP connection, or listen on a port. The smallest possible client and server.",
+   "use_when": [
+    "Is this port reachable from here?",
+    "You need a throwaway server to test a path or firewall rule."
+   ],
+   "examples": [
+    [
+     "nc -z -v -w 2 <host> 443",
+     "just test the port, with a 2-second timeout"
+    ],
+    [
+     "nc -l -p 9000",
+     "listen on 9000 and print what arrives"
+    ],
+    [
+     "nc 10.0.0.1 9000",
+     "connect and type at it"
+    ],
+    [
+     "nc -u <host> 53",
+     "UDP"
+    ],
+    [
+     "nc -l -p 9000 > out.bin",
+     "receive a file; the sender redirects into nc"
+    ]
+   ],
+   "flags": [
+    [
+     "-l",
+     "listen"
+    ],
+    [
+     "-z",
+     "scan: connect and close"
+    ],
+    [
+     "-v",
+     "report the result"
+    ],
+    [
+     "-w SECS",
+     "timeout"
+    ],
+    [
+     "-u",
+     "UDP"
+    ]
+   ],
+   "watch_out": [
+    "There are several incompatible `nc` programs. On some, `-l` takes the port directly (`nc -l 9000`) and `-p` is rejected.",
+    "A UDP \"success\" proves nothing: UDP has no handshake, so `-z` cannot tell open from filtered.",
+    "Exit status is the answer in scripts: 0 connected, non-zero not."
+   ],
+   "kube": null,
+   "see_also": [
+    "curl",
+    "ss",
+    "sheet:reachability-and-speed"
+   ]
+  },
+  "conntrack": {
+   "group": "Firewall, NAT and conntrack",
+   "one": "Read and edit the kernel's connection-tracking table: the state behind NAT and stateful firewalling.",
+   "use_when": [
+    "NAT or a stateful rule behaves strangely.",
+    "Connections drop under load and you suspect a full table.",
+    "You want to watch NAT translations being created."
+   ],
+   "examples": [
+    [
+     "conntrack -L",
+     "every tracked flow, original and reply tuple"
+    ],
+    [
+     "conntrack -L -p tcp --dport 443",
+     "filtered"
+    ],
+    [
+     "conntrack -C",
+     "the count: compare with nf_conntrack_max"
+    ],
+    [
+     "conntrack -E",
+     "stream NEW, UPDATE and DESTROY events"
+    ],
+    [
+     "conntrack -E -e NEW",
+     "only new flows"
+    ],
+    [
+     "conntrack -S",
+     "per-CPU stats: watch insert_failed and drop"
+    ],
+    [
+     "conntrack -D -p tcp --dport 443",
+     "delete matching entries"
+    ]
+   ],
+   "flags": [
+    [
+     "-L",
+     "list"
+    ],
+    [
+     "-E",
+     "event stream"
+    ],
+    [
+     "-C",
+     "count"
+    ],
+    [
+     "-S",
+     "statistics"
+    ],
+    [
+     "-D / -F",
+     "delete / flush"
+    ]
+   ],
+   "watch_out": [
+    "A full table drops new connections. The kernel log says `nf_conntrack: table full, dropping packet`. Compare `conntrack -C` with `sysctl net.netfilter.nf_conntrack_max`.",
+    "`-F` flushes everything and breaks live NATed connections.",
+    "Each entry shows two tuples: what the sender sent and what the reply must look like. NAT is the difference between them."
+   ],
+   "kube": "kube-proxy and most CNIs rely on conntrack. Run it on the node, not in the Pod.",
+   "see_also": [
+    "iptables",
+    "nft",
+    "sysctl",
+    "sheet:firewall-and-nat"
+   ]
+  },
+  "tcpdump": {
+   "group": "Packets and scanning",
+   "one": "Capture packets on an interface and print or save them.",
+   "use_when": [
+    "You need to see exactly what crossed a link.",
+    "A handshake, retransmission, MTU or DNS problem needs evidence."
+   ],
+   "examples": [
+    [
+     "tcpdump -i <dev> -nn",
+     "no name or port resolution: always start here"
+    ],
+    [
+     "tcpdump -i any -nn",
+     "every interface at once"
+    ],
+    [
+     "tcpdump -nn 'tcp port 443'",
+     "filter by protocol and port"
+    ],
+    [
+     "tcpdump -nn 'host 10.0.0.1 and not port 22'",
+     "combine with and / or / not"
+    ],
+    [
+     "tcpdump -nn 'tcp[tcpflags] & tcp-syn != 0'",
+     "SYN packets only"
+    ],
+    [
+     "tcpdump -i <dev> -w cap.pcap",
+     "save for Wireshark"
+    ],
+    [
+     "tcpdump -r cap.pcap -nn",
+     "read a saved capture"
+    ],
+    [
+     "tcpdump -nn -e",
+     "include Ethernet headers: MACs and VLAN tags"
+    ]
+   ],
+   "flags": [
+    [
+     "-nn",
+     "no DNS or port-name lookups"
+    ],
+    [
+     "-i DEV",
+     "interface (`any` for all)"
+    ],
+    [
+     "-w / -r",
+     "write / read a file"
+    ],
+    [
+     "-c N",
+     "stop after N packets"
+    ],
+    [
+     "-s 0",
+     "capture whole packets"
+    ],
+    [
+     "-X",
+     "hex and ASCII payload"
+    ]
+   ],
+   "watch_out": [
+    "Needs root (or `CAP_NET_RAW`).",
+    "The filter is applied in the kernel *before* capture. Write it, do not pipe to `grep` on a busy link.",
+    "`-i any` records with a different link header and hides MACs. Capture on a specific device when you need them.",
+    "NIC offloads can make packets look larger than the MTU. See `ethtool -k`."
+   ],
+   "kube": "To capture inside a Pod, enter its namespace: `nsenter -t <pid> -n -- tcpdump -i eth0 -nn`.",
+   "see_also": [
+    "ethtool",
+    "nsenter",
+    "sheet:capture-packets"
+   ]
+  },
+  "nmap": {
+   "group": "Packets and scanning",
+   "one": "Scan a host or network for open ports and services.",
+   "use_when": [
+    "You need an outside view of what a host exposes.",
+    "Checking a firewall or NetworkPolicy from the other side."
+   ],
+   "examples": [
+    [
+     "nmap -sT -p- <host>",
+     "full TCP connect scan: every connection is logged by the target"
+    ],
+    [
+     "nmap -sS -p 1-1000 <host>",
+     "half-open SYN scan (root)"
+    ],
+    [
+     "nmap -sU -p 53,123 <host>",
+     "UDP: slow and inference-based"
+    ],
+    [
+     "nmap -sV <host>",
+     "service and version detection"
+    ],
+    [
+     "nmap -Pn -n <host>",
+     "skip host discovery and DNS"
+    ]
+   ],
+   "flags": [
+    [
+     "-sT / -sS / -sU",
+     "connect / SYN / UDP scan"
+    ],
+    [
+     "-p",
+     "ports or ranges, `-p-` for all"
+    ],
+    [
+     "-Pn",
+     "treat host as up"
+    ],
+    [
+     "-n",
+     "no DNS"
+    ],
+    [
+     "-sV",
+     "detect versions"
+    ]
+   ],
+   "watch_out": [
+    "Only scan systems you are authorised to scan.",
+    "`-sS` needs root; without it nmap falls back to a connect scan.",
+    "\"Filtered\" means no answer, not closed: something dropped the probe."
+   ],
+   "kube": null,
+   "see_also": [
+    "ss",
+    "nc"
+   ]
+  },
+  "ping": {
+   "group": "Reachability, path and speed",
+   "one": "Send ICMP echo requests: is the host reachable, and how variable is the path?",
+   "use_when": [
+    "First check that something answers.",
+    "Probing the path MTU.",
+    "Looking for packet loss or jitter."
+   ],
+   "examples": [
+    [
+     "ping -c 4 <host>",
+     "four probes and an RTT summary"
+    ],
+    [
+     "ping -i 0.2 -c 100 <host>",
+     "100 quick samples to see jitter"
+    ],
+    [
+     "ping -M do -s 1472 <host>",
+     "MTU probe: 1472 + 28 header bytes = 1500, no fragmentation"
+    ],
+    [
+     "ping -I <dev> <host>",
+     "force the source interface"
+    ]
+   ],
+   "flags": [
+    [
+     "-c N",
+     "count"
+    ],
+    [
+     "-i SECS",
+     "interval"
+    ],
+    [
+     "-s BYTES",
+     "payload size"
+    ],
+    [
+     "-M do",
+     "do not fragment"
+    ],
+    [
+     "-I",
+     "source interface or address"
+    ]
+   ],
+   "watch_out": [
+    "No reply does not mean down. Many networks drop ICMP.",
+    "A reply proves little about TCP or UDP: firewalls often treat them differently.",
+    "For the MTU probe, payload plus 28 bytes of headers must equal the MTU you are testing."
+   ],
+   "kube": null,
+   "see_also": [
+    "traceroute",
+    "mtr",
+    "sheet:reachability-and-speed"
+   ]
+  },
+  "traceroute": {
+   "group": "Reachability, path and speed",
+   "one": "Show each hop on the path to a destination.",
+   "use_when": [
+    "Traffic dies somewhere on the way and you want to know where."
+   ],
+   "examples": [
+    [
+     "traceroute -n <host>",
+     "numeric, so reverse lookups cannot stall it"
+    ],
+    [
+     "traceroute -I <host>",
+     "ICMP probes instead of UDP"
+    ],
+    [
+     "traceroute -T -p 443 <host>",
+     "TCP to a real port, to pass filters that drop UDP"
+    ]
+   ],
+   "flags": [
+    [
+     "-n",
+     "no name lookups"
+    ],
+    [
+     "-I",
+     "ICMP probes"
+    ],
+    [
+     "-T -p PORT",
+     "TCP probes to a port"
+    ],
+    [
+     "-m N",
+     "maximum hops"
+    ]
+   ],
+   "watch_out": [
+    "`* * *` means no answer to the probe, not necessarily a break. Routers often rate-limit or drop probes but forward real traffic.",
+    "The return path can differ from the outgoing path.",
+    "If UDP probes show nothing but the service works, try `-T -p <port>`."
+   ],
+   "kube": null,
+   "see_also": [
+    "mtr",
+    "ping"
+   ]
+  },
+  "mtr": {
+   "group": "Reachability, path and speed",
+   "one": "Traceroute and ping combined: loss and latency per hop, continuously.",
+   "use_when": [
+    "You need per-hop loss and latency over time, for a ticket."
+   ],
+   "examples": [
+    [
+     "mtr -n <host>",
+     "live view, one line per hop"
+    ],
+    [
+     "mtr -n -r -c 100 <host>",
+     "a 100-cycle report for pasting"
+    ],
+    [
+     "mtr -n -T -P 443 <host>",
+     "TCP mode"
+    ]
+   ],
+   "flags": [
+    [
+     "-n",
+     "no name lookups"
+    ],
+    [
+     "-r -c N",
+     "report mode, N cycles"
+    ],
+    [
+     "-T -P PORT",
+     "TCP probes"
+    ]
+   ],
+   "watch_out": [
+    "Loss at one hop that does not continue to later hops is rate-limiting, not real loss. Only loss that persists to the end counts.",
+    "Needs raw sockets: run as root."
+   ],
+   "kube": null,
+   "see_also": [
+    "traceroute",
+    "ping"
+   ]
+  },
+  "iperf3": {
+   "group": "Reachability, path and speed",
+   "one": "Measure achievable throughput between two machines.",
+   "use_when": [
+    "Is the link really as fast as it should be?",
+    "Measuring loss and jitter at a fixed UDP rate."
+   ],
+   "examples": [
+    [
+     "iperf3 -s",
+     "run the server side"
+    ],
+    [
+     "iperf3 -c <host>",
+     "ten seconds of TCP, one stream"
+    ],
+    [
+     "iperf3 -c <host> -P 8",
+     "eight parallel streams"
+    ],
+    [
+     "iperf3 -c <host> -R",
+     "reverse direction"
+    ],
+    [
+     "iperf3 -c <host> -u -b 100M",
+     "UDP at a fixed rate"
+    ]
+   ],
+   "flags": [
+    [
+     "-s / -c HOST",
+     "server / client"
+    ],
+    [
+     "-P N",
+     "parallel streams"
+    ],
+    [
+     "-R",
+     "reverse"
+    ],
+    [
+     "-u -b RATE",
+     "UDP at RATE"
+    ],
+    [
+     "-t SECS",
+     "duration"
+    ]
+   ],
+   "watch_out": [
+    "It needs a server on the far end: it measures a path, not a single host.",
+    "One stream often cannot fill a fast link. Try `-P`.",
+    "Test both directions. Paths are not symmetric."
+   ],
+   "kube": null,
+   "see_also": [
+    "ping",
+    "sheet:reachability-and-speed"
+   ]
+  },
+  "dig": {
+   "group": "DNS, HTTP and TLS",
+   "one": "Query DNS and show the full answer.",
+   "use_when": [
+    "A name will not resolve, or resolves to the wrong thing.",
+    "You want to know which server answered and with what TTL."
+   ],
+   "examples": [
+    [
+     "dig example.com",
+     "full answer with TTLs and sections"
+    ],
+    [
+     "dig +short example.com",
+     "just the data"
+    ],
+    [
+     "dig @1.1.1.1 example.com",
+     "ask a specific server"
+    ],
+    [
+     "dig +trace example.com",
+     "walk the delegation from the root"
+    ],
+    [
+     "dig -x 10.0.0.1",
+     "reverse lookup"
+    ],
+    [
+     "dig SRV _https._tcp.example.com",
+     "any record type (SRV is how Kubernetes publishes ports)"
+    ],
+    [
+     "dig +tcp +dnssec example.com",
+     "force TCP and ask for DNSSEC records"
+    ]
+   ],
+   "flags": [
+    [
+     "@SERVER",
+     "which resolver to ask"
+    ],
+    [
+     "+short",
+     "answers only"
+    ],
+    [
+     "+trace",
+     "iterative from the root"
+    ],
+    [
+     "-x",
+     "reverse"
+    ],
+    [
+     "+tcp",
+     "use TCP"
+    ]
+   ],
+   "watch_out": [
+    "`dig` talks to a nameserver directly and skips `/etc/hosts` and `nsswitch.conf`. Applications do not. Use `getent hosts <name>` to see what an application will get.",
+    "`dig` exits 0 even for NXDOMAIN. Read the `status:` line.",
+    "A name can resolve differently from a Pod than from your laptop: they use different resolvers."
+   ],
+   "kube": "A Pod's resolver is set by the kubelet (`kubectl exec <pod> -- cat /etc/resolv.conf`). The `ndots:5` default makes short names try search suffixes first.",
+   "see_also": [
+    "curl",
+    "sheet:dns-http-tls"
+   ]
+  },
+  "curl": {
+   "group": "DNS, HTTP and TLS",
+   "one": "Make an HTTP(S) request and show everything about it.",
+   "use_when": [
+    "Is the service answering, and with what status and headers?",
+    "Where does the time go: DNS, connect, TLS or the server?"
+   ],
+   "examples": [
+    [
+     "curl -v https://example.com",
+     "request and response headers, plus the TLS handshake summary"
+    ],
+    [
+     "curl -sS -o /dev/null -w '%{http_code} %{time_total}\\n' <url>",
+     "just the status and total time"
+    ],
+    [
+     "curl -o /dev/null -s -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}\\n' <url>",
+     "where the time goes, stage by stage"
+    ],
+    [
+     "curl --resolve example.com:443:10.0.0.1 https://example.com",
+     "override DNS without editing /etc/hosts"
+    ],
+    [
+     "curl --http3 <url>",
+     "pin the protocol version (also --http2, --http1.1)"
+    ],
+    [
+     "curl -k <url>",
+     "skip certificate verification (and remember you did)"
+    ],
+    [
+     "curl --unix-socket /var/run/docker.sock http://localhost/version",
+     "HTTP over a Unix socket"
+    ]
+   ],
+   "flags": [
+    [
+     "-v",
+     "verbose"
+    ],
+    [
+     "-s / -S",
+     "silent / still show errors"
+    ],
+    [
+     "-o FILE",
+     "write body to FILE"
+    ],
+    [
+     "-w FMT",
+     "print timings and fields"
+    ],
+    [
+     "-L",
+     "follow redirects"
+    ],
+    [
+     "--connect-timeout / --max-time",
+     "bound the wait"
+    ]
+   ],
+   "watch_out": [
+    "`http_proxy` and `https_proxy` environment variables silently change the path. `curl -v` shows when a proxy is used.",
+    "`-k` hides a real certificate problem. Check with `openssl s_client` instead.",
+    "Exit codes are diagnostic: 6 could not resolve, 7 connection refused, 28 timeout, 35 TLS handshake failure, 60 certificate not trusted.",
+    "A `200` from a load balancer says nothing about the backend you meant to test."
+   ],
+   "kube": "From a Pod, `curl` the Service name to test DNS, the Service and the backend in one go. Then `curl` the Pod IP directly to split them.",
+   "see_also": [
+    "dig",
+    "openssl",
+    "sheet:dns-http-tls"
+   ]
+  },
+  "openssl": {
+   "group": "DNS, HTTP and TLS",
+   "one": "Inspect TLS connections and certificates, and run crypto primitives.",
+   "use_when": [
+    "A TLS handshake fails or a certificate is not trusted.",
+    "You need to read a certificate or generate a key, hash or random bytes."
+   ],
+   "examples": [
+    [
+     "openssl s_client -connect example.com:443 -servername example.com",
+     "the handshake and chain, with SNI"
+    ],
+    [
+     "openssl s_client -connect <h>:443 -showcerts",
+     "every certificate in the chain, as PEM"
+    ],
+    [
+     "openssl s_client -connect <h>:443 -tls1_2",
+     "test which protocol versions are accepted"
+    ],
+    [
+     "openssl x509 -in cert.pem -noout -text",
+     "everything in a certificate"
+    ],
+    [
+     "openssl x509 -in cert.pem -noout -dates -subject -ext subjectAltName",
+     "just validity, subject and SANs"
+    ],
+    [
+     "openssl verify -CAfile ca.pem cert.pem",
+     "does this chain validate"
+    ],
+    [
+     "openssl dgst -sha256 <file>",
+     "hash a file"
+    ],
+    [
+     "openssl rand -hex 16",
+     "random bytes"
+    ]
+   ],
+   "flags": [
+    [
+     "s_client -connect H:P",
+     "act as a TLS client"
+    ],
+    [
+     "-servername NAME",
+     "send SNI"
+    ],
+    [
+     "-showcerts",
+     "print the chain"
+    ],
+    [
+     "x509 -noout -text",
+     "read a certificate"
+    ],
+    [
+     "verify -CAfile",
+     "validate against a CA"
+    ]
+   ],
+   "watch_out": [
+    "Without `-servername` a server hosting many sites returns its default certificate, not yours.",
+    "`s_client` waits for input. Add `</dev/null` in scripts.",
+    "Check the **SAN** list, not just the subject: modern clients ignore the common name.",
+    "`openssl verify` needs the intermediates. A leaf signed by an intermediate fails without it."
+   ],
+   "kube": null,
+   "see_also": [
+    "curl",
+    "sheet:dns-http-tls"
+   ]
+  },
+  "iptables": {
+   "group": "Firewall, NAT and conntrack",
+   "one": "Read and edit the classic Linux firewall and NAT rules (legacy front end; prefer `nft` for new work).",
+   "use_when": [
+    "You need to read the rules a host, Docker or kube-proxy has written.",
+    "Reading NAT: why does this destination get rewritten?"
+   ],
+   "examples": [
+    [
+     "iptables -V",
+     "run this first: `nf_tables` or `legacy` are two different kernel backends"
+    ],
+    [
+     "iptables -t nat -L -n -v --line-numbers",
+     "NAT table, numeric, with counters and rule numbers"
+    ],
+    [
+     "iptables -L -n -v",
+     "the filter table"
+    ],
+    [
+     "iptables-save > rules.v4",
+     "the whole ruleset as diffable text"
+    ],
+    [
+     "iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -j MASQUERADE",
+     "the container-networking NAT rule"
+    ],
+    [
+     "iptables -I INPUT 1 -p tcp --dport 22 -j ACCEPT",
+     "insert at position 1 (-A appends)"
+    ],
+    [
+     "iptables -D INPUT 1",
+     "delete by line number"
+    ]
+   ],
+   "flags": [
+    [
+     "-t TABLE",
+     "filter (default), nat, mangle, raw, security"
+    ],
+    [
+     "-L -n -v",
+     "list, numeric, with counters"
+    ],
+    [
+     "-A / -I / -D",
+     "append / insert / delete"
+    ],
+    [
+     "-j TARGET",
+     "ACCEPT, DROP, REJECT, DNAT, MASQUERADE…"
+    ],
+    [
+     "-m MODULE",
+     "load a match (conntrack, statistic, comment…)"
+    ]
+   ],
+   "watch_out": [
+    "`iptables -L` shows only the filter table. NAT rules need `-t nat`.",
+    "Without `-n`, every address is reverse-resolved and the command can hang.",
+    "Rule order matters: the first terminating match wins. `-A` appends after a final DROP and never matches.",
+    "Changes are lost on reboot unless saved. Legacy and nftables backends keep separate rulesets, so mixing them gives confusing results.",
+    "On a Kubernetes node, kube-proxy owns the `KUBE-*` chains. Read them, do not edit them."
+   ],
+   "kube": "Service load balancing lives in the `nat` table: `iptables-save -t nat | grep <service-name>`.",
+   "see_also": [
+    "nft",
+    "conntrack",
+    "sheet:firewall-and-nat"
+   ]
+  },
+  "nft": {
+   "group": "Firewall, NAT and conntrack",
+   "one": "Read and edit nftables: one tool for the whole ruleset, IPv4 and IPv6 together.",
+   "use_when": [
+    "You need the whole firewall in one view.",
+    "Writing new rules, or sets of addresses."
+   ],
+   "examples": [
+    [
+     "nft list ruleset",
+     "every table, chain and rule"
+    ],
+    [
+     "nft -a list ruleset",
+     "with handles, needed to delete one rule"
+    ],
+    [
+     "nft -j list ruleset",
+     "JSON"
+    ],
+    [
+     "nft add table inet filter",
+     "`inet` covers IPv4 and IPv6 together"
+    ],
+    [
+     "nft add set inet filter bad '{ type ipv4_addr; flags interval; }'",
+     "a typed set"
+    ],
+    [
+     "nft add rule inet filter input ip saddr @bad drop",
+     "match the whole set in one rule"
+    ],
+    [
+     "nft monitor",
+     "stream ruleset changes"
+    ]
+   ],
+   "flags": [
+    [
+     "list ruleset",
+     "everything"
+    ],
+    [
+     "-a",
+     "show handles"
+    ],
+    [
+     "-j",
+     "JSON output"
+    ],
+    [
+     "add / delete / flush",
+     "change rules"
+    ],
+    [
+     "monitor",
+     "watch changes"
+    ]
+   ],
+   "watch_out": [
+    "`nft list ruleset` also shows rules created through `iptables-nft`, translated. That is the quickest way to see a mixed host.",
+    "Delete a rule by handle (`-a`), not by position.",
+    "Rules are not persistent unless written to the nftables config file."
+   ],
+   "kube": null,
+   "see_also": [
+    "iptables",
+    "conntrack",
+    "sheet:firewall-and-nat"
+   ]
+  },
+  "sysctl": {
+   "group": "Host, processes and services",
+   "one": "Read and set kernel tunables. Every key is a path under `/proc/sys`.",
+   "use_when": [
+    "Check a kernel networking setting (forwarding, conntrack limit, port range).",
+    "Search for a tunable by name."
+   ],
+   "examples": [
+    [
+     "sysctl -a | grep <pattern>",
+     "search every tunable"
+    ],
+    [
+     "sysctl net.ipv4.ip_forward",
+     "read one"
+    ],
+    [
+     "sysctl -w net.ipv4.ip_forward=1",
+     "set it until reboot"
+    ],
+    [
+     "sysctl net.netfilter.nf_conntrack_max",
+     "the connection-tracking ceiling"
+    ],
+    [
+     "cat /proc/sys/net/ipv4/ip_forward",
+     "same value: dots are slashes"
+    ]
+   ],
+   "flags": [
+    [
+     "-a",
+     "all keys"
+    ],
+    [
+     "-w KEY=VALUE",
+     "set"
+    ],
+    [
+     "--system",
+     "reload /etc/sysctl.d and friends"
+    ]
+   ],
+   "watch_out": [
+    "`-w` is not persistent. Put the setting in `/etc/sysctl.d/*.conf` and run `sysctl --system`.",
+    "Many `net.*` keys are per network namespace: a container can show different values from the host.",
+    "`net.ipv4.ip_forward=1` is what lets a host route between interfaces. Kubernetes nodes need it."
+   ],
+   "kube": null,
+   "see_also": [
+    "conntrack",
+    "ip"
+   ]
+  },
+  "nsenter": {
+   "group": "Host, processes and services",
+   "one": "Run a command inside another process's namespaces.",
+   "use_when": [
+    "A container has no tools and you want to use yours inside its network.",
+    "Getting from a privileged container to the host's namespaces."
+   ],
+   "examples": [
+    [
+     "nsenter -t <pid> -n ip addr",
+     "run in that process's network namespace"
+    ],
+    [
+     "nsenter -t <pid> -n -- tcpdump -i eth0",
+     "capture inside a container that has no tcpdump"
+    ],
+    [
+     "nsenter -t <pid> -a bash",
+     "enter all its namespaces"
+    ],
+    [
+     "nsenter -t 1 -n ss -tanp",
+     "the host's network namespace"
+    ]
+   ],
+   "flags": [
+    [
+     "-t PID",
+     "target process"
+    ],
+    [
+     "-n",
+     "network namespace"
+    ],
+    [
+     "-m / -p / -u",
+     "mount / PID / UTS namespaces"
+    ],
+    [
+     "-a",
+     "all namespaces"
+    ]
+   ],
+   "watch_out": [
+    "Needs root. Entering only `-n` keeps your own filesystem, so your tools are available.",
+    "Get the PID from `docker inspect -f '{{.State.Pid}}' <c>` or `crictl inspect`.",
+    "Named namespaces (`ip netns`) are bind mounts. Container namespaces are not named, so use their PID."
+   ],
+   "kube": "On a node: find the Pod's sandbox PID with `crictl`, then `nsenter -t <pid> -n …`.",
+   "see_also": [
+    "docker",
+    "crictl",
+    "tcpdump",
+    "sheet:containers-and-namespaces"
+   ]
+  },
+  "strace": {
+   "group": "Host, processes and services",
+   "one": "Trace the system calls a process makes.",
+   "use_when": [
+    "You need to know which files a program opens, or which network calls it makes.",
+    "A process is slow or stuck and you want to see where it waits."
+   ],
+   "examples": [
+    [
+     "strace -e trace=network <cmd>",
+     "only the socket calls"
+    ],
+    [
+     "strace -e trace=openat -f <cmd>",
+     "which files it looks for, in order"
+    ],
+    [
+     "strace -f -p <pid>",
+     "attach to a running process and its children"
+    ],
+    [
+     "strace -c <cmd>",
+     "summary counts per syscall"
+    ],
+    [
+     "strace -T -tt <cmd>",
+     "timestamps and time spent in each call"
+    ]
+   ],
+   "flags": [
+    [
+     "-f",
+     "follow forks"
+    ],
+    [
+     "-p PID",
+     "attach"
+    ],
+    [
+     "-e trace=SET",
+     "filter calls (network, file, openat…)"
+    ],
+    [
+     "-c",
+     "summary only"
+    ],
+    [
+     "-T / -tt",
+     "durations / timestamps"
+    ]
+   ],
+   "watch_out": [
+    "It slows the traced process a lot. Think twice before attaching to a busy production service.",
+    "Attaching needs permission (`ptrace`): root, or a permissive `kernel.yama.ptrace_scope`.",
+    "Use `-e trace=…` or the output is a firehose."
+   ],
+   "kube": null,
+   "see_also": [
+    "lsof",
+    "sheet:host-and-services"
+   ]
+  },
+  "systemctl": {
+   "group": "Host, processes and services",
+   "one": "Inspect and control systemd services.",
+   "use_when": [
+    "A service will not start, or runs with a configuration you do not expect."
+   ],
+   "examples": [
+    [
+     "systemctl status <unit>",
+     "state, main PID, cgroup and recent log lines"
+    ],
+    [
+     "systemctl cat <unit>",
+     "the unit file plus drop-ins, in merge order"
+    ],
+    [
+     "systemctl show <unit> -p FragmentPath -p DropInPaths",
+     "every file that defines it"
+    ],
+    [
+     "systemctl is-active <unit>",
+     "one word; exit 3 means not running"
+    ],
+    [
+     "systemctl daemon-reload",
+     "re-read unit files from disk"
+    ]
+   ],
+   "flags": [
+    [
+     "status",
+     "state and recent logs"
+    ],
+    [
+     "cat",
+     "unit file and drop-ins"
+    ],
+    [
+     "show -p",
+     "specific properties"
+    ],
+    [
+     "restart / reload",
+     "act on a unit"
+    ]
+   ],
+   "watch_out": [
+    "After editing a unit file you must `daemon-reload`, or a `restart` runs the old definition.",
+    "`systemctl cat` shows drop-ins that override the main file. The value you edited may not be the one in force.",
+    "`status` shows only recent log lines; use `journalctl -u` for more."
+   ],
+   "kube": "On a kubeadm node the kubelet is a systemd unit: `systemctl status kubelet`, then `journalctl -u kubelet`.",
+   "see_also": [
+    "journalctl",
+    "sheet:host-and-services"
+   ]
+  },
+  "journalctl": {
+   "group": "Host, processes and services",
+   "one": "Read the systemd journal: the logs of services and the kernel.",
+   "use_when": [
+    "A unit failed and you need its logs.",
+    "Reading what happened around a specific time."
+   ],
+   "examples": [
+    [
+     "journalctl -u kubelet -n 50 --no-pager",
+     "the last 50 lines for one unit"
+    ],
+    [
+     "journalctl -u kubelet --since '-2min' --no-pager",
+     "a bounded recent window"
+    ],
+    [
+     "journalctl --disk-usage",
+     "how much the journal holds"
+    ],
+    [
+     "journalctl --file <path>",
+     "read a journal file directly"
+    ]
+   ],
+   "flags": [
+    [
+     "-u UNIT",
+     "one unit"
+    ],
+    [
+     "-n N",
+     "last N lines"
+    ],
+    [
+     "--since / --until",
+     "time window"
+    ],
+    [
+     "-f",
+     "follow"
+    ],
+    [
+     "-b",
+     "this boot only"
+    ],
+    [
+     "-k",
+     "kernel messages"
+    ]
+   ],
+   "watch_out": [
+    "`-- No entries --` may mean the window is empty, or that the journal is not persistent and the logs are gone.",
+    "By default the journal can be kept in memory only. Check `/var/log/journal` exists if you need history across reboots.",
+    "Add `--no-pager` in scripts."
+   ],
+   "kube": null,
+   "see_also": [
+    "systemctl"
+   ]
+  },
+  "jq": {
+   "group": "Host, processes and services",
+   "one": "Query and reshape JSON on the command line.",
+   "use_when": [
+    "A tool prints JSON and you want one field.",
+    "Turning `kubectl -o json` or `ip -j` into columns."
+   ],
+   "examples": [
+    [
+     "ip -j addr | jq '.[].addr_info[].local'",
+     "every address, as data"
+    ],
+    [
+     "kubectl get pods -o json | jq -r '.items[].status.podIP'",
+     "one field across a list"
+    ],
+    [
+     "docker inspect <c> | jq '.[0].NetworkSettings'",
+     "drill into an object"
+    ],
+    [
+     "jq -r '.[] | [.a,.b] | @tsv'",
+     "back to columns for a shell loop"
+    ]
+   ],
+   "flags": [
+    [
+     "-r",
+     "raw strings (no quotes)"
+    ],
+    [
+     "-c",
+     "compact, one object per line"
+    ],
+    [
+     ".a.b[]",
+     "path and iterate"
+    ],
+    [
+     "-e",
+     "exit non-zero on null or false"
+    ]
+   ],
+   "watch_out": [
+    "Quote the filter with single quotes so the shell leaves it alone.",
+    "`jq -r` for values you will use in a shell; without it strings arrive wrapped in quotes.",
+    "For one-off Kubernetes lookups, `kubectl get -o jsonpath` needs no extra tool."
+   ],
+   "kube": null,
+   "see_also": [
+    "kubectl",
+    "ip"
+   ]
+  },
+  "kubectl": {
+   "group": "Containers and Kubernetes",
+   "one": "Talk to the Kubernetes API: read, change and debug cluster objects.",
+   "use_when": [
+    "See what runs where, and why it is not healthy.",
+    "Debug networking from inside the cluster."
+   ],
+   "examples": [
+    [
+     "kubectl get pods -o wide",
+     "adds node and Pod IP: the two columns you always want"
+    ],
+    [
+     "kubectl describe pod <p>",
+     "events at the bottom hold the real reason"
+    ],
+    [
+     "kubectl get endpointslices -l kubernetes.io/service-name=<svc>",
+     "which Pods a Service really points at"
+    ],
+    [
+     "kubectl exec <pod> -- cat /etc/resolv.conf",
+     "the Pod's resolver configuration"
+    ],
+    [
+     "kubectl debug <pod> -it --image=nicolaka/netshoot --target=<c>",
+     "an ephemeral container sharing the target's namespaces"
+    ],
+    [
+     "kubectl port-forward svc/<svc> 8080:80",
+     "a tunnel from your laptop into the cluster"
+    ],
+    [
+     "kubectl get events --sort-by=.lastTimestamp",
+     "events in time order"
+    ],
+    [
+     "kubectl auth can-i --list --as system:serviceaccount:default:my-sa",
+     "what a service account may do"
+    ]
+   ],
+   "flags": [
+    [
+     "-n NS / -A",
+     "namespace / all namespaces"
+    ],
+    [
+     "-o wide|yaml|json",
+     "output form"
+    ],
+    [
+     "-w",
+     "watch"
+    ],
+    [
+     "-l KEY=VAL",
+     "label selector"
+    ],
+    [
+     "--context",
+     "which cluster"
+    ],
+    [
+     "explain",
+     "document any field: `kubectl explain pod.spec`"
+    ]
+   ],
+   "watch_out": [
+    "Check the context before you change anything: `kubectl config current-context`.",
+    "A Service with no endpoints usually means the selector matches nothing or the Pods are not Ready.",
+    "`kubectl exec` fails on minimal images that have no shell or tools. Use `kubectl debug` with an ephemeral container.",
+    "`kubectl get events` is not time-ordered by default. Add `--sort-by=.lastTimestamp`.",
+    "`-o yaml` includes controller-written fields. That is useful when debugging and noisy when copying."
+   ],
+   "kube": null,
+   "see_also": [
+    "crictl",
+    "jq",
+    "sheet:kubernetes-debugging"
+   ]
+  },
+  "crictl": {
+   "group": "Containers and Kubernetes",
+   "one": "Talk to the container runtime on a node, with no API server involved.",
+   "use_when": [
+    "`kubectl` is useless (API server down) and you need to see containers.",
+    "Finding a Pod's sandbox, logs or network namespace on a node."
+   ],
+   "examples": [
+    [
+     "crictl ps -a",
+     "all containers, including exited ones"
+    ],
+    [
+     "crictl pods",
+     "Pod sandboxes"
+    ],
+    [
+     "crictl logs <id>",
+     "logs straight from the runtime"
+    ],
+    [
+     "crictl inspectp <id>",
+     "sandbox config, including the network namespace path"
+    ]
+   ],
+   "flags": [
+    [
+     "ps -a",
+     "containers"
+    ],
+    [
+     "pods",
+     "sandboxes"
+    ],
+    [
+     "logs",
+     "container logs"
+    ],
+    [
+     "inspect / inspectp",
+     "container / sandbox details"
+    ],
+    [
+     "images",
+     "images on the node"
+    ]
+   ],
+   "watch_out": [
+    "Run it on the node, as root. It talks to the runtime socket, set in `/etc/crictl.yaml`.",
+    "IDs are long. Any unique prefix works.",
+    "It shows Kubernetes-managed containers, not Docker-managed ones. Use `docker ps` for those."
+   ],
+   "kube": "On a kind node: `docker exec -it <node> crictl ps -a`.",
+   "see_also": [
+    "nsenter",
+    "kubectl",
+    "sheet:kubernetes-debugging"
+   ]
+  },
+  "docker": {
+   "group": "Containers and Kubernetes",
+   "one": "Build and run containers; inspect their networks and processes.",
+   "use_when": [
+    "Find a container's PID, network or namespace.",
+    "Running a throwaway container with the tools you need."
+   ],
+   "examples": [
+    [
+     "docker inspect -f '{{.State.Pid}}' <c>",
+     "the container's PID: the handle for nsenter"
+    ],
+    [
+     "docker network inspect bridge",
+     "subnet and attached containers, as JSON"
+    ],
+    [
+     "docker exec -it <c> sh",
+     "a shell inside a running container"
+    ],
+    [
+     "docker run --rm -it --privileged --network host <img>",
+     "share the host's network namespace"
+    ],
+    [
+     "docker events",
+     "stream container lifecycle events"
+    ]
+   ],
+   "flags": [
+    [
+     "inspect -f",
+     "extract one field with a Go template"
+    ],
+    [
+     "exec -it",
+     "run inside a container"
+    ],
+    [
+     "--network host",
+     "use the host's network"
+    ],
+    [
+     "--privileged",
+     "all capabilities and devices"
+    ],
+    [
+     "--rm",
+     "delete on exit"
+    ]
+   ],
+   "watch_out": [
+    "`--privileged` and `--network host` remove most isolation. Use them for debugging only.",
+    "On Docker Desktop for Mac or Windows, the \"host\" is a Linux VM, not your laptop.",
+    "`docker exec` is a convenience around `nsenter`: both end up inside the same namespaces."
+   ],
+   "kube": null,
+   "see_also": [
+    "nsenter",
+    "kind"
+   ]
+  },
+  "helm": {
+   "group": "Containers and Kubernetes",
+   "one": "Render, install and roll back Kubernetes packages (charts).",
+   "use_when": [
+    "See what a chart will install before you install it.",
+    "A release is stuck, failed or needs rolling back."
+   ],
+   "examples": [
+    [
+     "helm template <rel> <chart> -f values.yaml",
+     "render the manifests locally, no cluster needed"
+    ],
+    [
+     "helm template <rel> <chart> --include-crds",
+     "include the CRDs too (omitted by default)"
+    ],
+    [
+     "helm install <rel> <chart> --dry-run=server",
+     "render with the cluster visible to `lookup`"
+    ],
+    [
+     "helm get manifest <rel>",
+     "what is actually installed"
+    ],
+    [
+     "helm history <rel>",
+     "revisions you can roll back to"
+    ],
+    [
+     "helm rollback <rel> <rev>",
+     "return to a stored revision"
+    ],
+    [
+     "helm status <rel> -o json",
+     "the release's own status word"
+    ]
+   ],
+   "flags": [
+    [
+     "template",
+     "render locally"
+    ],
+    [
+     "install / upgrade",
+     "apply a chart"
+    ],
+    [
+     "get manifest / values",
+     "what is deployed"
+    ],
+    [
+     "rollback",
+     "return to a revision"
+    ],
+    [
+     "-f / --set",
+     "supply values"
+    ]
+   ],
+   "watch_out": [
+    "`helm template` does not talk to the cluster and omits CRDs unless you add `--include-crds`.",
+    "A release in `pending-upgrade` is a lock: a stuck or interrupted operation. `helm rollback` clears it.",
+    "Helm does not upgrade or delete CRDs in `crds/` after the first install."
+   ],
+   "kube": "Release state is stored as Secrets labelled `owner=helm` in the release namespace.",
+   "see_also": [
+    "kubectl",
+    "sheet:kubernetes-debugging"
+   ]
+  },
+  "etcdctl": {
+   "group": "Containers and Kubernetes",
+   "one": "Read and back up etcd, the key-value store behind every Kubernetes object.",
+   "use_when": [
+    "The API server is unhealthy and you need to know if etcd is.",
+    "Taking or checking a backup."
+   ],
+   "examples": [
+    [
+     "etcdctl endpoint health --cluster",
+     "quorum health"
+    ],
+    [
+     "etcdctl member list -w table",
+     "who is in the cluster"
+    ],
+    [
+     "etcdctl get /registry/pods --prefix --keys-only",
+     "raw keys: the object graph as storage"
+    ],
+    [
+     "etcdctl snapshot save snap.db",
+     "a backup"
+    ],
+    [
+     "etcdctl watch /registry/services --prefix",
+     "stream changes"
+    ]
+   ],
+   "flags": [
+    [
+     "--endpoints",
+     "where to connect"
+    ],
+    [
+     "--cacert / --cert / --key",
+     "TLS client credentials"
+    ],
+    [
+     "-w table|json",
+     "output form"
+    ],
+    [
+     "--prefix",
+     "match a key prefix"
+    ]
+   ],
+   "watch_out": [
+    "On a kubeadm cluster etcd requires client certificates, usually under `/etc/kubernetes/pki/etcd/`. Without them every command is refused.",
+    "Values may contain Secrets in plain form unless encryption at rest is on. Treat the output as sensitive.",
+    "Restoring needs `etcdutl snapshot restore` and a plan, not just a command."
+   ],
+   "kube": null,
+   "see_also": [
+    "kubectl"
+   ]
+  },
+  "kind": {
+   "group": "Containers and Kubernetes",
+   "one": "Run a local multi-node Kubernetes cluster where each node is a Docker container.",
+   "use_when": [
+    "You want a throwaway real cluster on your laptop, with nodes you can get inside."
+   ],
+   "examples": [
+    [
+     "kind create cluster --config cfg.yaml",
+     "multi-node, with port mappings"
+    ],
+    [
+     "kind get nodes",
+     "the node containers"
+    ],
+    [
+     "docker exec -it <node> bash",
+     "get a shell on a node"
+    ],
+    [
+     "kind load docker-image <img>",
+     "put a local image on the nodes, no registry"
+    ]
+   ],
+   "flags": [
+    [
+     "create cluster --name N",
+     "new cluster"
+    ],
+    [
+     "--config FILE",
+     "node roles and mappings"
+    ],
+    [
+     "get nodes / clusters",
+     "list"
+    ],
+    [
+     "delete cluster --name N",
+     "tear it down"
+    ]
+   ],
+   "watch_out": [
+    "The default cluster is named `kind`. Pass `--name` and `--context kind-<name>` when you have more than one.",
+    "Nodes are containers: `docker exec <node> …` is how you reach a \"node\"."
+   ],
+   "kube": null,
+   "see_also": [
+    "docker",
+    "kubectl"
+   ]
+  }
+ },
+ "sheets": [
+  {
+   "id": "sockets-and-connections",
+   "title": "Sockets and connections",
+   "intro": "Who is listening, who is connected, and in what state.",
+   "sections": [
+    {
+     "title": "What is listening",
+     "items": [
+      [
+       "ss -tuln",
+       "TCP and UDP listeners, numeric"
+      ],
+      [
+       "lsof -nP -i TCP -sTCP:LISTEN",
+       "listeners and their processes"
+      ],
+      [
+       "lsof -i :443",
+       "who holds this port"
+      ]
+     ]
+    },
+    {
+     "title": "What is connected",
+     "items": [
+      [
+       "ss -tanp",
+       "all TCP with the owning process"
+      ],
+      [
+       "ss -s",
+       "counts by state"
+      ],
+      [
+       "ss -tan state established '( dport = :443 or sport = :443 )'",
+       "established connections on port 443"
+      ],
+      [
+       "ss -tan 'dst 10.0.0.0/8'",
+       "connections to a network"
+      ]
+     ]
+    },
+    {
+     "title": "Why is it slow",
+     "items": [
+      [
+       "ss -ti",
+       "RTT, cwnd and retransmits per socket"
+      ],
+      [
+       "ss -tm",
+       "buffer usage"
+      ],
+      [
+       "ss -E",
+       "watch connections as they close"
+      ]
+     ]
+    },
+    {
+     "title": "Which container owns it",
+     "items": [
+      [
+       "ss --cgroup -tanp",
+       "the cgroup of each socket"
+      ],
+      [
+       "nsenter -t 1 -n ss -tanp",
+       "the host's sockets, from inside a privileged container"
+      ]
+     ]
+    },
+    {
+     "title": "Test a port",
+     "items": [
+      [
+       "nc -z -v -w 2 <host> 443",
+       "can I connect?"
+      ],
+      [
+       "nc -l -p 9000",
+       "listen so something can connect to me"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "interfaces-and-routes",
+   "title": "Interfaces, addresses and routes",
+   "intro": "What the host looks like on the network, and how it decides where packets go.",
+   "sections": [
+    {
+     "title": "Interfaces and addresses",
+     "items": [
+      [
+       "ip -br addr",
+       "one line per interface"
+      ],
+      [
+       "ip link show",
+       "state, MTU and MAC"
+      ],
+      [
+       "ip -d link show <dev>",
+       "the link kind: veth, bridge, vxlan"
+      ],
+      [
+       "ip -s link show <dev>",
+       "counters"
+      ]
+     ]
+    },
+    {
+     "title": "Routes",
+     "items": [
+      [
+       "ip route show",
+       "the main routing table"
+      ],
+      [
+       "ip route get 8.8.8.8",
+       "what would be used for this destination"
+      ],
+      [
+       "ip route show table all",
+       "every table"
+      ],
+      [
+       "ip rule show",
+       "policy routing rules"
+      ]
+     ]
+    },
+    {
+     "title": "Neighbours",
+     "items": [
+      [
+       "ip neigh show",
+       "ARP/NDP cache"
+      ],
+      [
+       "ip neigh del <ip> dev <dev>",
+       "force a fresh ARP"
+      ]
+     ]
+    },
+    {
+     "title": "Bridges and the NIC",
+     "items": [
+      [
+       "bridge fdb show",
+       "MACs a bridge has learned"
+      ],
+      [
+       "bridge link show",
+       "bridge ports"
+      ],
+      [
+       "ethtool <dev>",
+       "link speed and duplex"
+      ],
+      [
+       "ethtool -S <dev>",
+       "hardware drop counters"
+      ]
+     ]
+    },
+    {
+     "title": "Change things (lost on reboot)",
+     "items": [
+      [
+       "ip addr add 10.0.0.1/24 dev <dev>",
+       "add an address"
+      ],
+      [
+       "ip addr replace 10.0.0.1/24 dev <dev>",
+       "set it, whether or not it exists"
+      ],
+      [
+       "ip route add 10.2.0.0/24 via 10.0.0.2 dev <dev>",
+       "a static route"
+      ],
+      [
+       "ip link set <dev> up | mtu 1400 | master br0",
+       "bring up, resize, enslave"
+      ]
+     ]
+    },
+    {
+     "title": "Watch for changes",
+     "items": [
+      [
+       "ip monitor",
+       "stream every change"
+      ],
+      [
+       "ip -j -p link show",
+       "JSON for scripts"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "capture-packets",
+   "title": "Capture and read packets",
+   "intro": "Evidence of what actually crossed a link.",
+   "sections": [
+    {
+     "title": "Start a capture",
+     "items": [
+      [
+       "tcpdump -i <dev> -nn",
+       "one interface, no name resolution"
+      ],
+      [
+       "tcpdump -i any -nn",
+       "all interfaces"
+      ],
+      [
+       "tcpdump -i <dev> -w cap.pcap",
+       "save to a file"
+      ],
+      [
+       "tcpdump -r cap.pcap -nn",
+       "read it back"
+      ],
+      [
+       "tcpdump -i <dev> -c 100 -s 0",
+       "stop after 100 packets, full payload"
+      ]
+     ]
+    },
+    {
+     "title": "Filter (in the kernel)",
+     "items": [
+      [
+       "tcpdump -nn 'tcp port 443'",
+       "by protocol and port"
+      ],
+      [
+       "tcpdump -nn 'host 10.0.0.1 and not port 22'",
+       "and / or / not"
+      ],
+      [
+       "tcpdump -nn 'tcp[tcpflags] & tcp-syn != 0'",
+       "SYN packets only"
+      ],
+      [
+       "tcpdump -nn 'icmp[icmptype] == icmp-unreach'",
+       "ICMP unreachable, including \"fragmentation needed\""
+      ]
+     ]
+    },
+    {
+     "title": "Show more of each packet",
+     "items": [
+      [
+       "tcpdump -nn -v",
+       "TTL, id and flags"
+      ],
+      [
+       "tcpdump -nn -X",
+       "hex and ASCII payload"
+      ],
+      [
+       "tcpdump -nn -e",
+       "Ethernet headers: MACs and VLAN tags"
+      ]
+     ]
+    },
+    {
+     "title": "Captures look wrong?",
+     "items": [
+      [
+       "ethtool -k <dev>",
+       "offloads: why packets look larger than the MTU"
+      ],
+      [
+       "nsenter -t <pid> -n -- tcpdump -i eth0",
+       "capture inside a container"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dns-http-tls",
+   "title": "DNS, HTTP and TLS",
+   "intro": "Names, requests and certificates: where an application-level call fails.",
+   "sections": [
+    {
+     "title": "DNS",
+     "items": [
+      [
+       "dig example.com",
+       "the full answer"
+      ],
+      [
+       "dig +short example.com",
+       "just the data"
+      ],
+      [
+       "dig @1.1.1.1 example.com",
+       "ask a specific server"
+      ],
+      [
+       "dig +trace example.com",
+       "walk from the root"
+      ],
+      [
+       "dig -x 10.0.0.1",
+       "reverse lookup"
+      ],
+      [
+       "dig SRV _https._tcp.example.com",
+       "an SRV record"
+      ]
+     ]
+    },
+    {
+     "title": "HTTP",
+     "items": [
+      [
+       "curl -v https://example.com",
+       "headers and TLS summary"
+      ],
+      [
+       "curl -sS -o /dev/null -w '%{http_code} %{time_total}\\n' <url>",
+       "status and time"
+      ],
+      [
+       "curl -o /dev/null -s -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}\\n' <url>",
+       "where the time goes"
+      ],
+      [
+       "curl --resolve example.com:443:10.0.0.1 https://example.com",
+       "override DNS for one request"
+      ],
+      [
+       "curl --unix-socket /var/run/docker.sock http://localhost/version",
+       "HTTP over a Unix socket"
+      ]
+     ]
+    },
+    {
+     "title": "TLS",
+     "items": [
+      [
+       "openssl s_client -connect example.com:443 -servername example.com",
+       "handshake and chain, with SNI"
+      ],
+      [
+       "openssl s_client -connect <h>:443 -showcerts",
+       "the whole chain"
+      ],
+      [
+       "openssl x509 -in cert.pem -noout -dates -subject -ext subjectAltName",
+       "validity, subject, SANs"
+      ],
+      [
+       "openssl verify -CAfile ca.pem cert.pem",
+       "does it validate"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reachability-and-speed",
+   "title": "Reachability, path and speed",
+   "intro": "Can I reach it, where does it break, and how fast is it?",
+   "sections": [
+    {
+     "title": "Is it up",
+     "items": [
+      [
+       "ping -c 4 <host>",
+       "four probes"
+      ],
+      [
+       "nc -z -v -w 2 <host> 443",
+       "is the TCP port open"
+      ],
+      [
+       "curl -sS -o /dev/null -w '%{http_code} %{time_total}\\n' <url>",
+       "does HTTP answer"
+      ]
+     ]
+    },
+    {
+     "title": "Where does it break",
+     "items": [
+      [
+       "traceroute -n <host>",
+       "the hops"
+      ],
+      [
+       "traceroute -T -p 443 <host>",
+       "TCP probes through a firewall"
+      ],
+      [
+       "mtr -n -r -c 100 <host>",
+       "per-hop loss over 100 cycles"
+      ]
+     ]
+    },
+    {
+     "title": "MTU",
+     "items": [
+      [
+       "ping -M do -s 1472 <host>",
+       "1500-byte, do-not-fragment probe"
+      ],
+      [
+       "ip -d link show <dev>",
+       "the interface's MTU"
+      ]
+     ]
+    },
+    {
+     "title": "How fast",
+     "items": [
+      [
+       "iperf3 -s",
+       "server (on the far end)"
+      ],
+      [
+       "iperf3 -c <host>",
+       "TCP throughput, one stream"
+      ],
+      [
+       "iperf3 -c <host> -P 8",
+       "eight parallel streams"
+      ],
+      [
+       "iperf3 -c <host> -u -b 100M",
+       "UDP loss and jitter at 100 Mbit/s"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "firewall-and-nat",
+   "title": "Firewall, NAT and conntrack",
+   "intro": "What rules apply to a packet, and what state the kernel keeps for it.",
+   "sections": [
+    {
+     "title": "Which backend",
+     "items": [
+      [
+       "iptables -V",
+       "`nf_tables` or `legacy`"
+      ]
+     ]
+    },
+    {
+     "title": "Read the rules",
+     "items": [
+      [
+       "iptables -t nat -L -n -v --line-numbers",
+       "NAT, with counters"
+      ],
+      [
+       "iptables -L -n -v",
+       "filter table"
+      ],
+      [
+       "iptables-save > rules.v4",
+       "everything, as text"
+      ],
+      [
+       "nft list ruleset",
+       "everything nftables knows (including iptables-nft rules)"
+      ],
+      [
+       "nft -a list ruleset",
+       "with handles"
+      ]
+     ]
+    },
+    {
+     "title": "Read the state",
+     "items": [
+      [
+       "conntrack -L",
+       "every tracked flow"
+      ],
+      [
+       "conntrack -C",
+       "how many (compare with nf_conntrack_max)"
+      ],
+      [
+       "conntrack -S",
+       "insert_failed and drop counters"
+      ],
+      [
+       "sysctl net.netfilter.nf_conntrack_max",
+       "the limit"
+      ]
+     ]
+    },
+    {
+     "title": "Watch it live",
+     "items": [
+      [
+       "conntrack -E",
+       "flow events"
+      ],
+      [
+       "conntrack -E -e NEW",
+       "new flows only"
+      ],
+      [
+       "nft monitor",
+       "ruleset changes"
+      ]
+     ]
+    },
+    {
+     "title": "Write rules",
+     "items": [
+      [
+       "iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -j MASQUERADE",
+       "masquerade a subnet"
+      ],
+      [
+       "iptables -I INPUT 1 -p tcp --dport 22 -j ACCEPT",
+       "insert at the top"
+      ],
+      [
+       "iptables -D INPUT 1",
+       "delete by number"
+      ],
+      [
+       "nft add rule inet filter input ip saddr @bad drop",
+       "drop a whole set"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "containers-and-namespaces",
+   "title": "Containers and namespaces",
+   "intro": "Getting inside a container's network without installing anything in it.",
+   "sections": [
+    {
+     "title": "Find the container",
+     "items": [
+      [
+       "docker inspect -f '{{.State.Pid}}' <c>",
+       "its PID"
+      ],
+      [
+       "crictl pods",
+       "Pod sandboxes on a node"
+      ],
+      [
+       "crictl inspectp <id>",
+       "sandbox config and namespace path"
+      ],
+      [
+       "crictl ps -a",
+       "containers on a node"
+      ]
+     ]
+    },
+    {
+     "title": "Enter it",
+     "items": [
+      [
+       "nsenter -t <pid> -n ip addr",
+       "its network namespace"
+      ],
+      [
+       "nsenter -t <pid> -n -- tcpdump -i eth0",
+       "capture there"
+      ],
+      [
+       "nsenter -t <pid> -a bash",
+       "all its namespaces"
+      ],
+      [
+       "nsenter -t 1 -n ss -tanp",
+       "the host's namespace"
+      ],
+      [
+       "ip -n blue addr",
+       "a named namespace"
+      ]
+     ]
+    },
+    {
+     "title": "Docker's view",
+     "items": [
+      [
+       "docker network inspect bridge",
+       "the bridge and its containers"
+      ],
+      [
+       "docker exec -it <c> sh",
+       "a shell inside"
+      ],
+      [
+       "docker events",
+       "lifecycle events"
+      ]
+     ]
+    },
+    {
+     "title": "kind",
+     "items": [
+      [
+       "kind get nodes",
+       "node containers"
+      ],
+      [
+       "docker exec -it <node> bash",
+       "shell on a node"
+      ],
+      [
+       "kind load docker-image <img>",
+       "load a local image"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kubernetes-debugging",
+   "title": "Kubernetes network debugging",
+   "intro": "From \"the Service does not answer\" to the layer that broke.",
+   "sections": [
+    {
+     "title": "What exists and where",
+     "items": [
+      [
+       "kubectl get pods -o wide",
+       "Pod IPs and nodes"
+      ],
+      [
+       "kubectl api-resources",
+       "every resource type"
+      ],
+      [
+       "kubectl explain pod.spec.containers --recursive",
+       "any field, documented"
+      ],
+      [
+       "kubectl get endpointslices -l kubernetes.io/service-name=<svc>",
+       "what a Service points at"
+      ]
+     ]
+    },
+    {
+     "title": "Why is it unhealthy",
+     "items": [
+      [
+       "kubectl describe pod <p>",
+       "events at the bottom"
+      ],
+      [
+       "kubectl get events --sort-by=.lastTimestamp",
+       "events in order"
+      ],
+      [
+       "kubectl get pod <p> -o yaml",
+       "the whole object"
+      ],
+      [
+       "kubectl diff -f manifest.yaml",
+       "what apply would change"
+      ]
+     ]
+    },
+    {
+     "title": "Test from inside",
+     "items": [
+      [
+       "kubectl run tmp --rm -it --image=nicolaka/netshoot -- bash",
+       "a throwaway debug Pod"
+      ],
+      [
+       "kubectl debug <pod> -it --image=nicolaka/netshoot --target=<c>",
+       "an ephemeral container in a Pod"
+      ],
+      [
+       "kubectl exec <pod> -- cat /etc/resolv.conf",
+       "the Pod's DNS config"
+      ],
+      [
+       "kubectl port-forward svc/<svc> 8080:80",
+       "reach a Service from your laptop"
+      ]
+     ]
+    },
+    {
+     "title": "When the API server is down",
+     "items": [
+      [
+       "crictl ps -a",
+       "containers on the node"
+      ],
+      [
+       "crictl logs <id>",
+       "a container's logs"
+      ],
+      [
+       "etcdctl endpoint health --cluster",
+       "is etcd healthy"
+      ],
+      [
+       "journalctl -u kubelet -n 50 --no-pager",
+       "the kubelet's log"
+      ]
+     ]
+    },
+    {
+     "title": "Helm releases",
+     "items": [
+      [
+       "helm get manifest <rel>",
+       "what is installed"
+      ],
+      [
+       "helm history <rel>",
+       "revisions"
+      ],
+      [
+       "helm rollback <rel> <rev>",
+       "go back"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "host-and-services",
+   "title": "Host, services and kernel settings",
+   "intro": "The machine under the network: services, logs, tunables and syscalls.",
+   "sections": [
+    {
+     "title": "Services",
+     "items": [
+      [
+       "systemctl status <unit>",
+       "state and recent logs"
+      ],
+      [
+       "systemctl cat <unit>",
+       "unit file and drop-ins"
+      ],
+      [
+       "systemctl is-active <unit>",
+       "one word; exit 3 = not running"
+      ],
+      [
+       "systemctl daemon-reload",
+       "re-read unit files"
+      ]
+     ]
+    },
+    {
+     "title": "Logs",
+     "items": [
+      [
+       "journalctl -u kubelet -n 50 --no-pager",
+       "last 50 lines"
+      ],
+      [
+       "journalctl -u kubelet --since '-2min' --no-pager",
+       "recent window"
+      ],
+      [
+       "journalctl --disk-usage",
+       "how far back it can go"
+      ]
+     ]
+    },
+    {
+     "title": "Kernel settings",
+     "items": [
+      [
+       "sysctl -a | grep <pattern>",
+       "search tunables"
+      ],
+      [
+       "sysctl net.ipv4.ip_forward",
+       "read one"
+      ],
+      [
+       "sysctl -w net.ipv4.ip_forward=1",
+       "set until reboot"
+      ]
+     ]
+    },
+    {
+     "title": "What is a process doing",
+     "items": [
+      [
+       "strace -f -p <pid>",
+       "its system calls"
+      ],
+      [
+       "strace -e trace=network <cmd>",
+       "only network calls"
+      ],
+      [
+       "strace -e trace=openat -f <cmd>",
+       "which files it opens"
+      ],
+      [
+       "strace -c <cmd>",
+       "a summary"
+      ],
+      [
+       "lsof -p <pid>",
+       "its open files and sockets"
+      ]
+     ]
+    },
+    {
+     "title": "JSON in a shell",
+     "items": [
+      [
+       "ip -j addr | jq '.[].addr_info[].local'",
+       "addresses as data"
+      ],
+      [
+       "kubectl get pods -o json | jq -r '.items[].status.podIP'",
+       "Pod IPs"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
