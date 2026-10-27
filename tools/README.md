@@ -22,6 +22,7 @@ Exit codes: `0` clean, `1` a failing finding (or any finding under `--strict`), 
 | `gen_curriculum.py` | writes `docs/curriculum.md` from `data/curriculum.json` |
 | `gen_reference.py [--check]` | writes `reference/tools/` and `reference/cheatsheets/` from `data/reference.json`, after checking every command against `data/capabilities.json` |
 | `gen_route_tables.py` | rewrites the step tables on the route pages from `data/routes.json` |
+| `gen_figures.py [--check\|--report\|--lesson P\|--gaps [N]]` | measures words, diagrams, snippets, outputs and ASCII pictures per lesson, act and route into `data/figures.json`; `--gaps` lists lessons with no diagram or picture |
 | `remeasure.py [--write]` | measures the course's word counts and updates the published claims |
 | `gen_command_tables.py` | builds the skeleton of `docs/notes/per-act-commands.md` from the commands each lesson runs |
 | `new_lesson.py <act-dir> <number> "<Title>" <slug>` | scaffolds a lesson that passes the invariants by construction, and a stub line in `docs/lesson-index.md` |

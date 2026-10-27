@@ -16,6 +16,7 @@ from ..corpus import fences, is_lesson, prose_words, read, tables
 from ..model import FAIL, WARN, Finding
 from ..paths import rel
 from .. import ratchet
+from .terms import undefined_acronyms
 
 SHELL_INFO = {"bash", "sh", "shell", "console", "zsh"}
 LOCATION_RE = re.compile(r"^\s*#\s*\[(mac|node|pod|lab)[^\]]*\]")
@@ -66,11 +67,19 @@ def measure(path: str) -> dict[str, tuple[int, int | None, str]]:
         out["lesson.prose-length"] = (
             steps, None, f"{words:,} words of prose (budget {PROSE_BUDGET:,}) — split it rather "
                          f"than let it grow")
+
+    bare = undefined_acronyms(path)
+    if bare:
+        shown = ", ".join(bare[:6]) + (" …" if len(bare) > 6 else "")
+        out["terms.undefined-acronym"] = (
+            len(bare), None, f"{len(bare)} acronym(s) never spelled out here or in an earlier "
+                             f"lesson: {shown} — write each out once, as `Name (ACR)`")
     return out
 
 
 RULES = ("lesson.command-location", "lesson.new-words", "lesson.check-yourself",
-         "lesson.where-you-are-now", "lesson.table-columns", "lesson.prose-length")
+         "lesson.where-you-are-now", "lesson.table-columns", "lesson.prose-length",
+         "terms.undefined-acronym")
 
 
 def measure_all(files) -> dict[tuple[str, str], int]:

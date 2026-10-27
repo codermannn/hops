@@ -36,6 +36,8 @@ _TABLE = [
      "Tables wider than four columns break on the site and on a phone."),
     ("lesson.prose-length", lesson.CHECKS["lesson.prose-length"], FAIL, FILE,
      "One idea per lesson, about 1,500–2,000 words of prose; split rather than grow."),
+    ("terms.undefined-acronym", lesson.CHECKS["terms.undefined-acronym"], FAIL, FILE,
+     "An acronym nobody spelled out is a wall for a reader who does not carry earlier lessons."),
     ("curriculum.schema", curriculum.check_schema, FAIL, REPO_WIDE,
      "Every id in the curriculum graph resolves, and planned lessons open on a use case."),
     ("curriculum.acyclic", curriculum.check_acyclic, FAIL, REPO_WIDE,

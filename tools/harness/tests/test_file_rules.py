@@ -8,7 +8,7 @@ from support import CURRICULUM, LESSON, Course
 COVERS = {"links.resolve", "shape.predict-first", "shape.ladder", "shape.milestone-length",
           "lesson.command-location", "lesson.new-words", "lesson.check-yourself",
           "lesson.where-you-are-now", "lesson.table-columns", "lesson.prose-length",
-          "curriculum.new-words"}
+          "curriculum.new-words", "terms.undefined-acronym"}
 
 
 class FileRules(unittest.TestCase):
@@ -50,6 +50,19 @@ class FileRules(unittest.TestCase):
 
     def test_unlabelled_command(self):
         self.assertIn("lesson.command-location", self.broken("# [mac]\n", ""))
+
+    def test_undefined_acronym(self):
+        self.assertIn("terms.undefined-acronym",
+                      self.broken("something the reader", "a VIP the reader"))
+
+    def test_spelled_out_acronym_passes(self):
+        self.assertNotIn("terms.undefined-acronym",
+                         self.broken("something the reader",
+                                     "a virtual IP (VIP) the reader"))
+
+    def test_bold_acronym_counts_as_defined(self):
+        self.assertNotIn("terms.undefined-acronym",
+                         self.broken("something the reader", "a **VIP** the reader"))
 
     def test_lab_label_counts(self):
         self.assertNotIn("lesson.command-location", self.broken("# [mac]", "# [lab]"))

@@ -1,0 +1,1614 @@
+{
+  "course": {
+    "words": 475226,
+    "diagrams": 51,
+    "snippets": 1805,
+    "outputs": 1159,
+    "pictures": 59,
+    "files": 153
+  },
+  "acts": {
+    "(root)": {
+      "words": 6161,
+      "diagrams": 2,
+      "snippets": 7,
+      "outputs": 19,
+      "pictures": 0,
+      "files": 3
+    },
+    "00-orientation": {
+      "words": 4676,
+      "diagrams": 4,
+      "snippets": 2,
+      "outputs": 25,
+      "pictures": 0,
+      "files": 3
+    },
+    "act-01-one-machine": {
+      "words": 23247,
+      "diagrams": 12,
+      "snippets": 11,
+      "outputs": 103,
+      "pictures": 1,
+      "files": 11
+    },
+    "act-02-two-machines": {
+      "words": 25604,
+      "diagrams": 6,
+      "snippets": 65,
+      "outputs": 7,
+      "pictures": 10,
+      "files": 11
+    },
+    "act-03-the-internet": {
+      "words": 21885,
+      "diagrams": 0,
+      "snippets": 44,
+      "outputs": 10,
+      "pictures": 11,
+      "files": 9
+    },
+    "act-04-one-pretends-many": {
+      "words": 62057,
+      "diagrams": 6,
+      "snippets": 274,
+      "outputs": 121,
+      "pictures": 13,
+      "files": 19
+    },
+    "act-05-kubernetes": {
+      "words": 58383,
+      "diagrams": 18,
+      "snippets": 348,
+      "outputs": 237,
+      "pictures": 7,
+      "files": 24
+    },
+    "act-06-control-plane": {
+      "words": 46906,
+      "diagrams": 0,
+      "snippets": 231,
+      "outputs": 92,
+      "pictures": 8,
+      "files": 13
+    },
+    "act-07-workloads": {
+      "words": 52887,
+      "diagrams": 1,
+      "snippets": 274,
+      "outputs": 121,
+      "pictures": 0,
+      "files": 15
+    },
+    "act-08-trust": {
+      "words": 29802,
+      "diagrams": 0,
+      "snippets": 67,
+      "outputs": 63,
+      "pictures": 0,
+      "files": 9
+    },
+    "act-09-identity": {
+      "words": 29446,
+      "diagrams": 1,
+      "snippets": 85,
+      "outputs": 64,
+      "pictures": 1,
+      "files": 9
+    },
+    "act-10-cluster-security": {
+      "words": 85216,
+      "diagrams": 0,
+      "snippets": 300,
+      "outputs": 229,
+      "pictures": 7,
+      "files": 15
+    },
+    "act-11-observability": {
+      "words": 28253,
+      "diagrams": 1,
+      "snippets": 97,
+      "outputs": 60,
+      "pictures": 1,
+      "files": 11
+    },
+    "code": {
+      "words": 703,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 8,
+      "pictures": 0,
+      "files": 1
+    }
+  },
+  "routes": {
+    "B": {
+      "name": "The exam path",
+      "page": "exam-prep/the-exam-path.md",
+      "steps": [
+        {
+          "n": 1,
+          "counted": true,
+          "drills": 15,
+          "words": 89980,
+          "diagrams": 22,
+          "snippets": 287,
+          "outputs": 249,
+          "pictures": 14
+        },
+        {
+          "n": 2,
+          "counted": true,
+          "drills": 8,
+          "words": 32862,
+          "diagrams": 3,
+          "snippets": 85,
+          "outputs": 15,
+          "pictures": 16
+        },
+        {
+          "n": 3,
+          "counted": true,
+          "drills": 4,
+          "words": 61372,
+          "diagrams": 20,
+          "snippets": 351,
+          "outputs": 243,
+          "pictures": 7
+        },
+        {
+          "n": 4,
+          "counted": true,
+          "drills": 13,
+          "words": 46906,
+          "diagrams": 0,
+          "snippets": 231,
+          "outputs": 92,
+          "pictures": 8
+        },
+        {
+          "n": 5,
+          "counted": true,
+          "drills": 12,
+          "words": 52887,
+          "diagrams": 1,
+          "snippets": 274,
+          "outputs": 121,
+          "pictures": 0
+        },
+        {
+          "n": 6,
+          "counted": true,
+          "drills": 3,
+          "words": 5745,
+          "diagrams": 0,
+          "snippets": 14,
+          "outputs": 10,
+          "pictures": 0
+        },
+        {
+          "n": 7,
+          "counted": false,
+          "drills": 0,
+          "words": 0,
+          "diagrams": 0,
+          "snippets": 0,
+          "outputs": 0,
+          "pictures": 0
+        },
+        {
+          "n": 8,
+          "counted": true,
+          "drills": 6,
+          "words": 17151,
+          "diagrams": 0,
+          "snippets": 35,
+          "outputs": 33,
+          "pictures": 0
+        },
+        {
+          "n": 9,
+          "counted": true,
+          "drills": 16,
+          "words": 103356,
+          "diagrams": 1,
+          "snippets": 350,
+          "outputs": 265,
+          "pictures": 8
+        }
+      ],
+      "path": {
+        "words": 410259,
+        "diagrams": 47,
+        "snippets": 1627,
+        "outputs": 1028,
+        "pictures": 53,
+        "drills": 77
+      },
+      "optional": {
+        "words": 61092,
+        "pct": 12.9
+      }
+    },
+    "C": {
+      "name": "The platform path",
+      "page": "docs/the-platform-path.md",
+      "steps": [
+        {
+          "n": 0,
+          "counted": true,
+          "drills": 0,
+          "words": 3875,
+          "diagrams": 0,
+          "snippets": 4,
+          "outputs": 21,
+          "pictures": 0
+        },
+        {
+          "n": 1,
+          "counted": true,
+          "drills": 3,
+          "words": 27923,
+          "diagrams": 16,
+          "snippets": 13,
+          "outputs": 128,
+          "pictures": 1
+        },
+        {
+          "n": 2,
+          "counted": true,
+          "drills": 0,
+          "words": 4039,
+          "diagrams": 0,
+          "snippets": 14,
+          "outputs": 5,
+          "pictures": 2
+        },
+        {
+          "n": 3,
+          "counted": true,
+          "drills": 5,
+          "words": 7861,
+          "diagrams": 1,
+          "snippets": 36,
+          "outputs": 28,
+          "pictures": 0
+        },
+        {
+          "n": 4,
+          "counted": true,
+          "drills": 4,
+          "words": 25604,
+          "diagrams": 6,
+          "snippets": 65,
+          "outputs": 7,
+          "pictures": 10
+        },
+        {
+          "n": 5,
+          "counted": true,
+          "drills": 4,
+          "words": 21885,
+          "diagrams": 0,
+          "snippets": 44,
+          "outputs": 10,
+          "pictures": 11
+        },
+        {
+          "n": 6,
+          "counted": true,
+          "drills": 7,
+          "words": 50157,
+          "diagrams": 5,
+          "snippets": 224,
+          "outputs": 88,
+          "pictures": 11
+        },
+        {
+          "n": 7,
+          "counted": true,
+          "drills": 4,
+          "words": 61372,
+          "diagrams": 20,
+          "snippets": 351,
+          "outputs": 243,
+          "pictures": 7
+        },
+        {
+          "n": 8,
+          "counted": true,
+          "drills": 13,
+          "words": 46906,
+          "diagrams": 0,
+          "snippets": 231,
+          "outputs": 92,
+          "pictures": 8
+        },
+        {
+          "n": 9,
+          "counted": true,
+          "drills": 12,
+          "words": 52887,
+          "diagrams": 1,
+          "snippets": 274,
+          "outputs": 121,
+          "pictures": 0
+        },
+        {
+          "n": 10,
+          "counted": true,
+          "drills": 6,
+          "words": 29802,
+          "diagrams": 0,
+          "snippets": 67,
+          "outputs": 63,
+          "pictures": 0
+        },
+        {
+          "n": 11,
+          "counted": true,
+          "drills": 6,
+          "words": 29446,
+          "diagrams": 1,
+          "snippets": 85,
+          "outputs": 64,
+          "pictures": 1
+        },
+        {
+          "n": 12,
+          "counted": true,
+          "drills": 13,
+          "words": 85216,
+          "diagrams": 0,
+          "snippets": 300,
+          "outputs": 229,
+          "pictures": 7
+        },
+        {
+          "n": 13,
+          "counted": true,
+          "drills": 9,
+          "words": 28253,
+          "diagrams": 1,
+          "snippets": 97,
+          "outputs": 60,
+          "pictures": 1
+        }
+      ],
+      "path": {
+        "words": 475226,
+        "diagrams": 51,
+        "snippets": 1805,
+        "outputs": 1159,
+        "pictures": 59,
+        "drills": 86
+      }
+    }
+  },
+  "lessons": {
+    "00-orientation/01-what-is-a-process.md": {
+      "words": 2367,
+      "diagrams": 2,
+      "snippets": 0,
+      "outputs": 15,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "00-orientation/02-how-processes-communicate.md": {
+      "words": 1145,
+      "diagrams": 2,
+      "snippets": 0,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "00-orientation/README.md": {
+      "words": 1164,
+      "diagrams": 0,
+      "snippets": 2,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 4
+    },
+    "README.md": {
+      "words": 1470,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 15
+    },
+    "act-01-one-machine/01-the-fd-table.md": {
+      "words": 1798,
+      "diagrams": 1,
+      "snippets": 1,
+      "outputs": 11,
+      "pictures": 1,
+      "flow_cues": 13
+    },
+    "act-01-one-machine/02-the-socket-object.md": {
+      "words": 1232,
+      "diagrams": 1,
+      "snippets": 2,
+      "outputs": 1,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-01-one-machine/03-minihttp-server.md": {
+      "words": 3356,
+      "diagrams": 3,
+      "snippets": 4,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 25
+    },
+    "act-01-one-machine/04-loopback.md": {
+      "words": 1667,
+      "diagrams": 1,
+      "snippets": 2,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 10
+    },
+    "act-01-one-machine/05-ports-and-proc-net-tcp.md": {
+      "words": 3172,
+      "diagrams": 1,
+      "snippets": 1,
+      "outputs": 17,
+      "pictures": 0,
+      "flow_cues": 19
+    },
+    "act-01-one-machine/05b-tcp-states-and-the-syn-scan.md": {
+      "words": 2327,
+      "diagrams": 2,
+      "snippets": 1,
+      "outputs": 14,
+      "pictures": 0,
+      "flow_cues": 14
+    },
+    "act-01-one-machine/06-everything-is-a-file.md": {
+      "words": 3415,
+      "diagrams": 2,
+      "snippets": 0,
+      "outputs": 17,
+      "pictures": 0,
+      "flow_cues": 21
+    },
+    "act-01-one-machine/06b-the-container-filesystem.md": {
+      "words": 2247,
+      "diagrams": 1,
+      "snippets": 0,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-01-one-machine/README.md": {
+      "words": 1266,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 12
+    },
+    "act-01-one-machine/diagnose.md": {
+      "words": 1725,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 13,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-01-one-machine/test-yourself.md": {
+      "words": 1042,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-02-two-machines/01-ethernet-and-arp.md": {
+      "words": 3253,
+      "diagrams": 1,
+      "snippets": 12,
+      "outputs": 0,
+      "pictures": 1,
+      "flow_cues": 14
+    },
+    "act-02-two-machines/01b-vlans-and-segmentation.md": {
+      "words": 2149,
+      "diagrams": 1,
+      "snippets": 4,
+      "outputs": 0,
+      "pictures": 1,
+      "flow_cues": 13
+    },
+    "act-02-two-machines/02-ip-and-routing.md": {
+      "words": 3342,
+      "diagrams": 0,
+      "snippets": 7,
+      "outputs": 2,
+      "pictures": 4,
+      "flow_cues": 11
+    },
+    "act-02-two-machines/02b-routing-and-bgp.md": {
+      "words": 2425,
+      "diagrams": 1,
+      "snippets": 3,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 20
+    },
+    "act-02-two-machines/03-icmp-and-udp.md": {
+      "words": 3526,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 1,
+      "pictures": 3,
+      "flow_cues": 35
+    },
+    "act-02-two-machines/03b-mtu-and-fragmentation.md": {
+      "words": 1517,
+      "diagrams": 1,
+      "snippets": 2,
+      "outputs": 0,
+      "pictures": 1,
+      "flow_cues": 10
+    },
+    "act-02-two-machines/03c-dhcp.md": {
+      "words": 2078,
+      "diagrams": 1,
+      "snippets": 4,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-02-two-machines/04-dns.md": {
+      "words": 1771,
+      "diagrams": 1,
+      "snippets": 4,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 12
+    },
+    "act-02-two-machines/README.md": {
+      "words": 1391,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 11
+    },
+    "act-02-two-machines/diagnose.md": {
+      "words": 2826,
+      "diagrams": 0,
+      "snippets": 19,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 13
+    },
+    "act-02-two-machines/test-yourself.md": {
+      "words": 1326,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 10
+    },
+    "act-03-the-internet/01-tcp-handshake.md": {
+      "words": 2115,
+      "diagrams": 0,
+      "snippets": 3,
+      "outputs": 2,
+      "pictures": 1,
+      "flow_cues": 16
+    },
+    "act-03-the-internet/02-tcp-states.md": {
+      "words": 1481,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 1,
+      "pictures": 1,
+      "flow_cues": 4
+    },
+    "act-03-the-internet/02b-conntrack.md": {
+      "words": 1639,
+      "diagrams": 0,
+      "snippets": 3,
+      "outputs": 1,
+      "pictures": 1,
+      "flow_cues": 5
+    },
+    "act-03-the-internet/03-tcp-reliability.md": {
+      "words": 3405,
+      "diagrams": 0,
+      "snippets": 10,
+      "outputs": 1,
+      "pictures": 4,
+      "flow_cues": 29
+    },
+    "act-03-the-internet/04-http.md": {
+      "words": 5302,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 2,
+      "pictures": 3,
+      "flow_cues": 35
+    },
+    "act-03-the-internet/05-tls.md": {
+      "words": 2673,
+      "diagrams": 0,
+      "snippets": 4,
+      "outputs": 0,
+      "pictures": 1,
+      "flow_cues": 18
+    },
+    "act-03-the-internet/README.md": {
+      "words": 921,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-03-the-internet/diagnose.md": {
+      "words": 3063,
+      "diagrams": 0,
+      "snippets": 14,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 14
+    },
+    "act-03-the-internet/test-yourself.md": {
+      "words": 1286,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 11
+    },
+    "act-04-one-pretends-many/01-namespaces.md": {
+      "words": 1654,
+      "diagrams": 0,
+      "snippets": 4,
+      "outputs": 1,
+      "pictures": 1,
+      "flow_cues": 2
+    },
+    "act-04-one-pretends-many/01b-cgroups.md": {
+      "words": 2385,
+      "diagrams": 0,
+      "snippets": 10,
+      "outputs": 4,
+      "pictures": 1,
+      "flow_cues": 6
+    },
+    "act-04-one-pretends-many/02-veth-and-bridge.md": {
+      "words": 4465,
+      "diagrams": 2,
+      "snippets": 10,
+      "outputs": 1,
+      "pictures": 0,
+      "flow_cues": 18
+    },
+    "act-04-one-pretends-many/02b-docker-networks.md": {
+      "words": 1497,
+      "diagrams": 0,
+      "snippets": 10,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "act-04-one-pretends-many/03-iptables-and-nat.md": {
+      "words": 5256,
+      "diagrams": 2,
+      "snippets": 21,
+      "outputs": 13,
+      "pictures": 3,
+      "flow_cues": 12
+    },
+    "act-04-one-pretends-many/03a-publishing-a-port.md": {
+      "words": 4064,
+      "diagrams": 1,
+      "snippets": 20,
+      "outputs": 14,
+      "pictures": 1,
+      "flow_cues": 8
+    },
+    "act-04-one-pretends-many/03b-reading-a-ruleset-you-did-not-write.md": {
+      "words": 4618,
+      "diagrams": 0,
+      "snippets": 23,
+      "outputs": 16,
+      "pictures": 0,
+      "flow_cues": 11
+    },
+    "act-04-one-pretends-many/03c-the-stateful-firewall.md": {
+      "words": 4834,
+      "diagrams": 0,
+      "snippets": 25,
+      "outputs": 11,
+      "pictures": 1,
+      "flow_cues": 21
+    },
+    "act-04-one-pretends-many/03d-when-nat-runs-out.md": {
+      "words": 4897,
+      "diagrams": 0,
+      "snippets": 24,
+      "outputs": 8,
+      "pictures": 3,
+      "flow_cues": 6
+    },
+    "act-04-one-pretends-many/03e-the-transparent-proxy.md": {
+      "words": 3537,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 6,
+      "pictures": 1,
+      "flow_cues": 15
+    },
+    "act-04-one-pretends-many/04-overlay-vxlan.md": {
+      "words": 2652,
+      "diagrams": 0,
+      "snippets": 8,
+      "outputs": 2,
+      "pictures": 2,
+      "flow_cues": 15
+    },
+    "act-04-one-pretends-many/05-who-does-this-for-you.md": {
+      "words": 1644,
+      "diagrams": 1,
+      "snippets": 9,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 10
+    },
+    "act-04-one-pretends-many/05b-entering-what-you-did-not-name.md": {
+      "words": 2237,
+      "diagrams": 0,
+      "snippets": 12,
+      "outputs": 11,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-04-one-pretends-many/05c-who-am-i.md": {
+      "words": 2897,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 9,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-04-one-pretends-many/06-the-kubelets-side.md": {
+      "words": 1253,
+      "diagrams": 0,
+      "snippets": 4,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 2
+    },
+    "act-04-one-pretends-many/07-how-a-layer-is-made.md": {
+      "words": 1083,
+      "diagrams": 0,
+      "snippets": 6,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 3
+    },
+    "act-04-one-pretends-many/README.md": {
+      "words": 1344,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 11
+    },
+    "act-04-one-pretends-many/diagnose.md": {
+      "words": 9385,
+      "diagrams": 0,
+      "snippets": 70,
+      "outputs": 14,
+      "pictures": 0,
+      "flow_cues": 21
+    },
+    "act-04-one-pretends-many/test-yourself.md": {
+      "words": 2355,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 11
+    },
+    "act-05-kubernetes/00-why-kubernetes.md": {
+      "words": 2727,
+      "diagrams": 1,
+      "snippets": 11,
+      "outputs": 7,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-05-kubernetes/01-lab-with-kind.md": {
+      "words": 2337,
+      "diagrams": 2,
+      "snippets": 13,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "act-05-kubernetes/01a-talking-to-the-cluster.md": {
+      "words": 1715,
+      "diagrams": 1,
+      "snippets": 12,
+      "outputs": 11,
+      "pictures": 0,
+      "flow_cues": 4
+    },
+    "act-05-kubernetes/01b-desired-state.md": {
+      "words": 1705,
+      "diagrams": 1,
+      "snippets": 14,
+      "outputs": 11,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "act-05-kubernetes/02-pod-networking.md": {
+      "words": 2115,
+      "diagrams": 1,
+      "snippets": 19,
+      "outputs": 13,
+      "pictures": 0,
+      "flow_cues": 3
+    },
+    "act-05-kubernetes/03-cni.md": {
+      "words": 2312,
+      "diagrams": 1,
+      "snippets": 17,
+      "outputs": 13,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-05-kubernetes/03a-the-nodes-end-of-the-cable.md": {
+      "words": 2201,
+      "diagrams": 0,
+      "snippets": 18,
+      "outputs": 11,
+      "pictures": 0,
+      "flow_cues": 3
+    },
+    "act-05-kubernetes/03b-pod-to-pod.md": {
+      "words": 2637,
+      "diagrams": 1,
+      "snippets": 19,
+      "outputs": 10,
+      "pictures": 1,
+      "flow_cues": 20
+    },
+    "act-05-kubernetes/04-services.md": {
+      "words": 3394,
+      "diagrams": 1,
+      "snippets": 27,
+      "outputs": 23,
+      "pictures": 2,
+      "flow_cues": 11
+    },
+    "act-05-kubernetes/04b-kube-proxy-limits.md": {
+      "words": 2180,
+      "diagrams": 1,
+      "snippets": 12,
+      "outputs": 8,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-05-kubernetes/05-coredns.md": {
+      "words": 2185,
+      "diagrams": 1,
+      "snippets": 14,
+      "outputs": 13,
+      "pictures": 1,
+      "flow_cues": 4
+    },
+    "act-05-kubernetes/05b-service-shapes.md": {
+      "words": 2778,
+      "diagrams": 1,
+      "snippets": 17,
+      "outputs": 15,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-05-kubernetes/06-ingress.md": {
+      "words": 2756,
+      "diagrams": 1,
+      "snippets": 16,
+      "outputs": 13,
+      "pictures": 1,
+      "flow_cues": 16
+    },
+    "act-05-kubernetes/06b-gateway-api.md": {
+      "words": 3645,
+      "diagrams": 0,
+      "snippets": 14,
+      "outputs": 9,
+      "pictures": 1,
+      "flow_cues": 14
+    },
+    "act-05-kubernetes/07-network-policy.md": {
+      "words": 2932,
+      "diagrams": 1,
+      "snippets": 17,
+      "outputs": 12,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-05-kubernetes/07b-policy-shapes.md": {
+      "words": 3067,
+      "diagrams": 0,
+      "snippets": 13,
+      "outputs": 7,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-05-kubernetes/08-debugging.md": {
+      "words": 2615,
+      "diagrams": 0,
+      "snippets": 15,
+      "outputs": 12,
+      "pictures": 1,
+      "flow_cues": 13
+    },
+    "act-05-kubernetes/08b-kubectl-debug.md": {
+      "words": 1734,
+      "diagrams": 1,
+      "snippets": 16,
+      "outputs": 14,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "act-05-kubernetes/08c-debug-copy.md": {
+      "words": 1756,
+      "diagrams": 1,
+      "snippets": 16,
+      "outputs": 13,
+      "pictures": 0,
+      "flow_cues": 2
+    },
+    "act-05-kubernetes/08d-debug-node.md": {
+      "words": 1369,
+      "diagrams": 1,
+      "snippets": 8,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 1
+    },
+    "act-05-kubernetes/09-debugging-walkthrough.md": {
+      "words": 1555,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 8,
+      "pictures": 0,
+      "flow_cues": 2
+    },
+    "act-05-kubernetes/README.md": {
+      "words": 2444,
+      "diagrams": 1,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 15
+    },
+    "act-05-kubernetes/diagnose.md": {
+      "words": 3894,
+      "diagrams": 0,
+      "snippets": 29,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 15
+    },
+    "act-05-kubernetes/test-yourself.md": {
+      "words": 2330,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 18
+    },
+    "act-06-control-plane/01-the-api-server-is-a-filesystem.md": {
+      "words": 3041,
+      "diagrams": 0,
+      "snippets": 17,
+      "outputs": 7,
+      "pictures": 1,
+      "flow_cues": 16
+    },
+    "act-06-control-plane/02-static-pods.md": {
+      "words": 1534,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 3
+    },
+    "act-06-control-plane/02b-what-starts-the-kubelet.md": {
+      "words": 4017,
+      "diagrams": 0,
+      "snippets": 19,
+      "outputs": 18,
+      "pictures": 2,
+      "flow_cues": 18
+    },
+    "act-06-control-plane/03-the-reconciliation-loop.md": {
+      "words": 2066,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 1,
+      "pictures": 1,
+      "flow_cues": 10
+    },
+    "act-06-control-plane/04-the-clusters-own-pki.md": {
+      "words": 2807,
+      "diagrams": 0,
+      "snippets": 12,
+      "outputs": 6,
+      "pictures": 1,
+      "flow_cues": 7
+    },
+    "act-06-control-plane/05-etcd-backup-and-restore.md": {
+      "words": 4995,
+      "diagrams": 0,
+      "snippets": 23,
+      "outputs": 4,
+      "pictures": 2,
+      "flow_cues": 10
+    },
+    "act-06-control-plane/06-upgrades-and-version-skew.md": {
+      "words": 4359,
+      "diagrams": 0,
+      "snippets": 12,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-06-control-plane/07-node-maintenance.md": {
+      "words": 3151,
+      "diagrams": 0,
+      "snippets": 17,
+      "outputs": 4,
+      "pictures": 1,
+      "flow_cues": 10
+    },
+    "act-06-control-plane/08-when-the-control-plane-breaks.md": {
+      "words": 3497,
+      "diagrams": 0,
+      "snippets": 16,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-06-control-plane/09-two-machines-from-nothing.md": {
+      "words": 3174,
+      "diagrams": 0,
+      "snippets": 24,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 10
+    },
+    "act-06-control-plane/README.md": {
+      "words": 1387,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-06-control-plane/diagnose.md": {
+      "words": 9042,
+      "diagrams": 0,
+      "snippets": 70,
+      "outputs": 32,
+      "pictures": 0,
+      "flow_cues": 24
+    },
+    "act-06-control-plane/test-yourself.md": {
+      "words": 3836,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 12
+    },
+    "act-07-workloads/01-pod-to-deployment.md": {
+      "words": 2173,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-07-workloads/02-rolling-updates.md": {
+      "words": 2421,
+      "diagrams": 1,
+      "snippets": 12,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-07-workloads/03-probes.md": {
+      "words": 2321,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 2,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-07-workloads/04-scheduling.md": {
+      "words": 4216,
+      "diagrams": 0,
+      "snippets": 21,
+      "outputs": 11,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "act-07-workloads/05-configuration.md": {
+      "words": 2666,
+      "diagrams": 0,
+      "snippets": 14,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "act-07-workloads/06-storage.md": {
+      "words": 2983,
+      "diagrams": 0,
+      "snippets": 16,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-07-workloads/07-the-other-workload-kinds.md": {
+      "words": 4305,
+      "diagrams": 0,
+      "snippets": 27,
+      "outputs": 7,
+      "pictures": 0,
+      "flow_cues": 12
+    },
+    "act-07-workloads/08-shipping-a-set-of-objects.md": {
+      "words": 3152,
+      "diagrams": 0,
+      "snippets": 18,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "act-07-workloads/08b-gitops.md": {
+      "words": 2428,
+      "diagrams": 0,
+      "snippets": 12,
+      "outputs": 8,
+      "pictures": 0,
+      "flow_cues": 4
+    },
+    "act-07-workloads/08c-when-the-chart-is-not-yours.md": {
+      "words": 3764,
+      "diagrams": 0,
+      "snippets": 28,
+      "outputs": 18,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-07-workloads/09-adding-a-kind.md": {
+      "words": 2978,
+      "diagrams": 0,
+      "snippets": 20,
+      "outputs": 7,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "act-07-workloads/10-choosing-the-number.md": {
+      "words": 2843,
+      "diagrams": 0,
+      "snippets": 13,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-07-workloads/README.md": {
+      "words": 1488,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 1,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "act-07-workloads/diagnose.md": {
+      "words": 11619,
+      "diagrams": 0,
+      "snippets": 70,
+      "outputs": 41,
+      "pictures": 0,
+      "flow_cues": 26
+    },
+    "act-07-workloads/test-yourself.md": {
+      "words": 3530,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 12
+    },
+    "act-08-trust/01-hashing.md": {
+      "words": 2637,
+      "diagrams": 0,
+      "snippets": 8,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-08-trust/02-hmac.md": {
+      "words": 3187,
+      "diagrams": 0,
+      "snippets": 6,
+      "outputs": 8,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-08-trust/03-ciphers.md": {
+      "words": 3775,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 9,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-08-trust/04-key-exchange.md": {
+      "words": 3052,
+      "diagrams": 0,
+      "snippets": 7,
+      "outputs": 7,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-08-trust/05-certificates.md": {
+      "words": 4413,
+      "diagrams": 0,
+      "snippets": 15,
+      "outputs": 16,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "act-08-trust/06-tls-opened.md": {
+      "words": 3945,
+      "diagrams": 0,
+      "snippets": 6,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 12
+    },
+    "act-08-trust/README.md": {
+      "words": 1542,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 1,
+      "pictures": 0,
+      "flow_cues": 4
+    },
+    "act-08-trust/diagnose.md": {
+      "words": 3504,
+      "diagrams": 0,
+      "snippets": 13,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-08-trust/test-yourself.md": {
+      "words": 3747,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-09-identity/01-authn-vs-authz.md": {
+      "words": 2135,
+      "diagrams": 0,
+      "snippets": 7,
+      "outputs": 6,
+      "pictures": 1,
+      "flow_cues": 5
+    },
+    "act-09-identity/02-tokens-and-sessions.md": {
+      "words": 2367,
+      "diagrams": 1,
+      "snippets": 3,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-09-identity/03-jwt.md": {
+      "words": 2312,
+      "diagrams": 0,
+      "snippets": 7,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 5
+    },
+    "act-09-identity/04-verifying-a-token.md": {
+      "words": 3001,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 3,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "act-09-identity/05-oauth2-and-oidc.md": {
+      "words": 5561,
+      "diagrams": 0,
+      "snippets": 21,
+      "outputs": 18,
+      "pictures": 0,
+      "flow_cues": 22
+    },
+    "act-09-identity/06-rbac-and-abac.md": {
+      "words": 5745,
+      "diagrams": 0,
+      "snippets": 14,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 12
+    },
+    "act-09-identity/README.md": {
+      "words": 1366,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 1,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "act-09-identity/diagnose.md": {
+      "words": 3727,
+      "diagrams": 0,
+      "snippets": 21,
+      "outputs": 18,
+      "pictures": 0,
+      "flow_cues": 17
+    },
+    "act-09-identity/test-yourself.md": {
+      "words": 3232,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-10-cluster-security/01-what-a-container-may-do.md": {
+      "words": 4214,
+      "diagrams": 0,
+      "snippets": 22,
+      "outputs": 17,
+      "pictures": 1,
+      "flow_cues": 8
+    },
+    "act-10-cluster-security/02-the-kernel-says-no.md": {
+      "words": 4049,
+      "diagrams": 0,
+      "snippets": 16,
+      "outputs": 12,
+      "pictures": 0,
+      "flow_cues": 11
+    },
+    "act-10-cluster-security/03-a-default-that-refuses.md": {
+      "words": 3763,
+      "diagrams": 0,
+      "snippets": 17,
+      "outputs": 12,
+      "pictures": 1,
+      "flow_cues": 11
+    },
+    "act-10-cluster-security/04-deciding-before-it-exists.md": {
+      "words": 7935,
+      "diagrams": 0,
+      "snippets": 27,
+      "outputs": 22,
+      "pictures": 0,
+      "flow_cues": 24
+    },
+    "act-10-cluster-security/05-policy-as-a-product.md": {
+      "words": 6975,
+      "diagrams": 0,
+      "snippets": 30,
+      "outputs": 27,
+      "pictures": 0,
+      "flow_cues": 19
+    },
+    "act-10-cluster-security/06-a-secret-that-is-actually-secret.md": {
+      "words": 5148,
+      "diagrams": 0,
+      "snippets": 20,
+      "outputs": 17,
+      "pictures": 1,
+      "flow_cues": 16
+    },
+    "act-10-cluster-security/07-the-doors-left-open.md": {
+      "words": 6320,
+      "diagrams": 0,
+      "snippets": 29,
+      "outputs": 27,
+      "pictures": 0,
+      "flow_cues": 18
+    },
+    "act-10-cluster-security/08-what-you-shipped.md": {
+      "words": 5385,
+      "diagrams": 0,
+      "snippets": 25,
+      "outputs": 19,
+      "pictures": 2,
+      "flow_cues": 13
+    },
+    "act-10-cluster-security/08b-who-says-so.md": {
+      "words": 4876,
+      "diagrams": 0,
+      "snippets": 18,
+      "outputs": 17,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-10-cluster-security/09-encryption-between-pods.md": {
+      "words": 5778,
+      "diagrams": 0,
+      "snippets": 16,
+      "outputs": 16,
+      "pictures": 0,
+      "flow_cues": 20
+    },
+    "act-10-cluster-security/10-seeing-it-happen.md": {
+      "words": 8764,
+      "diagrams": 0,
+      "snippets": 25,
+      "outputs": 16,
+      "pictures": 0,
+      "flow_cues": 23
+    },
+    "act-10-cluster-security/11-secrets-from-outside.md": {
+      "words": 5110,
+      "diagrams": 0,
+      "snippets": 10,
+      "outputs": 7,
+      "pictures": 1,
+      "flow_cues": 16
+    },
+    "act-10-cluster-security/README.md": {
+      "words": 1644,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 1,
+      "flow_cues": 7
+    },
+    "act-10-cluster-security/diagnose.md": {
+      "words": 11536,
+      "diagrams": 0,
+      "snippets": 45,
+      "outputs": 20,
+      "pictures": 0,
+      "flow_cues": 35
+    },
+    "act-10-cluster-security/test-yourself.md": {
+      "words": 3719,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 19
+    },
+    "act-11-observability/01-nothing-here-remembers.md": {
+      "words": 2569,
+      "diagrams": 0,
+      "snippets": 13,
+      "outputs": 13,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-11-observability/02-copying-it-off-the-node.md": {
+      "words": 2529,
+      "diagrams": 0,
+      "snippets": 12,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 13
+    },
+    "act-11-observability/03-a-number-a-process-keeps.md": {
+      "words": 3425,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-11-observability/04-the-loop-that-scrapes.md": {
+      "words": 2622,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 8,
+      "pictures": 0,
+      "flow_cues": 9
+    },
+    "act-11-observability/04b-the-cost-of-one-label.md": {
+      "words": 1893,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 2
+    },
+    "act-11-observability/05-an-alert-is-a-loop.md": {
+      "words": 2566,
+      "diagrams": 0,
+      "snippets": 8,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 8
+    },
+    "act-11-observability/05b-a-panel-is-a-query.md": {
+      "words": 1525,
+      "diagrams": 0,
+      "snippets": 4,
+      "outputs": 2,
+      "pictures": 0,
+      "flow_cues": 1
+    },
+    "act-11-observability/06-which-request-was-slow.md": {
+      "words": 2400,
+      "diagrams": 1,
+      "snippets": 6,
+      "outputs": 4,
+      "pictures": 0,
+      "flow_cues": 16
+    },
+    "act-11-observability/README.md": {
+      "words": 1133,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 0,
+      "pictures": 1,
+      "flow_cues": 3
+    },
+    "act-11-observability/diagnose.md": {
+      "words": 4298,
+      "diagrams": 0,
+      "snippets": 24,
+      "outputs": 9,
+      "pictures": 0,
+      "flow_cues": 18
+    },
+    "act-11-observability/test-yourself.md": {
+      "words": 3293,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 17
+    },
+    "code/README.md": {
+      "words": 703,
+      "diagrams": 0,
+      "snippets": 0,
+      "outputs": 8,
+      "pictures": 0,
+      "flow_cues": 1
+    },
+    "the-whole-stack.md": {
+      "words": 2989,
+      "diagrams": 2,
+      "snippets": 3,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 22
+    },
+    "your-own-machine.md": {
+      "words": 1702,
+      "diagrams": 0,
+      "snippets": 4,
+      "outputs": 13,
+      "pictures": 0,
+      "flow_cues": 26
+    }
+  }
+}

@@ -10,7 +10,8 @@ Starlight): `site/`. Checks: `tools/` (see `tools/README.md`). Reference pages: 
 |---|---|
 | The syllabus, what is built, the order of work | `docs/journey-map.md` |
 | What is taught where; planned lessons and capstone phases | `data/curriculum.json` (rendered as `docs/curriculum.md`) |
-| How the reader learns (general patterns only) | `docs/learning-preferences.md` |
+| How the reader learns (general patterns only), and the figure checks to run before sending | `docs/learning-preferences.md` |
+| Every size figure (words, diagrams, snippets, outputs, drills): per lesson, act and route. Generated, never typed | `data/figures.json` |
 | Plan for debugging a locked-down Pod and the service mesh (Act X) | `docs/debug-and-mesh-plan.md` |
 | The capstone: the org, its repos, enforcement, phases, the board | `docs/capstone-plan.md` |
 | The capstone, card by card: stages, primers, one-sitting cards | `docs/capstone-route.md` |
@@ -33,7 +34,8 @@ confusion shows a new way of learning or sharpens one, and keep each to a few li
 
 Each act is rebuilt when the reader reaches it, not before. For each act: the reader reads it →
 confusions are checked against `docs/learning-preferences.md` → a pass plan (from it, with that act's planned lessons and use cases)
-is approved before any lesson edit → rebuild → the reader rereads what changed → commit when told.
+is approved before any lesson edit → rebuild → run the `lesson-reviewer` agent (`.claude/agents/`) on
+what changed and fix what it finds → the reader rereads what changed → commit when told.
 Small refinements on the way are expected.
 
 ## The lesson shape
@@ -45,6 +47,8 @@ As in `docs/journey-map.md` ("Building this path"); the harness enforces the str
   *You understand this when…* → **New words** (at most five) → **Where you are now**
 - one idea per lesson, about 1,500–2,000 words of prose; split rather than grow
 - every shell block starts with where it runs: `# [mac]`, `# [lab]`, `# [node: …]`, `# [pod: …]`
+- every acronym is spelled out, `Name (ACR)`, in its lesson or an earlier one (`terms.undefined-acronym`;
+  older lessons are frozen in `baseline.tsv` and only improve)
 - tables of at most four short columns
 - every output quoted from a real run
 - the use case beats the story: when the real-world case does not fit the running example, use the
@@ -55,7 +59,8 @@ As in `docs/journey-map.md` ("Building this path"); the harness enforces the str
 ```bash
 # [mac]
 cd tools
-python3 gen_curriculum.py && python3 remeasure.py --write && python3 gen_route_tables.py
+python3 gen_figures.py --lesson <path-under-course>   # before editing: words, diagrams, snippets vs the act
+python3 gen_curriculum.py && python3 remeasure.py --write && python3 gen_route_tables.py && python3 gen_figures.py
 python3 -m harness --tighten-baseline     # if a lesson got better
 python3 -m harness --strict               # must print "every invariant holds"
 python3 -m unittest discover -s harness/tests -t harness/tests   # after changing tools/

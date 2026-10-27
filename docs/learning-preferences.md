@@ -12,6 +12,25 @@ one below. Never add a topic, a lesson name or a quote. Keep each pattern to a f
 
 ---
 
+## Before you send: check the figures
+
+Every size the reader is told comes from `data/figures.json` (`python3 tools/gen_figures.py`); never
+type one from memory. The same file gives the signals below, so no pattern is checked by feel alone.
+Run `python3 tools/gen_figures.py --lesson <path>` before editing a lesson and again after: it
+prints that lesson's words, diagrams, snippets and outputs beside its act's median.
+
+| Pattern | Signal to read | If it is off |
+|---|---|---|
+| 1 map first | diagrams, and the counts the lesson states | a lesson that sets look-alikes apart with no diagram or table: add one |
+| 3 real output | snippets against outputs | far more snippets than outputs: a command with no real output shown |
+| 5 density | words well past the act's median or 2,000 | split the lesson rather than compress it |
+| 7 only this chat | diagrams and tables you can paste into a reply | an answer that points at a file instead of showing it |
+
+A signal is a prompt to look, not a rule: an answer the figures flag can still be right, and one they
+pass can still be wrong. After an edit, run `gen_figures.py` so the quoted figures move with it.
+
+---
+
 ## Patterns
 
 **1. Needs a map of the things before how they behave.** Names, counts and locations come first.
