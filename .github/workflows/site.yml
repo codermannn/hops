@@ -1,0 +1,99 @@
+name: site
+
+# Build, type-check, lint, link-check and (advisory) accessibility and performance for the Astro site.
+# The build itself fails on a broken internal link or heading anchor (starlight-links-validator).
+
+on:
+  # Manual runs and pull requests only: a push to main does not start a run.
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "site/**"
+      - "course/**"
+      - "reference/**"
+      - "docs/**"
+      - "exam-prep/**"
+      - "illustrations/**"
+      - "data/**"
+      - ".github/workflows/site.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Build (sync, OG images, Astro, link validation)
+        run: npm run build
+      - name: Type-check
+        run: npm run check
+      - name: Lint
+        run: npm run lint
+      - name: Formatting (scripts and libraries)
+        run: npm run format:check
+      - name: Mermaid diagrams render
+        run: npm run check:mermaid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: site/dist
+          retention-days: 3
+
+  advisory:
+    # Accessibility, performance and external links. Advisory until the first clean run: they report
+    # but do not block, so a flaky third-party site cannot hold a pull request hostage.
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: site/dist
+      - name: Serve the build
+        run: |
+          npx astro preview --port 4321 &
+          npx --yes wait-on http://localhost:4321/
+      - name: Accessibility (pa11y-ci, WCAG 2 AA)
+        continue-on-error: true
+        run: >
+          npx --yes pa11y-ci
+          --sitemap http://localhost:4321/sitemap-0.xml
+          --sitemap-find https://hops.pages.dev
+          --sitemap-replace http://localhost:4321
+          --sitemap-exclude '/(by-question|the-map|the-grammar)/'
+      - name: Performance (Lighthouse CI)
+        continue-on-error: true
+        run: npx --yes @lhci/cli@latest autorun
+      - name: External links (lychee)
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --accept 200,206,429 --exclude '^http://localhost' 'site/dist/**/*.html'
+          fail: false
