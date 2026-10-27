@@ -1,0 +1,79 @@
+---
+/**
+ * "Continue" — the one control a returning reader wants. Server-rendered as a plain link to the
+ * course start, so it works with JavaScript off; the script then points it at the first lesson not
+ * yet marked done. The reading order and titles are embedded here (not on every page) because only
+ * the home and progress pages show this.
+ */
+import { getCollection } from 'astro:content';
+import { allLessons } from '../lib/course-order';
+
+const docs = await getCollection('docs');
+const titles = new Map(docs.map((d) => [`/${d.id.replace(/\/index$/, '')}/`, d.data.title]));
+const order = allLessons().map((path) => ({ path, title: titles.get(path) ?? path }));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="resume not-content" data-resume data-order={JSON.stringify(order)} data-base={base}>
+  <a class="resume__main" href={`${base}/course/`}>Start the course</a>
+  <a class="resume__last" href={`${base}/course/`} hidden></a>
+</div>
+
+<script>
+  import { read, lastVisited } from '../lib/progress';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-resume]')) {
+    const order: { path: string; title: string }[] = JSON.parse(root.dataset.order ?? '[]');
+    const base = root.dataset.base ?? '';
+    const main = root.querySelector<HTMLAnchorElement>('.resume__main');
+    const last = root.querySelector<HTMLAnchorElement>('.resume__last');
+    if (!main || !last) continue;
+
+    const done = read();
+    const todo = order.find((l) => !done.has(l.path));
+    if (todo) {
+      main.href = base + todo.path;
+      main.textContent = done.size ? `Continue: ${todo.title}` : 'Start the course';
+    } else if (order.length) {
+      main.href = `${base}/progress/`;
+      main.textContent = 'Every lesson done — review your progress';
+    }
+
+    const seen = lastVisited();
+    const seenLesson = order.find((l) => l.path === seen);
+    if (seenLesson && seenLesson.path !== todo?.path) {
+      last.href = base + seenLesson.path;
+      last.textContent = `Last visited: ${seenLesson.title}`;
+      last.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .resume {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    margin-block: var(--s-5);
+  }
+  .resume__main {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: var(--s-2) var(--s-5);
+    border-radius: var(--r-pill);
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .resume__main:hover,
+  .resume__main:focus-visible {
+    background: var(--sl-color-accent-high);
+  }
+  .resume__last {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+</style>

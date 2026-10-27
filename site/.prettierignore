@@ -1,0 +1,8 @@
+dist
+.astro
+node_modules
+src/content/docs
+public
+package-lock.json
+*.generated.json
+src/**/*.astro

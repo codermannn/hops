@@ -1,0 +1,14 @@
+[
+  { "slug": "orientation", "label": "Orientation — before the wire" },
+  { "slug": "act-1", "label": "Act I — One machine" },
+  { "slug": "act-2", "label": "Act II — Two machines" },
+  { "slug": "act-3", "label": "Act III — The internet" },
+  { "slug": "act-4", "label": "Act IV — One pretends to be many" },
+  { "slug": "act-5", "label": "Act V — Kubernetes" },
+  { "slug": "act-6", "label": "Act VI — The cluster that runs itself" },
+  { "slug": "act-7", "label": "Act VII — Describing the work" },
+  { "slug": "act-8", "label": "Act VIII — Trust on an untrusted wire" },
+  { "slug": "act-9", "label": "Act IX — Identity and access" },
+  { "slug": "act-10", "label": "Act X — Securing the cluster" },
+  { "slug": "act-11", "label": "Act XI — Knowing before someone tells you" }
+]

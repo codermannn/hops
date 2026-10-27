@@ -1,0 +1,62 @@
+---
+/**
+ * The hand-off at the end of an act: names the act that comes next, how big it is, and what to expect.
+ * Starlight's own "Next" link already goes to the next page; this says that the *kind* of page is
+ * about to change, which a bare title can't.
+ */
+import { nextActIfLast } from '../lib/course-order';
+
+const next = nextActIfLast(Astro.url.pathname);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+{
+  next && (
+    <aside class="act-next not-content" aria-label="Next act">
+      <p class="act-next__eyebrow">End of the act</p>
+      <a class="act-next__link" href={`${base}/${next.slug}/`}>
+        <span class="act-next__title">{next.label}</span>
+        <span class="act-next__meta">
+          {next.lessons} lessons · about {Math.round(next.minutes / 5) * 5} min
+        </span>
+      </a>
+    </aside>
+  )
+}
+
+<style>
+  .act-next {
+    margin-block: var(--s-6) 0;
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: var(--r-lg);
+    background: var(--sl-color-gray-6);
+  }
+  .act-next__eyebrow {
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .act-next__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    min-block-size: 24px;
+    text-decoration: none;
+  }
+  .act-next__title {
+    font-size: var(--sl-text-h4);
+    font-weight: 500;
+    color: var(--sl-color-white);
+  }
+  .act-next__link:hover .act-next__title,
+  .act-next__link:focus-visible .act-next__title {
+    color: var(--sl-color-text-accent);
+  }
+  .act-next__meta {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

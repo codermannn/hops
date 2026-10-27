@@ -1,0 +1,46 @@
+{
+  "name": "hops-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tutorial website for the hops course, generated from the Markdown in course/",
+  "scripts": {
+    "sync": "node scripts/sync-content.mjs && node scripts/sync-illustrations.mjs",
+    "og": "node scripts/gen-og.mjs",
+    "dev": "npm run sync && astro dev",
+    "start": "npm run sync && astro dev",
+    "build": "npm run sync && npm run og && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:mermaid": "node scripts/check-mermaid.mjs",
+    "astro": "astro",
+    "lint": "eslint .",
+    "format": "prettier --write \"scripts/**/*.mjs\" \"src/lib/**/*.ts\" \"*.mjs\" \"*.js\"",
+    "format:check": "prettier --check \"scripts/**/*.mjs\" \"src/lib/**/*.ts\" \"*.mjs\" \"*.js\"",
+    "verify": "npm run check && npm run lint && npm run format:check"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.42.7",
+    "astro": "^7.4.2",
+    "astro-mermaid": "^2.2.0",
+    "lucide-astro": "^0.556.0",
+    "mermaid": "^11.16.1",
+    "sharp": "^0.35.5",
+    "starlight-links-validator": "^0.27.0",
+    "starlight-theme-flexoki": "^0.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.13.0",
+    "eslint-plugin-astro": "^3.2.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}
