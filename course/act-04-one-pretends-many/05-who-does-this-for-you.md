@@ -139,6 +139,17 @@ the kernel holds**, real whether or not anything is watching, and this is the fa
 
 ### Where `docker run` sits in this chain
 
+```mermaid
+flowchart TD
+  A["docker run"] --> B["dockerd"]
+  B --> C["containerd"]
+  C --> D["containerd-shim (one per container)"]
+  D --> E["runc"]
+  E --> F["the kernel: namespaces and a cgroup"]
+```
+
+*The chain, top to bottom. Everything above the kernel is a program calling the next one down.*
+
 `docker run` does not talk to `runc` directly. It talks to the Docker daemon (`dockerd`), which talks
 to **`containerd`** — a small daemon whose only job is managing the lifecycle of the OCI runtime calls
 underneath it — which in turn calls `runc`. `containerd` ships its own client, `ctr`, and you can watch

@@ -14,6 +14,20 @@ traceparent: 00-<32 hex chars: trace-id>-<16 hex chars: span-id>-01
 
 Version, trace ID, this hop's own span ID, flags. That is the entire wire format — no schema, no binary encoding, nothing a backend has to be running for the header itself to mean something. The **trace ID** stays identical across every service a request touches; each service mints its own fresh **span ID** for the work it does and, when it calls onward, generates a new outgoing `traceparent` that keeps the same trace ID but carries the new span as the "current" one. A trace, underneath every UI that renders it as a waterfall chart, is just: every span anyone ever logged that shares one trace ID.
 
+```mermaid
+sequenceDiagram
+  participant A as svc-a
+  participant B as svc-b
+  participant C as svc-c
+  Note over A: the client sent no header, so A starts the trace
+  A->>B: traceparent: the trace ID and A's span ID
+  Note over B: keeps the trace ID, mints its own span ID
+  B->>C: traceparent: the same trace ID and B's span ID
+  Note over C: keeps the trace ID, mints its own span ID
+```
+
+*One trace ID all the way down; a new span ID at every hop.*
+
 Three small services prove the entire mechanism without needing a real backend at all — each one reads the `traceparent` header it received, prints it, and if it calls onward, mints a new span under the same trace ID and forwards that:
 
 ```python

@@ -38,6 +38,16 @@ Now the part that catches people. Those two percentages round in **opposite dire
 
 That is not a coincidence; it is the design choice. When the arithmetic is ambiguous, Kubernetes spends a Pod rather than availability.
 
+```mermaid
+flowchart LR
+  D4["4 replicas"] --> S4["maxSurge 25% = 1, rounds up: at most 5 Pods"]
+  D4 --> U4["maxUnavailable 25% = 1, rounds down: at least 3 available"]
+  D3["3 replicas"] --> S3["maxSurge 0.75 rounds up to 1: at most 4 Pods"]
+  D3 --> U3["maxUnavailable 0.75 rounds down to 0: never below 3"]
+```
+
+*The two bounds, at 4 replicas and at 3. Surge rounds up and unavailable rounds down, so a spare Pod is spent before any capacity is.*
+
 ### What the dead ReplicaSet is for
 
 Look at the two ReplicaSets again, then ask the Deployment what it remembers:

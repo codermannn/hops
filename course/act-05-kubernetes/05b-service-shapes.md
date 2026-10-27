@@ -2,7 +2,7 @@
 
 **Go deeper (optional).** Skip this on a first pass and come back after the act. The core path continues with [Ingress](06-ingress.md).
 
-So far every Service has been the same shape: one ClusterIP, on no interface, whose packets are rewritten to one of N Pods by a coin flip. A Service has a few fields that change that shape. Each one answers a question the plain version can't:
+So far every Service has been the same shape: one ClusterIP, on no interface, whose packets are rewritten to one of N Pods by a coin flip. That ClusterIP is a **VIP** (virtual IP): an address no machine owns, which kube-proxy's rules swap for a real Pod's address. A Service has a few fields that change that shape. Each one answers a question the plain version can't:
 
 | Question | Field | Section |
 |---|---|---|
@@ -139,7 +139,9 @@ kubectl exec client -- curl -s http://db-1.db:5432/hostname; echo
 db-1
 ```
 
-One address, `db-0`'s, and `db-1` answering by name. That is the whole mechanism behind "stable per-Pod DNS names," and it is worth seeing at this level once, because the object you will reach for in practice — a workload controller that stamps out `db-0`, `db-1`, `db-2` and sets these two fields per replica — is automation over exactly these lines. You are not missing a feature; you are looking at what the feature is made of. (That controller is called a **StatefulSet**. [Act VII 07](../act-07-workloads/07-the-other-workload-kinds.md) starts from exactly these three Pods.)
+One address, `db-0`'s, and `db-1` answering by name. That is all "stable per-Pod DNS names" means: each Pod sets `hostname` and `subdomain`, and CoreDNS turns the pair into a name.
+
+You wrote those two fields by hand, once per Pod. Nothing is watching these Pods, so if you deleted `db-1` it would stay gone. In real work a controller does this for you. It is called a **StatefulSet**: you ask for three replicas, and it creates `db-0`, `db-1` and `db-2`, sets the two fields on each, and recreates any that disappears. You are not missing a feature; you have seen what it is made of. ([Act VII 07](../act-07-workloads/07-the-other-workload-kinds.md) starts from exactly these three Pods.)
 
 Two things to carry away:
 

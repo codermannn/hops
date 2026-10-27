@@ -30,6 +30,24 @@ Everything people say about these is downstream of one difference, and it is wor
 
 > **A handle is a question. A signed claim is an answer.**
 
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  participant D as Session store
+  Note over B,D: A handle: ask every time
+  B->>S: request plus a random string
+  S->>D: look the string up
+  D-->>S: user and expiry
+  S-->>B: answer, true as of now
+  Note over B,D: A signed claim: carry the answer
+  B->>S: request plus a signed claim (user, expiry)
+  S->>S: check the signature, read the claim
+  S-->>B: answer, true as of issuance
+```
+
+*The same request both ways. Only the handle needs the store, and only the claim can be out of date.*
+
 A question gets asked at the moment it matters, so it is always current. An answer was computed at some point in the past and does not know what happened since.
 
 That is the act's whole thesis, and here it is again: **you can know instantly, or you can know that it is still true.** Look up a handle and you learn the truth as of *now*, at the cost of a lookup that must succeed. Verify a signature and you learn the truth as of *issuance*, at no cost and with nothing to be down.

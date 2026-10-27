@@ -16,7 +16,7 @@ Route B is not a shortcut through the material. It is a *split* of it, and the h
 this:
 
 > **You can sit CKA having read 56% of the course.** The CKA path is 244,581 words. CKS is the other
-> 127,372. Only 61,273 words — 12.8% — sit outside both curricula, and those are gated as an
+> 127,372. Only 61,273 words — 12.9% — sit outside both curricula, and those are gated as an
 > [optional track](#the-optional-track) rather than removed.
 
 That is a smaller saving than it sounds like and a bigger one than it looks like. Smaller, because
@@ -41,17 +41,17 @@ the part that transfers to an exam.
 
 | # | Read | Words | Drills | Why here |
 |---|---|---|---|---|
-| **1** | Orientation, **Act I**, **Act IV** | 89,935 | 15 | Process, fd, socket, namespace, cgroup, veth, bridge, iptables/nft. **Non-negotiable.** Everything in Act V is unreadable without it — a Service is a NAT rule and a Pod is a namespace, and if those two words are abstractions to you then Act V is memorisation. Act IV now also carries the runtime peel and build side (`runc`, `containerd`, CRI, BuildKit — Phase 1), `nsenter`/user namespaces (Phase 3), and the netfilter depth — a stateful firewall, NAT's ceiling and hairpin, and transparent proxying (Phase 5) — which is most of why this step's word count moved. The netfilter floor is now three lessons rather than one (`03` the five hooks, `03a` NAT built by hand in both directions, `03b` reading a ruleset written by a daemon), all three non-negotiable: step 3's `KUBE-` chains are `nat`-table DNAT and nothing else, and `03b` is where you learn that `iptables -S` can report the opposite of what the kernel will do — which is the single most common way a Service investigation goes wrong. Of the Phase 5 three, `03c` earns its place on the exam path (it is what makes step 3's `KUBE-` chain walk readable); `03d`/`03e` are listed in the optional track below. |
+| **1** | Orientation, **Act I**, **Act IV** | 89,980 | 15 | Process, fd, socket, namespace, cgroup, veth, bridge, iptables/nft. **Non-negotiable.** Everything in Act V is unreadable without it — a Service is a NAT rule and a Pod is a namespace, and if those two words are abstractions to you then Act V is memorisation. Act IV now also carries the runtime peel and build side (`runc`, `containerd`, CRI, BuildKit — Phase 1), `nsenter`/user namespaces (Phase 3), and the netfilter depth — a stateful firewall, NAT's ceiling and hairpin, and transparent proxying (Phase 5) — which is most of why this step's word count moved. The netfilter floor is now three lessons rather than one (`03` the five hooks, `03a` NAT built by hand in both directions, `03b` reading a ruleset written by a daemon), all three non-negotiable: step 3's `KUBE-` chains are `nat`-table DNAT and nothing else, and `03b` is where you learn that `iptables -S` can report the opposite of what the kernel will do — which is the single most common way a Service investigation goes wrong. Of the Phase 5 three, `03c` earns its place on the exam path (it is what makes step 3's `KUBE-` chain walk readable); `03d`/`03e` are listed in the optional track below. |
 | **2** | **Act II** 01, 02, 03, 03b, 04 · **Act III** 01, 02, 02b, 03 | 32,862 | 8 | ARP, routing, ICMP/UDP, MTU, DNS, the handshake, TCP states, conntrack. Skip VLANs, BGP and DHCP (no exam surface) and HTTP/TLS *for now* — TLS is picked up properly at step 8. Keep 03b: MTU is paid off directly by VXLAN in Act IV and by every overlay-CNI question. |
-| **3** | **Act V**, then [`the-whole-stack.md`](../course/the-whole-stack.md), then Act V's debugging pages and drills | 61,328 | 4 | The capstone *before* the debugging method, as the course already instructs. You cannot follow a debugging discipline over a path you have not once traced end to end. |
+| **3** | **Act V**, then [`the-whole-stack.md`](../course/the-whole-stack.md), then Act V's debugging pages and drills | 61,372 | 4 | The capstone *before* the debugging method, as the course already instructs. You cannot follow a debugging discipline over a path you have not once traced end to end. |
 | **4** | **Act VI** — including [02b](../course/act-06-control-plane/02b-what-starts-the-kubelet.md) and [09, the two-VM build](../course/act-06-control-plane/09-two-machines-from-nothing.md) | 46,906 | 13 | `kubeadm init` → `join` → in-place upgrade belongs *here*, where static pods and the cluster PKI have just been read from the inside. Doing it earlier makes it a recipe. **[02b](../course/act-06-control-plane/02b-what-starts-the-kubelet.md) is on the path, not in the optional track**, and it is the exception worth naming: it is the only new Phase-3 lesson with real exam surface, because CKA's *troubleshoot clusters and nodes* bullet was marked covered on the strength of `journalctl -u kubelet` and `systemctl` commands the course had never explained — and `journalctl -n`, which [`kubectl-speed.md`](kubectl-speed.md) drills as reflex, appeared in no lesson at all. **Lesson 09 is the one page in the course its author has not run** — see the banner on it. |
-| **5** | **Act VII** | 52,808 | 12 | Workloads, scheduling, storage, config, Helm/Kustomize, CRDs, autoscaling. The largest single block on the path, and the largest single block of CKA — lessons 08, 08b and 08c are its Helm/Kustomize section, and 08c plus drills 11–12 are the operational half: `crds/`, hooks, and a release Secret that is also a lock. |
+| **5** | **Act VII** | 52,887 | 12 | Workloads, scheduling, storage, config, Helm/Kustomize, CRDs, autoscaling. The largest single block on the path, and the largest single block of CKA — lessons 08, 08b and 08c are its Helm/Kustomize section, and 08c plus drills 11–12 are the operational half: `crds/`, hooks, and a release Secret that is also a lock. |
 | **6** | **Act IX lesson 06 only** — [RBAC and ABAC](../course/act-09-identity/06-rbac-and-abac.md) — plus Act IX drills **2, 4 and 6** | 5,745 | 3 | Pulled forward, out of sequence. RBAC is a CKA bullet in the heaviest domain and it does not need lessons 01–05 to land. Those three drills are RBAC-only; the other three need the token material and wait for step 9. |
 | **7** | [`exam-prep/`](README.md) — the domain maps, [`kubectl-speed.md`](kubectl-speed.md), [`exam-day.md`](exam-day.md), [`authoring-sprint.md`](authoring-sprint.md) — then killer.sh | 16,636 *(not counted below)* | 7 items | Speed and recall, which the course deliberately refuses to train. The authoring sprint is the one that finds gaps: every item is something the course made you read and never made you write. |
-| | **→ sit CKA** | **289,584** course words | **55** | |
+| | **→ sit CKA** | **289,752** course words | **55** | |
 | **8** | **Act VIII** 05, 06 — certificates, TLS opened | 17,151 | 6 | Now, not earlier. CKS's Ingress-TLS bullet and the whole `cosign` half of Act X rest on these two, and Act III's TLS cliffhanger has been open since step 2. |
-| **9** | **Act IX** 01–04 · **Act X** · Act IX's remaining drills | 103,261 | 16 | The entire CKS syllabus plus the identity material that CKS assumes. Act X is 87k of this and there is no way round it. |
-| | **→ sit CKS** | **409,996** course words | **77** | |
+| **9** | **Act IX** 01–04 · **Act X** · Act IX's remaining drills | 103,356 | 16 | The entire CKS syllabus plus the identity material that CKS assumes. Act X is 87k of this and there is no way round it. |
+| | **→ sit CKS** | **410,259** course words | **77** | |
 
 **52 of the 83 drills are on the CKA path.** They are the part of this repository that most
 resembles the exam, because the exam also does not care whether you can explain the fix.
@@ -60,7 +60,7 @@ resembles the exam, because the exam also does not care whether you can explain 
 
 ## The optional track
 
-61,273 words, 12.8% of the course, examined by neither curriculum. **None of it is cut**, and the
+61,273 words, 12.9% of the course, examined by neither curriculum. **None of it is cut**, and the
 reason is in the last row of each entry: this is the material that answers *why*, and the course is
 better for having it.
 
