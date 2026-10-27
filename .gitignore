@@ -1,0 +1,58 @@
+# Design mockup archives — large, and the tokens we use are extracted into
+# site/src/styles/tokens.css. Delete this line if you'd rather commit them.
+*.zip
+
+# Python bytecode from tools/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Copyrighted reference textbook — not ours to redistribute.
+books/*.pdf
+
+# --- site/ (the Astro + Starlight tutorial site) ---
+site/node_modules/
+site/dist/
+site/.astro/
+
+# The lessons in course/ are the source of truth; site/src/content/docs is a
+# generated projection of them (see site/scripts/sync-content.mjs). Only the hand-written pages are
+# tracked — everything else is rebuilt by `npm run sync`.
+#
+# These exceptions are load-bearing: sync-content.mjs lists index.mdx, progress.mdx and
+# history-map.mdx in HAND_WRITTEN and never regenerates them, and astro.config.mjs puts explicit
+# `slug` entries for them in the sidebar. Ignoring one of these files meant a fresh clone had no such
+# page and `npm run build` failed on the missing slug.
+site/src/content/docs/*
+!site/src/content/docs/index.mdx
+!site/src/content/docs/progress.mdx
+!site/src/content/docs/history-map.mdx
+!site/src/content/docs/404.md
+site/src/lib/lesson-meta.generated.json
+
+# illustrations/ at the repo root is the source of truth (SVGs plus the generator that draws them).
+# site/public/illustrations/ is a one-way projection of it, gallery page included — see
+# site/scripts/sync-illustrations.mjs. Tracking both would guarantee they drift.
+site/public/illustrations/
+
+# Contact-sheet PNGs for reviewing the illustration set: ~1.1MB of binary, regenerable from the SVGs
+# with `python3 illustrations/_build/sheet.py <category> <out.png>`. Tracking them would rewrite every
+# sheet on any drawing tweak. Drop this line if you'd rather review them on GitHub.
+illustrations/_previews/
+
+# `local` is one of the eight kernel interfaces, so `reference/tools/local/` is a real source
+# directory — six pages, one of them hand-written. A global gitignore of `local/` (a scrap-folder
+# habit) was silently excluding all of it, which on a fresh clone means a missing interface page
+# and a generator with nothing to read. Re-include the directory first: git cannot un-ignore a
+# file whose parent directory is still excluded.
+!reference/tools/local/
+!reference/tools/local/**
+
+# User-local files, never committed
+.claude/settings.json
+kind-2node.yaml
+
+# Built locally from minihttp.c (`make -C course/code`)
+course/code/minihttp.static
