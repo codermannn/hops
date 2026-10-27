@@ -26,6 +26,8 @@ const PAGE_TITLE_ID = '_top';
 const { title } = Astro.locals.starlightRoute.entry.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const section = sectionForPath(Astro.url.pathname);
+// The home page draws its own <h1> (with the skip-link id) in `home/Hero.astro`.
+const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
 ---
 
 {
@@ -65,9 +67,17 @@ const section = sectionForPath(Astro.url.pathname);
     />
   )
 }
-<h1 id={PAGE_TITLE_ID} class:list={{ 'kz-title--tight': section }}>{title}</h1>
-<LessonMeter />
-<StackRail />
+{
+  isHome ? null : (
+    <>
+      <h1 id={PAGE_TITLE_ID} class:list={{ 'kz-title--tight': section }}>
+        {title}
+      </h1>
+      <LessonMeter />
+      <StackRail />
+    </>
+  )
+}
 
 <style>
   h1 {

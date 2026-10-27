@@ -1614,7 +1614,7 @@ a.kz-card:hover { border-color: var(--sl-color-text-accent); color: var(--sl-col
    with the `kz-title--tight` class. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    body:not(:has(.hero))::before {
+    body:not(:has(.hero, .home))::before {
       content: '';
       position: fixed;
       inset: var(--sl-nav-height) 0 auto 0;
@@ -1631,4 +1631,29 @@ a.kz-card:hover { border-color: var(--sl-color-text-accent); color: var(--sl-col
       to { transform: scaleX(1); }
     }
   }
+}
+
+
+/* ── Home page column ───────────────────────────────────────────────────────
+   One column, one left edge. The header (logo, search, theme) is Starlight's and spans the window, so
+   on the home page it is held to the same width as the page and centred with it; otherwise the logo
+   sits at the window's edge while everything else sits in the middle. */
+:root {
+  --kz-home-width: 50rem;
+}
+
+:root:has(.home) {
+  --sl-content-width: 64rem;
+}
+
+.home {
+  max-inline-size: var(--kz-home-width);
+  margin-inline: auto;
+}
+
+:root:has(.home) header.header > div.header {
+  display: flex;
+  justify-content: space-between;
+  max-inline-size: var(--kz-home-width);
+  margin-inline: auto;
 }

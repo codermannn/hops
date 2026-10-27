@@ -1,14 +1,14 @@
 [
-  { "slug": "orientation", "label": "Orientation — before the wire" },
-  { "slug": "act-1", "label": "Act I — One machine" },
-  { "slug": "act-2", "label": "Act II — Two machines" },
-  { "slug": "act-3", "label": "Act III — The internet" },
-  { "slug": "act-4", "label": "Act IV — One pretends to be many" },
-  { "slug": "act-5", "label": "Act V — Kubernetes" },
-  { "slug": "act-6", "label": "Act VI — The cluster that runs itself" },
-  { "slug": "act-7", "label": "Act VII — Describing the work" },
-  { "slug": "act-8", "label": "Act VIII — Trust on an untrusted wire" },
-  { "slug": "act-9", "label": "Act IX — Identity and access" },
-  { "slug": "act-10", "label": "Act X — Securing the cluster" },
-  { "slug": "act-11", "label": "Act XI — Knowing before someone tells you" }
+  {"slug": "orientation", "label": "Orientation — before the wire", "numeral": "0", "title": "Orientation", "hook": "Set up the one-line lab, then meet the process that every connection starts from."},
+  {"slug": "act-1", "label": "Act I — One machine", "numeral": "I", "title": "One machine talking to itself", "hook": "If everything is a file, what kind of file is a network connection?"},
+  {"slug": "act-2", "label": "Act II — Two machines", "numeral": "II", "title": "Two machines on one wire", "hook": "Loopback only reaches itself. Follow a name to an IP, a route and a MAC."},
+  {"slug": "act-3", "label": "Act III — The internet", "numeral": "III", "title": "The internet", "hook": "IP drops, reorders and forges packets. Watch TCP build a reliable stream on top."},
+  {"slug": "act-4", "label": "Act IV — One pretends to be many", "numeral": "IV", "title": "One pretends to be many", "hook": "One honest IP per machine, until the machine hosts a crowd. Build container networking from kernel parts."},
+  {"slug": "act-5", "label": "Act V — Kubernetes", "numeral": "V", "title": "Kubernetes networking", "hook": "One host is a ceiling. Who wires up a fleet, and how do you debug it when the wiring breaks?"},
+  {"slug": "act-6", "label": "Act VI — The cluster that runs itself", "numeral": "VI", "title": "The cluster that runs itself", "hook": "Open the cluster and find no orchestrator: a document store and loops that each watch one discrepancy."},
+  {"slug": "act-7", "label": "Act VII — Describing the work", "numeral": "VII", "title": "Describing the work", "hook": "A Pod spec is not a config file. It is a bundle of claims, each read by a different loop."},
+  {"slug": "act-8", "label": "Act VIII — Trust on an untrusted wire", "numeral": "VIII", "title": "Trust on an untrusted wire", "hook": "Open the lock Act III handed you, and ask what exactly you were trusting."},
+  {"slug": "act-9", "label": "Act IX — Identity and access", "numeral": "IX", "title": "Identity and access", "hook": "A proof of identity holds a name and no opinion about what it may do."},
+  {"slug": "act-10", "label": "Act X — Securing the cluster", "numeral": "X", "title": "Securing the cluster", "hook": "Every control refuses something. The only real difference is when."},
+  {"slug": "act-11", "label": "Act XI — Knowing before someone tells you", "numeral": "XI", "title": "Knowing before someone tells you", "hook": "A cluster remembers almost nothing about itself unless you copy it off."}
 ]

@@ -14,7 +14,7 @@ books/*.pdf
 
 # --- site/ (the Astro + Starlight tutorial site) ---
 site/node_modules/
-site/dist/
+dist/
 site/.astro/
 
 # The lessons in course/ are the source of truth; site/src/content/docs is a

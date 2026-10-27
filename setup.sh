@@ -16,7 +16,7 @@ case "${1:-}" in
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-NODE_MIN="22.23.4"      # keep in step with "engines" in site/package.json
+NODE_MIN="22.23.4"      # keep in step with "engines" in site/package.json (CI uses site/.nvmrc)
 PYTHON_MIN="3.11"       # CI runs 3.13; the tools use only the standard library
 MISSING=0
 
@@ -52,7 +52,7 @@ ok "Homebrew"
 command -v git >/dev/null && ok "git" || bad "git — run: xcode-select --install"
 
 say "Site and checks (Node, Python)"
-need "Node >= $NODE_MIN" node_ok "brew install node@22 && brew link --overwrite --force node@22"
+need "Node >= $NODE_MIN" node_ok "brew install node@24 && brew link --overwrite --force node@24"
 need "Python >= $PYTHON_MIN" python_ok "brew install python"
 
 say "Lab (Docker, kind, kubectl)"

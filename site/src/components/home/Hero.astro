@@ -1,0 +1,53 @@
+---
+/**
+ * The first screen: a claim, one sentence under it, and the way in. Nothing else competes with it.
+ * The <h1> carries id="_top" because it is the skip link's target (PageTitle steps aside here).
+ */
+import ResumeButton from '../ResumeButton.astro';
+---
+
+<header class="intro">
+  <h1 id="_top">One hop at a time.</h1>
+  <p class="intro__lede">
+    A packet never crosses the world in one leap. It moves a hop at a time, and so does this course:
+    from a single process to a Kubernetes platform, each step built by hand before it is given a
+    name.
+  </p>
+  <div class="intro__actions">
+    <ResumeButton />
+  </div>
+</header>
+
+<style>
+  .intro {
+    /* The header is fixed and the splash layout does not reserve room for it, so clear it explicitly. */
+    padding-block: calc(var(--sl-nav-height) + clamp(var(--s-8), 10vh, var(--s-11))) var(--s-10);
+  }
+  h1#_top {
+    margin: 0;
+    max-inline-size: 12ch;
+    font-size: clamp(2.5rem, 1.4rem + 5vw, 4.75rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--sl-color-white);
+    text-wrap: balance;
+  }
+  .intro__lede {
+    max-inline-size: 34rem;
+    margin: var(--s-6) 0 0;
+    font-size: var(--sl-text-lg);
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+  }
+  .intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-6);
+    margin-block-start: var(--s-7);
+  }
+  .intro__actions :global(.resume) {
+    margin: 0;
+  }
+</style>

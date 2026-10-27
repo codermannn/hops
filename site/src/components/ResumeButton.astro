@@ -30,10 +30,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     if (!main || !last) continue;
 
     const done = read();
-    const todo = order.find((l) => !done.has(l.path));
+    const PRACTICE = /\/(diagnose|test-yourself)\/$/;
+    const todo =
+      order.find((l) => !done.has(l.path) && !PRACTICE.test(l.path)) ??
+      order.find((l) => !done.has(l.path));
     if (todo) {
       main.href = base + todo.path;
-      main.textContent = done.size ? `Continue: ${todo.title}` : 'Start the course';
+      main.textContent = done.size ? `Continue with ${todo.title}` : 'Start with Orientation';
     } else if (order.length) {
       main.href = `${base}/progress/`;
       main.textContent = 'Every lesson done — review your progress';
@@ -53,27 +56,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .resume {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3) var(--s-5);
-    margin-block: var(--s-5);
+    align-items: baseline;
+    gap: var(--s-1) var(--s-6);
+    margin-block: var(--s-4);
   }
+  /* A quiet text link with an arrow, not a pill: the course is the content, this is just the door. */
   .resume__main {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
-    padding: var(--s-2) var(--s-5);
-    border-radius: var(--r-pill);
-    background: var(--sl-color-accent);
-    color: var(--sl-color-black);
     font-weight: 500;
+    color: var(--sl-color-text-accent);
     text-decoration: none;
+    border-block-end: 1px solid currentColor;
+  }
+  .resume__main::after {
+    content: '→';
+    margin-inline-start: 0.5em;
   }
   .resume__main:hover,
   .resume__main:focus-visible {
-    background: var(--sl-color-accent-high);
+    color: var(--sl-color-white);
   }
   .resume__last {
     font-size: var(--sl-text-sm);
-    color: var(--sl-color-gray-2);
+    color: var(--sl-color-gray-3);
   }
 </style>
