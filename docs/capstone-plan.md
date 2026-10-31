@@ -73,8 +73,7 @@ redesigned when that happens.
 4. It is pushed to GHCR, **signed with cosign keyless** (the signature is bound to the workflow's
    identity through GitHub's OIDC token; there is no key to leak), with an SBOM attached as a signed
    attestation.
-5. A bot opens a PR that sets the **digest** in the team's `dev` overlay; it merges itself when the
-   checks pass, and Argo CD rolls it out.
+5. A developer runs `make release-frontend DIGEST=…`: it verifies the signature, mirrors the image, and opens the PR that sets the **digest** in the team's `dev` overlay. CI itself holds no write access and opens no PRs (decision 0005). Merging the PR lets Argo CD roll it out.
 6. **Promotion to prod** is a button: a `promote` workflow copies the digest that is running in
    `dev` into the `prod` overlay as a PR, which needs the team's CODEOWNERS approval. Prod never
    rebuilds; it runs the exact bytes `dev` tested.
