@@ -15,6 +15,8 @@ Starlight): `site/`. Checks: `tools/` (see `tools/README.md`). Reference pages: 
 | Plan for debugging a locked-down Pod and the service mesh (Act X) | `docs/debug-and-mesh-plan.md` |
 | The capstone: the org, its repos, enforcement, phases, the board | `docs/capstone-plan.md` |
 | The capstone, card by card: stages, primers, one-sitting cards | `docs/capstone-route.md` |
+| How Claude builds the capstone locally as a reference, logs course gaps and turns them into tickets | `docs/capstone-build-plan.md` |
+| The gaps the reference build finds in the course, one entry each, with real errors | `docs/capstone-gaps.md` |
 
 Keep these current instead of keeping notes elsewhere.
 

@@ -25,12 +25,14 @@ Istio, sidecar mode. Ambient mode is described in one table, not run.
 **B · `03b-debugging-a-locked-down-pod` — every guard you built refuses the debugger.** *Wall:* on a
 hardened namespace from Act X 03, lesson 08b's command fails. It shows, each with its real error:
 
-- RBAC: a read-only ServiceAccount gets `cannot patch resource "pods/ephemeralcontainers"` ✔. One Role with `patch` on that subresource fixes it ✔. `pods/attach` for `-it` is still to verify.
+- RBAC: a read-only ServiceAccount gets `cannot patch resource "pods/ephemeralcontainers"` ✔. One Role with `patch` on that subresource fixes it ✔. `pods/attach` is needed for `-i`: without it `kubectl attach` says `cannot create resource "pods/attach"`, and **`kubectl debug -i` hangs with no error** ✔.
+- Copy and node modes need their own rules: `--copy-to` gives `cannot create resource "pods"`, `debug node/…` gives `cannot get resource "nodes" … at the cluster scope` ✔.
+- An admission policy on kind `Pod` (Kyverno) also fires on `pods/ephemeralcontainers`, so a debug container can be limited to one approved image ✔.
 - Pod Security `restricted` refuses the `general` and `netadmin` profiles, naming the rule each breaks ✔, and admits `--profile=restricted` ✔.
 - Inside a `restricted` debug container, `tcpdump` fails: `Attempt to create packet socket failed - CAP_NET_RAW may be required` ✔.
 - The `CapEff` comparison ✔ ties back to Act X 01: `general` adds `SYS_PTRACE`, `netadmin` adds `NET_ADMIN`. In an ordinary namespace `tcpdump` works even under `baseline`, because containerd gives `NET_RAW` by default.
 
-The point to carry: debug access is a privilege like any other, and "who may attach a root shell to production Pods" is an RBAC question.
+The point to carry: debug access is a privilege like any other, and "who may attach a root shell to production Pods" is an RBAC question. The capstone builds the full design (tiers, wrapper, image policy, audit, Falco) in [`capstone-plan.md`](capstone-plan.md) §4b; this lesson teaches only the mechanism.
 
 **C · `09b-a-proxy-beside-every-pod` (optional) — 03e for real.** *Wall:* Act X 09 ended with "a mesh gives
 you an identity per workload" and never ran one. It points back at 03e rather than re-teaching
@@ -65,6 +67,8 @@ fraction of traffic, add retries, inject a fault to see them work, and roll back
 |---|---|
 | `kubectl debug` profiles | `general` (default), `baseline`, `restricted`, `netadmin`, `sysadmin`; `--keep-labels` and the `--keep-*-probe` flags default to false |
 | RBAC | `cannot patch resource "pods/ephemeralcontainers"`; a Role with `patch` on that subresource fixes it |
+| `pods/attach` | `kubectl debug -i` hangs silently without it; `kubectl attach` shows the Forbidden error |
+| Copy and node modes | `--copy-to` needs `create pods`; `debug node/…` needs `get nodes` at cluster scope |
 | Pod Security `restricted` | `general` and `netadmin` are refused (`violates PodSecurity "restricted:latest"`); `--profile=restricted` runs |
 | `/proc/1/root` from a debug shell | works under `general`, `Permission denied` under `baseline` (no `SYS_PTRACE`); `kill 1` kills the app |
 | Istio install | `istioctl x precheck` clean; `install --set profile=minimal` runs `istiod`; control plane about 1 GiB |
