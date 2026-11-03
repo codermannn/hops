@@ -248,7 +248,7 @@ table inet kindnet-network-policies {
 - **`set podips-v4`**: a list of addresses, holding exactly one, `10.244.1.93`, which is `api`. These are the Pods some policy selects. A set is why a new Pod doesn't mean rewriting rules: kindnet adds one element.
 - **`ct state established,related accept`**: decide once per *connection*, not per packet. That's the connection tracker from Act III 02b again.
 - **`queue flags bypass to 101`**: for any packet to or from a selected Pod, *stop, hand this packet to whoever is listening on queue 101, and do what they say*.
-- The `prerouting` chain lets everything through except DNS (UDP port 53), and queues only that. It's there for policies that control DNS (lesson 07b).
+- `prerouting` checks only DNS (UDP port 53), and `postrouting` skips DNS, so each packet is still checked once. kindnet's code says why: it works around a Linux kernel bug where DNS packets raced the connection tracker.
 
 So who is listening on queue 101?
 

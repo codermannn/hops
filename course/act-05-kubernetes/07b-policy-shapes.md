@@ -23,13 +23,20 @@ This is a list-nesting question wearing a networking costume, and it's one of th
 
 ## The bench
 
-**On a cluster that enforces, and nowhere else.** Everything below is measurement, and against a CNI that ignores NetworkPolicy every measurement returns the same answer whether or not the policy exists. [The previous lesson](07-network-policy.md)'s `before: exit 0 / after: exit 28` check settles it — run it on whichever cluster you intend to use, if you have not already.
+The lesson tries four shapes of policy, one section each:
 
-Your `netlab` cluster will do: current kind enforces. The optional `netcni` cluster with Calico, from [lesson 03b](03b-pod-to-pod.md), enforces too, and there the Pod network is `192.168.0.0/16` rather than `10.244.0.0/16` — which is exactly why shape 3 below reads its addresses off the cluster instead of naming them.
+| Shape | What it lets in |
+|---|---|
+| 1 | the AND: Pods matching both selectors |
+| 2 | the OR: Pods matching either selector |
+| 3 | `ipBlock`: addresses instead of labels |
+| 4 | egress, which also blocks DNS |
 
-Shape 1 then acts as a second check on itself: if all four of its lines come back `ALLOWED`, nothing is enforcing and nothing after that point means anything.
+Each test prints `ALLOWED` or `denied` for four clients. That only means something on a cluster that enforces NetworkPolicy. Yours does: `netlab` uses kindnet, not Flannel, and [lesson 07](07-network-policy.md) showed it blocking. If shape 1 prints `ALLOWED` four times, nothing is enforcing, so stop there.
 
-Two namespaces, because a cross-namespace rule cannot be demonstrated inside one. One holds the target and two local clients; the other is labelled, and holds two more clients:
+(On the optional Calico cluster `netcni` from [lesson 03b](03b-pod-to-pod.md), Pod addresses start `192.168.` instead of `10.244.`. Shape 3 reads them from the cluster, so it works on both.)
+
+Two namespaces, because a rule across namespaces can't be shown inside one. `polns` holds the target `db` and two clients. `other` is labelled `tier=frontend` and holds two more:
 
 ```bash
 # [mac]

@@ -1,11 +1,11 @@
 {
   "course": {
-    "words": 475226,
-    "diagrams": 51,
-    "snippets": 1805,
-    "outputs": 1159,
-    "pictures": 59,
-    "files": 153
+    "words": 481421,
+    "diagrams": 53,
+    "snippets": 1839,
+    "outputs": 1191,
+    "pictures": 60,
+    "files": 157
   },
   "acts": {
     "(root)": {
@@ -57,12 +57,12 @@
       "files": 19
     },
     "act-05-kubernetes": {
-      "words": 58383,
-      "diagrams": 18,
-      "snippets": 348,
-      "outputs": 237,
-      "pictures": 7,
-      "files": 24
+      "words": 64578,
+      "diagrams": 20,
+      "snippets": 382,
+      "outputs": 269,
+      "pictures": 8,
+      "files": 28
     },
     "act-06-control-plane": {
       "words": 46906,
@@ -150,11 +150,11 @@
           "n": 3,
           "counted": true,
           "drills": 4,
-          "words": 61372,
-          "diagrams": 20,
-          "snippets": 351,
-          "outputs": 243,
-          "pictures": 7
+          "words": 67567,
+          "diagrams": 22,
+          "snippets": 385,
+          "outputs": 275,
+          "pictures": 8
         },
         {
           "n": 4,
@@ -218,16 +218,16 @@
         }
       ],
       "path": {
-        "words": 410259,
-        "diagrams": 47,
-        "snippets": 1627,
-        "outputs": 1028,
-        "pictures": 53,
+        "words": 416454,
+        "diagrams": 49,
+        "snippets": 1661,
+        "outputs": 1060,
+        "pictures": 54,
         "drills": 77
       },
       "optional": {
         "words": 61092,
-        "pct": 12.9
+        "pct": 12.7
       }
     },
     "C": {
@@ -308,11 +308,11 @@
           "n": 7,
           "counted": true,
           "drills": 4,
-          "words": 61372,
-          "diagrams": 20,
-          "snippets": 351,
-          "outputs": 243,
-          "pictures": 7
+          "words": 67567,
+          "diagrams": 22,
+          "snippets": 385,
+          "outputs": 275,
+          "pictures": 8
         },
         {
           "n": 8,
@@ -376,11 +376,11 @@
         }
       ],
       "path": {
-        "words": 475226,
-        "diagrams": 51,
-        "snippets": 1805,
-        "outputs": 1159,
-        "pictures": 59,
+        "words": 481421,
+        "diagrams": 53,
+        "snippets": 1839,
+        "outputs": 1191,
+        "pictures": 60,
         "drills": 86
       }
     }
@@ -843,15 +843,31 @@
       "flow_cues": 4
     },
     "act-05-kubernetes/01b-desired-state.md": {
-      "words": 1705,
+      "words": 1680,
       "diagrams": 1,
       "snippets": 14,
       "outputs": 11,
       "pictures": 0,
       "flow_cues": 7
     },
+    "act-05-kubernetes/01c-whats-in-the-cluster.md": {
+      "words": 1755,
+      "diagrams": 1,
+      "snippets": 7,
+      "outputs": 9,
+      "pictures": 0,
+      "flow_cues": 3
+    },
+    "act-05-kubernetes/01d-who-made-it.md": {
+      "words": 1551,
+      "diagrams": 1,
+      "snippets": 9,
+      "outputs": 9,
+      "pictures": 0,
+      "flow_cues": 3
+    },
     "act-05-kubernetes/02-pod-networking.md": {
-      "words": 2115,
+      "words": 2111,
       "diagrams": 1,
       "snippets": 19,
       "outputs": 13,
@@ -915,23 +931,31 @@
       "flow_cues": 5
     },
     "act-05-kubernetes/06-ingress.md": {
-      "words": 2756,
+      "words": 2828,
       "diagrams": 1,
       "snippets": 16,
       "outputs": 13,
       "pictures": 1,
-      "flow_cues": 16
+      "flow_cues": 17
     },
     "act-05-kubernetes/06b-gateway-api.md": {
-      "words": 3645,
+      "words": 2848,
       "diagrams": 0,
-      "snippets": 14,
-      "outputs": 9,
+      "snippets": 16,
+      "outputs": 11,
       "pictures": 1,
-      "flow_cues": 14
+      "flow_cues": 9
+    },
+    "act-05-kubernetes/06c-traffic-split.md": {
+      "words": 2176,
+      "diagrams": 0,
+      "snippets": 15,
+      "outputs": 12,
+      "pictures": 1,
+      "flow_cues": 7
     },
     "act-05-kubernetes/07-network-policy.md": {
-      "words": 2932,
+      "words": 2944,
       "diagrams": 1,
       "snippets": 17,
       "outputs": 12,
@@ -939,12 +963,12 @@
       "flow_cues": 16
     },
     "act-05-kubernetes/07b-policy-shapes.md": {
-      "words": 3067,
+      "words": 3062,
       "diagrams": 0,
       "snippets": 13,
       "outputs": 7,
       "pictures": 0,
-      "flow_cues": 8
+      "flow_cues": 7
     },
     "act-05-kubernetes/08-debugging.md": {
       "words": 2615,
@@ -987,12 +1011,12 @@
       "flow_cues": 2
     },
     "act-05-kubernetes/README.md": {
-      "words": 2444,
+      "words": 2594,
       "diagrams": 1,
       "snippets": 0,
       "outputs": 0,
       "pictures": 0,
-      "flow_cues": 15
+      "flow_cues": 16
     },
     "act-05-kubernetes/diagnose.md": {
       "words": 3894,
@@ -1001,6 +1025,14 @@
       "outputs": 6,
       "pictures": 0,
       "flow_cues": 15
+    },
+    "act-05-kubernetes/kinds.md": {
+      "words": 1310,
+      "diagrams": 0,
+      "snippets": 1,
+      "outputs": 0,
+      "pictures": 0,
+      "flow_cues": 3
     },
     "act-05-kubernetes/test-yourself.md": {
       "words": 2330,

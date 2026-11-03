@@ -152,10 +152,6 @@ course/act-05-kubernetes/04-services.md	lesson.prose-length	2
 course/act-05-kubernetes/04-services.md	terms.undefined-acronym	1
 course/act-05-kubernetes/05b-service-shapes.md	terms.undefined-acronym	2
 course/act-05-kubernetes/06-ingress.md	lesson.prose-length	1
-course/act-05-kubernetes/06b-gateway-api.md	lesson.new-words	1
-course/act-05-kubernetes/06b-gateway-api.md	lesson.prose-length	9
-course/act-05-kubernetes/06b-gateway-api.md	lesson.where-you-are-now	1
-course/act-05-kubernetes/06b-gateway-api.md	terms.undefined-acronym	2
 course/act-05-kubernetes/07-network-policy.md	lesson.prose-length	2
 course/act-05-kubernetes/07b-policy-shapes.md	lesson.prose-length	4
 course/act-05-kubernetes/08d-debug-node.md	terms.undefined-acronym	3

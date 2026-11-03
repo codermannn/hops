@@ -49,6 +49,12 @@
     "taint": {"name": "taint", "introduced": "act-05-kubernetes/01b-desired-state.md"},
     "label": {"name": "label", "introduced": "act-05-kubernetes/01b-desired-state.md"},
     "node-selector": {"name": "nodeSelector", "introduced": "act-05-kubernetes/01b-desired-state.md"},
+    "kubernetes-object": {"name": "object", "aliases": ["Kubernetes object"], "introduced": "act-05-kubernetes/01c-whats-in-the-cluster.md"},
+    "object-kind": {"name": "kind: field", "introduced": "act-05-kubernetes/01c-whats-in-the-cluster.md", "needs": ["kubernetes-object"]},
+    "schema": {"name": "schema", "introduced": "act-05-kubernetes/01c-whats-in-the-cluster.md", "needs": ["kubernetes-object"]},
+    "replicaset": {"name": "ReplicaSet", "introduced": "act-05-kubernetes/01d-who-made-it.md", "needs": ["deployment", "kubernetes-object"]},
+    "owner-reference": {"name": "ownerReference", "aliases": ["ownerReferences"], "introduced": "act-05-kubernetes/01d-who-made-it.md", "needs": ["kubernetes-object"]},
+    "garbage-collector": {"name": "garbage collector", "introduced": "act-05-kubernetes/01d-who-made-it.md", "needs": ["owner-reference"]},
     "netns-pin": {"name": "pin", "introduced": "act-05-kubernetes/02-pod-networking.md"},
     "pause": {"name": "pause", "introduced": "act-05-kubernetes/02-pod-networking.md"},
     "cni": {"name": "CNI", "introduced": "act-05-kubernetes/03-cni.md"},
@@ -86,6 +92,8 @@
     "httproute": {"name": "HTTPRoute", "introduced": "act-05-kubernetes/06b-gateway-api.md"},
     "crd": {"name": "CRD", "introduced": "act-05-kubernetes/06b-gateway-api.md"},
     "reconciliation": {"name": "reconciliation", "introduced": "act-05-kubernetes/06b-gateway-api.md", "needs": ["desired-state"]},
+    "annotation": {"name": "annotation", "introduced": "act-05-kubernetes/06c-traffic-split.md", "needs": ["kubernetes-object"]},
+    "backend-weight": {"name": "weight", "introduced": "act-05-kubernetes/06c-traffic-split.md", "needs": ["httproute"]},
     "network-policy": {"name": "NetworkPolicy", "introduced": "act-05-kubernetes/07-network-policy.md", "needs": ["label", "stateful-firewall"]},
     "ingress-egress": {"name": "ingress / egress", "introduced": "act-05-kubernetes/07-network-policy.md"},
     "netfilter-queue": {"name": "netfilter queue", "introduced": "act-05-kubernetes/07-network-policy.md"},
@@ -161,7 +169,7 @@
     "native-sidecar": {"name": "native sidecar", "introduced": "act-10-cluster-security/09c-when-the-sidecar-bites.md"},
     "protocol-detection": {"name": "protocol detection", "introduced": "act-10-cluster-security/09c-when-the-sidecar-bites.md"},
     "ambient-mode": {"name": "ambient mode", "introduced": "act-10-cluster-security/09c-when-the-sidecar-bites.md"},
-    "canary": {"name": "canary", "introduced": "act-10-cluster-security/09d-what-the-mesh-is-for.md"},
+    "canary": {"name": "canary", "introduced": "act-05-kubernetes/06c-traffic-split.md", "needs": ["backend-weight"]},
     "traffic-split": {"name": "traffic split", "introduced": "act-10-cluster-security/09d-what-the-mesh-is-for.md"},
     "retry-timeout": {"name": "retry and timeout", "introduced": "act-10-cluster-security/09d-what-the-mesh-is-for.md"},
     "fault-injection": {"name": "fault injection", "introduced": "act-10-cluster-security/09d-what-the-mesh-is-for.md"},
@@ -250,8 +258,8 @@
     "act-10-cluster-security/09d-what-the-mesh-is-for.md": {
       "title": "What the mesh is for",
       "use_case": "payments v2 must reach 10% of customers first, and roll back in seconds if errors rise.",
-      "teaches": ["canary", "traffic-split", "retry-timeout", "fault-injection"],
-      "needs": ["service-mesh", "mesh-metrics", "httproute", "gitops"]
+      "teaches": ["traffic-split", "retry-timeout", "fault-injection"],
+      "needs": ["canary", "service-mesh", "mesh-metrics", "httproute", "gitops"]
     },
     "act-10-cluster-security/12-many-teams-one-cluster.md": {
       "title": "Many teams, one cluster",

@@ -59,6 +59,8 @@ Each lesson does one thing and ends with a link to the next. Lessons marked **Go
 - **01 · [A cluster on your laptop](01-lab-with-kind.md)** — build the kind cluster, find the parts inside a node, and see where its first eleven Pods came from.
 - **01a · [Talking to the cluster](01a-talking-to-the-cluster.md)** — `kubectl` is HTTPS to one API server. Kubeconfig, contexts, Kubernetes namespaces, and the three places to type.
 - **01b · [You ask, the cluster does](01b-desired-state.md)** — delete a Pod and a new one appears. Crash a program and it restarts. Who does which, and who picks the node.
+- **01c · [What's in the cluster](01c-whats-in-the-cluster.md)** — objects as filled-in forms in a filing cabinet: the kinds, one form's four parts, and the clerk that checks each form against its kind's schema.
+- **01d · [Who made it?](01d-who-made-it.md)** — a deleted Pod keeps coming back. Follow each form's owner up the chain, see why the fix goes at the top, and meet the garbage collector.
 
 **Part 2 · One Pod, wired**
 
@@ -77,7 +79,8 @@ Each lesson does one thing and ends with a link to the next. Lessons marked **Go
 **Part 4 · The edges**
 
 - **06 · [Ingress — the front door](06-ingress.md)** — NAT rules can't tell two websites on one address apart. A proxy that reads the name can.
-- **Go deeper:** 06b · [Gateway API](06b-gateway-api.md) — Ingress's successor, and an object nobody acts on.
+- **Go deeper:** 06b · [Gateway API](06b-gateway-api.md) — Ingress's successor: three objects, each pointing at the one above, and a route that needs both sides to agree.
+- **Go deeper:** 06c · [Splitting traffic by weight](06c-traffic-split.md) — a canary Ingress can't express without an annotation, written as a real field.
 - **07 · [Network Policy](07-network-policy.md)** — a firewall rule by label, and the program on the node that must enforce it.
 - **Go deeper:** 07b · [The four shapes of a NetworkPolicy](07b-policy-shapes.md) — AND vs OR, and the egress rule that breaks DNS.
 
@@ -89,7 +92,7 @@ Each lesson does one thing and ends with a link to the next. Lessons marked **Go
 - **08d · [A shell on the node](08d-debug-node.md)** — what `kubectl debug node/…` can see under each profile, and which of the three tools to use when.
 - **09 · [The method in action](09-debugging-walkthrough.md)** — break an app, read the ticket, and find the fault.
 
-When you've finished them all, do the recall exercise from memory (answers hidden): **[Test yourself →](test-yourself.md)**. Then prove you can *use* it with the symptom-first **[Diagnose it →](diagnose.md)** drills, which break a real cluster four ways and tell you nothing but the symptom. To look something up rather than learn it, use [the instrument panel](../../reference/index.md).
+To place any kind of object you meet, all 67 are on one page: **[Every built-in kind →](kinds.md)**. When you've finished them all, do the recall exercise from memory (answers hidden): **[Test yourself →](test-yourself.md)**. Then prove you can *use* it with the symptom-first **[Diagnose it →](diagnose.md)** drills, which break a real cluster four ways and tell you nothing but the symptom. To look something up rather than learn it, use [the instrument panel](../../reference/index.md).
 
 ## Words, to look up
 
@@ -130,6 +133,7 @@ New words arrive a few at a time, each explained where it's first needed. This t
 | **Ingress** · **Ingress controller** | A routing table: this host to that Service · the proxy Pod that reads the name (SNI, `Host:`) and forwards. NAT rules can't read names | 06 |
 | **Secret** · **admission webhook** | An object holding small sensitive files, base64 only · a check the API server asks before storing an object | 06 |
 | **Gateway API** · **CRD** · **reconciliation** | Ingress's successor, split into GatewayClass, Gateway and HTTPRoute · a kind of object added to the API server at runtime · watch an object, make the world match it | 06b |
+| **annotation** · **weight** | A free-text note on an object that Kubernetes stores and never reads · a route field that sends each backend its share of requests | 06c |
 | **NetworkPolicy** · **default-deny** | Which Pods may talk to which, by label. Only works if the CNI plugin enforces it · once a policy selects a Pod, only what's allowed gets in | 07 |
 | **netfilter queue** | A rule that hands a packet to a userspace program and waits for its verdict (kindnet's queue 101) | 07 |
 | **ephemeral container** | A temporary extra container that `kubectl debug` adds to a running Pod. It can be added, never removed | 02, 08b |

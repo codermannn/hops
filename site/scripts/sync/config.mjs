@@ -221,11 +221,13 @@ export const CODE_PAGE = { dest: 'capstone/the-code.md', order: 4 };
 
 /** Supporting pages sort after the numbered lessons, in the order each act's README recommends. */
 export const SUPPORTING_ORDER = {
+  'kinds.md': 890,
   'test-yourself.md': 900,
   'diagnose.md': 910,
 };
 
 export const SUPPORTING_LABELS = {
+  'kinds.md': 'Every built-in kind',
   'test-yourself.md': 'Test yourself',
   'diagnose.md': 'Diagnose it',
 };

@@ -2,7 +2,7 @@
 
 The course's knowledge graph: each concept, the lesson that introduces it, and what the planned lessons and the capstone need. The harness checks that nothing is needed before it is introduced.
 
-**Coverage:** 183 concepts (121 in built lessons, 62 planned), 20 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
+**Coverage:** 191 concepts (130 in built lessons, 61 planned), 20 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
 
 ## Planned lessons, in reading order
 
@@ -17,8 +17,8 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 - GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
 - Helm — [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md)
 - Kustomize — [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md)
-- CRD — [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md)
-- reconciliation — [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md)
+- CRD — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
+- reconciliation — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 
 **Unlocks:** capstone phase 2
 
@@ -30,7 +30,7 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 
 **Needs:**
 
-- reconciliation — [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md)
+- reconciliation — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 - GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
 - Application — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
 
@@ -112,13 +112,14 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 
 *Use case:* payments v2 must reach 10% of customers first, and roll back in seconds if errors rise.
 
-**Teaches:** canary, traffic split, retry and timeout, fault injection
+**Teaches:** traffic split, retry and timeout, fault injection
 
 **Needs:**
 
+- canary — [Act V · 06c Splitting traffic by weight](../course/act-05-kubernetes/06c-traffic-split.md)
 - service mesh — Act X · 09b A proxy beside every Pod *(planned)*
 - mesh request counters — Act X · 09b A proxy beside every Pod *(planned)*
-- HTTPRoute — [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md)
+- HTTPRoute — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 - GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
 
 ### Act X · 12 — Many teams, one cluster
@@ -177,7 +178,7 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 
 **Needs:**
 
-- canary — Act X · 09d What the mesh is for *(planned)*
+- canary — [Act V · 06c Splitting traffic by weight](../course/act-05-kubernetes/06c-traffic-split.md)
 - SLO — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
 - alert — [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md)
 - Deployment — [Act V · 01 A cluster on your laptop — kind](../course/act-05-kubernetes/01-lab-with-kind.md)
@@ -196,7 +197,7 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 - trace — [Act XI · 06 Which request was slow](../course/act-11-observability/06-which-request-was-slow.md)
 - scrape loop — [Act XI · 04 The loop that scrapes](../course/act-11-observability/04-the-loop-that-scrapes.md)
 - log shipping — [Act XI · 02 Copying it off the node](../course/act-11-observability/02-copying-it-off-the-node.md)
-- CRD — [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md)
+- CRD — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 - operator — [Act VII · 09 Adding a kind](../course/act-07-workloads/09-adding-a-kind.md)
 
 **Unlocks:** capstone phase 6
@@ -306,7 +307,7 @@ Modern base: three-node kind on Cilium, Hubble, Gateway API, default-deny polici
 - kind — [Act V · 01 A cluster on your laptop — kind](../course/act-05-kubernetes/01-lab-with-kind.md)
 - Cilium — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
 - Hubble — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
-- Gateway API — [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md)
+- Gateway API — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 - NetworkPolicy — [Act V · 07 Network Policy — a filter table someone else has to enforce](../course/act-05-kubernetes/07-network-policy.md)
 - default-deny — [Act IV · 03c The stateful firewall](../course/act-04-one-pretends-many/03c-the-stateful-firewall.md)
 
@@ -425,7 +426,7 @@ Optional — Kafka through Strimzi: topics and users requested from team repos, 
 **Needs:**
 
 - operator — [Act VII · 09 Adding a kind](../course/act-07-workloads/09-adding-a-kind.md)
-- CRD — [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md)
+- CRD — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 - mTLS — [Act VIII · 06 The lock, opened](../course/act-08-trust/06-tls-opened.md)
 - trust bundle — Act VIII · 07 The certificate that expired on a Saturday *(planned)*
 - GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
@@ -487,6 +488,8 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act V · 01 A cluster on your laptop — kind](../course/act-05-kubernetes/01-lab-with-kind.md) | kind, static Pod, DaemonSet, Deployment, crictl |
 | [Act V · 01a Talking to the cluster — kubectl](../course/act-05-kubernetes/01a-talking-to-the-cluster.md) | kubeconfig, context, Kubernetes namespace |
 | [Act V · 01b You ask, the cluster does — desired state](../course/act-05-kubernetes/01b-desired-state.md) | desired state, scheduler, taint, label, nodeSelector |
+| [Act V · 01c What's in the cluster — objects and their forms](../course/act-05-kubernetes/01c-whats-in-the-cluster.md) | object, kind: field, schema |
+| [Act V · 01d Who made it? — owners](../course/act-05-kubernetes/01d-who-made-it.md) | ReplicaSet, ownerReference, garbage collector |
 | [Act V · 02 The Pod — one network namespace, shared](../course/act-05-kubernetes/02-pod-networking.md) | pin, pause |
 | [Act V · 03 CNI — the veth-pair installer](../course/act-05-kubernetes/03-cni.md) | CNI, CNI plugin, IPAM |
 | [Act V · 03a The node's end of the cable — one address on every veth](../course/act-05-kubernetes/03a-the-nodes-end-of-the-cable.md) | hostNetwork |
@@ -496,7 +499,8 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act V · 05 CoreDNS — /etc/hosts for the cluster](../course/act-05-kubernetes/05-coredns.md) | CoreDNS, Corefile, search list, ndots |
 | [Act V · 05b Service shapes — when a load-balanced VIP is the wrong answer](../course/act-05-kubernetes/05b-service-shapes.md) | headless Service, SRV record, sessionAffinity, NodePort, externalTrafficPolicy |
 | [Act V · 06 Ingress — the front door](../course/act-05-kubernetes/06-ingress.md) | Ingress, Ingress controller, Secret, admission webhook |
-| [Act V · 06b Gateway API — when routing outgrows annotations](../course/act-05-kubernetes/06b-gateway-api.md) | Gateway API, GatewayClass, Gateway, HTTPRoute, CRD, reconciliation |
+| [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md) | Gateway API, GatewayClass, Gateway, HTTPRoute, CRD, reconciliation |
+| [Act V · 06c Splitting traffic by weight](../course/act-05-kubernetes/06c-traffic-split.md) | annotation, weight, canary |
 | [Act V · 07 Network Policy — a filter table someone else has to enforce](../course/act-05-kubernetes/07-network-policy.md) | NetworkPolicy, ingress / egress, netfilter queue |
 | [Act V · 07b The four shapes of a NetworkPolicy — where the meaning lives in the indentation](../course/act-05-kubernetes/07b-policy-shapes.md) | peer, namespaceSelector, ipBlock, kubernetes.io/metadata.name |
 | [Act V · 08 The debugging method — five questions in order](../course/act-05-kubernetes/08-debugging.md) | the five debugging questions |
@@ -556,7 +560,7 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act X · 08b Who says so](../course/act-10-cluster-security/08b-who-says-so.md) | image signing |
 | Act X · 09b A proxy beside every Pod *(planned)* | service mesh, workload identity, PeerAuthentication, mesh request counters |
 | Act X · 09c When the sidecar bites *(planned)* | native sidecar, protocol detection, ambient mode |
-| Act X · 09d What the mesh is for *(planned)* | canary, traffic split, retry and timeout, fault injection |
+| Act X · 09d What the mesh is for *(planned)* | traffic split, retry and timeout, fault injection |
 | [Act X · 10 Seeing it happen](../course/act-10-cluster-security/10-seeing-it-happen.md) | audit log, runtime detection |
 | Act X · 12 Many teams, one cluster *(planned)* | tenancy, per-namespace grant, expiring access, generate rule |
 | Act X · 12b A repo per team *(planned)* | ApplicationSet, AppProject |

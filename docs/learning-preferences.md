@@ -37,7 +37,12 @@ pass can still be wrong. After an edit, run `gen_figures.py` so the quoted figur
 When two things share a name, a place or a kind, they get merged, and nothing after lands until the
 map is right.
 → Set look-alikes side by side: what each is, how many there are, where it lives, how to list it.
-Say when two things are the same kind of object with different jobs.
+Say when two things are the same kind of object with different jobs. When a family of things
+will arrive one at a time across many lessons, name the whole family early: what each is in a line,
+the one way to look at any of them, and a link to where each is taught in depth. Lay out that map
+before any failure involving those things: show what exists and what one looks like, then break it.
+When a field holds another thing's name, say it is only a pointer, show the thing it points at,
+and if two pointers seem to say the same thing, show the case where they differ.
 
 **2. Won't accept "it just knows".** When something reacts to something else, the reader wants to
 know where that fact is recorded, who wrote it and who reads it, and expects earlier material to be

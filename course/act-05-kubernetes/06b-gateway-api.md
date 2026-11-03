@@ -1,66 +1,70 @@
-# Gateway API — when routing outgrows annotations
+# Gateway API — who owns the front door
 
-**Go deeper (optional).** Skip this on a first pass. The core path continues with [Network Policy](07-network-policy.md). This lesson installs three things and takes longer than most.
+**Go deeper (optional).** Skip this on a first pass. The core path continues with [Network Policy](07-network-policy.md). This lesson and the next one ([06c](06c-traffic-split.md)) install three things and take longer than most.
 
-The Ingress from the last lesson works. Two hostnames, one IP, TLS terminated at the edge, a 404 for anything you didn't declare. So here is a request your product manager will make on a Tuesday: **send 10% of the traffic for `api.example.test` to a new version, and leave the other 90% where it is.**
+The Ingress from the last lesson works. One address, two hostnames, TLS ended at the edge. Now picture it at work. A platform team runs that front door: its address and its certificate. A dozen application teams each want their own hostnames behind it. On Monday the `api` team asks for `api.example.test`. On Tuesday another team asks for a path. **Who edits the Ingress?**
 
-Go and look for the field. Open the Ingress spec you just wrote and find where a weight would go.
+### Why can't one Ingress be shared safely?
 
-### Why can't you express a canary in an Ingress?
+An Ingress holds two kinds of decision in one object:
 
-There is no field. You don't have to take that on trust — every Kubernetes object has a schema, and `kubectl explain` prints it straight from the API server, which makes it the authority rather than a document that might be out of date. The `grep` keeps only the field names:
+| Part of the Ingress | Decides | Belongs to |
+|---|---|---|
+| `spec.tls`, `ingressClassName` | which certificate, which controller | the platform team |
+| `spec.rules` | this hostname and path go to my Service | an application team |
 
-```bash
-# [mac]
-kubectl explain ingress.spec.rules.http.paths | grep -E '^  [a-zA-Z]'
+Kubernetes decides who may edit what per kind of object, or per named object, never per field. (How those permissions are written is [Act IX 06](../act-09-identity/06-rbac-and-abac.md).) So a permission to edit an Ingress covers the whole object. That leaves two bad choices:
+
+- application teams can also edit the certificate of the shared front door, or
+- every new route is a ticket to the platform team.
+
+Why not one Ingress per team? Then each team writes its own `tls` and class, and can claim any hostname. Nothing lets the platform team limit which names a team may use.
+
+### The map: three objects, each pointing at the one above
+
+The **Gateway API** does the same job as Ingress, split into three kinds of object. Each one names the one above it in a field:
+
+```
+GatewayClass  nginx      which software runs the front doors        (one per installed controller)
+     ▲
+     │  gatewayClassName: nginx      ← a field in the Gateway
+     │
+Gateway       shared     which front door: address, port, hostnames (one per front door)
+     ▲
+     │  parentRefs: shared           ← a field in the HTTPRoute
+     │
+HTTPRoute     api        which requests go to which Service         (one or more per app)
 ```
 
-```
-  backend	<IngressBackend> -required-
-  path	<string>
-  pathType	<string> -required-
-```
-
-`path`, `pathType`, and `backend` — one backend, no weight. The spec has looked like that since Ingress reached `v1` in 2020, and it was frozen deliberately.
-
-So how does anyone split traffic on an Ingress? With **annotations**:
-
-```yaml
-metadata:
-  annotations:
-    nginx.ingress.kubernetes.io/canary: "true"
-    nginx.ingress.kubernetes.io/canary-weight: "10"
-```
-
-Look carefully at what you just wrote, because three things are wrong with it and none of them is cosmetic.
-
-It is **a string in a map**, so nothing validates it. Misspell `canary-weigth` and the API server accepts your manifest cheerfully; you find out from your traffic graphs. It is **invisible to the schema** — run `kubectl explain` against it and there is nothing to find, because as far as Kubernetes is concerned that annotation is an opaque key/value pair. And it is **vendor-private**: the prefix `nginx.ingress.kubernetes.io` is doing real work in that sentence. Hand this manifest to a cluster running Traefik and the annotation is silently ignored — the canary just doesn't happen.
-
-That last point is the one that matters. By around 2020 every controller had grown its own annotation dialect for rewrites, timeouts, retries, header matching, and traffic splitting. An Ingress manifest stopped being portable, which is most of the reason a Kubernetes API exists at all.
-
-### Is that the only problem?
-
-No, and the second one is structural rather than cosmetic.
-
-Read your Ingress again and notice that it holds two completely different kinds of decision in one object. `spec.tls` and the choice of controller are **infrastructure**: which IP the world reaches, which certificate it presents, who operates it. `spec.rules` are **application routing**: this hostname and path go to my service.
-
-In a real organisation those belong to different people. A platform team owns the address and the certificate; a dozen application teams own their own routes. But Kubernetes grants permissions per object *kind*, and here there is exactly one kind — so any permission you grant covers the whole document. Either application teams can edit the TLS configuration of the shared front door, or they file a ticket every time they add a path.
-
-Ingress has no way to say "you may add routes, but not touch the listener." That is not a missing feature; it is a missing *shape*.
-
-### So what is the Gateway API?
-
-The same job, split into three objects along the seams that actually exist:
-
-| Object | Scope | Owned by | Answers |
+| Object | Lives in | Owned by | Points at, with field |
 |---|---|---|---|
-| `GatewayClass` | cluster | infrastructure provider | *which implementation?* |
-| `Gateway` | namespace | platform team | *which address, port, protocol, certificate?* |
-| `HTTPRoute` | namespace | application team | *which requests go to which backend, in what proportion?* |
+| `GatewayClass` | the whole cluster | whoever installs the controller | the controller, `controllerName` |
+| `Gateway` | a namespace | platform team | a GatewayClass, `gatewayClassName` |
+| `HTTPRoute` | a namespace | application team | a Gateway, `parentRefs` |
 
-`GatewayClass` is the same trick as the `ingressClassName` you set one lesson ago, promoted to an object: something that names an implementation, so the thing referencing it doesn't have to care which controller is installed.
+You list each with `kubectl get gatewayclass`, `kubectl get gateway` and `kubectl get httproute`.
 
-Now the part that does the work the annotation couldn't. A route names the Gateway it wants to attach to, in `parentRefs`. And the Gateway declares, per listener, which routes are permitted to attach, in `allowedRoutes`. **Both sides have to consent.** A platform team can publish a Gateway that says "routes from any namespace may attach, but only for hostnames under `*.example.test`", and then stop being a ticket queue.
+**`GatewayClass` is an object; `gatewayClassName` is a field.** The GatewayClass is its own object, and you'll list it below. Inside a Gateway, `gatewayClassName: nginx` is just a field that holds that object's name. It's the same idea as `ingressClassName: nginx` in the last lesson.
+
+**Why does a route need `parentRefs` when the class exists?** The class names the software, not the door. One class usually runs several Gateways:
+
+| Gateway | Class | Address | Hostnames |
+|---|---|---|---|
+| `public` | nginx | internet-facing | `*.example.com` |
+| `internal` | nginx | office only | `*.corp` |
+
+An admin page belongs on `internal` only. "nginx" can't say that. `parentRefs: internal` does. An HTTPRoute has no class field at all: `parentRefs` is its only link.
+
+### Both sides have to agree
+
+If a route could attach just by naming a Gateway, any team could grab any hostname on the public door. So the link needs a yes from both ends:
+
+1. The **route asks**: `parentRefs` names the Gateway it wants.
+2. The **Gateway allows**: each listener (one port and protocol it accepts traffic on) says which routes may attach. `hostname` limits the names. `allowedRoutes` limits the namespaces.
+3. The **controller checks both**. It reads the route and the Gateway, and attaches the route only if they match.
+4. The **verdict** goes into the route's `.status`, as a **condition**: an entry the controller writes, with a type (`Accepted`), a status (`True` or `False`) and a one-word reason.
+
+This is the part Ingress couldn't do. The platform team writes its limits once, in the Gateway: "routes from this namespace, for names under `*.example.test` only." After that, application teams add their own routes and ask nobody. The controller refuses a route outside the limits.
 
 ```yaml
 # Platform team owns this.
@@ -69,7 +73,7 @@ kind: Gateway
 metadata:
   name: shared
 spec:
-  gatewayClassName: nginx
+  gatewayClassName: nginx            # the GatewayClass object, by name
   listeners:
     - name: web
       protocol: HTTP
@@ -77,7 +81,7 @@ spec:
       hostname: "*.example.test"     # this listener only serves these names
       allowedRoutes:
         namespaces:
-          from: Same                 # or All, or Selector
+          from: Same                 # routes from this Gateway's namespace only (or All, or Selector)
 ```
 
 ```yaml
@@ -90,159 +94,149 @@ spec:
   parentRefs:
     - name: shared                   # "attach me to that Gateway"
   hostnames:
-    - api.example.test
+    - api.example.test               # inside *.example.test, so the listener allows it
   rules:
     - matches:
         - path: { type: PathPrefix, value: / }
       backendRefs:
-        - name: api-v1
+        - name: api-v1               # the Service to send requests to
           port: 80
-          weight: 90                 # the field that did not exist in Ingress
-        - name: api-v2
-          port: 80
-          weight: 10
 ```
 
-Go and ask the API server whether `weight` is real this time:
-
-```bash
-# [mac]
-kubectl explain httproute.spec.rules.backendRefs.weight
-```
-
-```
-FIELD: weight <integer>
-
-DESCRIPTION:
-    Weight specifies the proportion of requests forwarded to the referenced
-    backend. This is computed as weight/(sum of all weights in this
-    BackendRefs list). …
-```
-
-(That only works once the next section has installed the Gateway API. Before then, `kubectl` doesn't know the kind.) It answers — which is defect two closed. Misspell it and the manifest is rejected rather than accepted-and-ignored, which is defect one. (One caveat, since this lesson is about silent acceptance: that rejection depends on server-side field validation. Apply with `--validate=false` and an unknown field is quietly *pruned* instead, putting you right back in annotation territory.) And defect three closes because `weight` lives in `gateway.networking.k8s.io` — a shared API group rather than one vendor's prefix — so any controller claiming conformance has to honour it. The same manifest works on a different implementation.
+This lesson stays on HTTP. For HTTPS, a listener names its certificate's Secret in `tls.certificateRefs`, so TLS stays in the platform team's object.
 
 ### The lab for this lesson
 
-Three applies: the Gateway API's own object kinds, then the controller's object kinds, then the controller. The kind cluster from [the lab lesson](01-lab-with-kind.md) is fine.
+The Gateway API is not built into Kubernetes. Its kinds arrive as **CustomResourceDefinitions (CRDs)**: objects that teach the API server a new kind, with its schema, while the cluster runs. A controller then has to act on them. This lesson uses **nginx Gateway Fabric (NGF)**: the same nginx you put behind an Ingress last lesson, driven by a different API. NGF brings CRDs of its own, for its settings.
+
+So there are three installs. The kind cluster from [the lab lesson](01-lab-with-kind.md) is fine:
 
 ```bash
 # [mac]
-# 1. The API itself — CRDs only, no controller.
+# 1. The Gateway API's kinds: CRDs only, no controller.
 kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1/standard-install.yaml
-kubectl get crd | grep -c gateway.networking   # 8: gateways, httproutes, gatewayclasses, ...
 
-# 2. A controller that implements it. NGINX Gateway Fabric, NodePort flavour for kind.
-#    --server-side is not optional here; see below.
+# 2. NGF's own kinds, then NGF itself. The NodePort version: the default asks for a
+#    LoadBalancer Service, which kind can't provide.
 kubectl apply --server-side -f https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/v2.6.7/deploy/crds.yaml
 kubectl apply -f https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/v2.6.7/deploy/nodeport/deploy.yaml
 kubectl -n nginx-gateway rollout status deployment/nginx-gateway
 ```
 
-(The first apply also creates a `ValidatingAdmissionPolicy` called `safe-upgrades`, a built-in cousin of the Ingress lesson's admission webhook: it refuses unsafe downgrades of these CRDs.) Two things in that block are worth more than a passing glance, because both are the lesson's own theme biting early.
+Count what each install added:
 
-**Why `--server-side`?** Drop it and the apply fails outright:
+```bash
+# [mac]
+kubectl get crd | grep -c gateway.networking
+kubectl get crd | grep -c gateway.nginx.org
+```
+
+```
+8
+11
+```
+
+Eight Gateway API kinds, among them `gatewayclasses`, `gateways` and `httproutes`, and eleven of NGF's own.
+
+**Why `--server-side`?** Drop it and the second apply fails:
 
 ```
 The CustomResourceDefinition "nginxproxies.gateway.nginx.org" is invalid:
 metadata.annotations: Too long: may not be more than 262144 bytes
 ```
 
-A client-side `apply` stashes a copy of the whole manifest in a `kubectl.kubernetes.io/last-applied-configuration` annotation so it can compute a diff next time — and that CRD's schema is about 650 KB, well past the 256 KB ceiling on annotation values. `--server-side` hands the object to the API server and lets *it* track ownership per field, so nothing is stashed. Without it the next line fails too, complaining it cannot find the kind `NginxProxy` — a cascade whose real cause is two commands earlier.
+A plain `apply` keeps a copy of the manifest on the object, in a note called `last-applied-configuration`. That CRD is about 650 KB; the note may hold 256 KB. `--server-side` keeps no copy.
 
-**Why `v1.5.1` and not the newest Gateway API release?** Because NGF v2.6.7 supports the `v1.2.1`–`v1.5.x` range, and it *tells you so* — in a status condition:
+You didn't write a GatewayClass. NGF's `deploy.yaml` created one called `nginx`. NGF acts on any GatewayClass whose `controllerName` is `gateway.nginx.org/nginx-gateway-controller`, the string in the output below. The `jsonpath` prints each condition in its status as `type=status reason`, one per line:
 
 ```bash
 # [mac]
-kubectl get gatewayclass                                        # ACCEPTED says True...
+kubectl get gatewayclass
 kubectl get gatewayclass nginx -o jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
 ```
 
 ```
 NAME    CONTROLLER                                   ACCEPTED   AGE
-nginx   gateway.nginx.org/nginx-gateway-controller   True       12s
-
+nginx   gateway.nginx.org/nginx-gateway-controller   True       6m31s
 Accepted=True Accepted
 SupportedVersion=True SupportedVersion
 ResolvedRefs=True ResolvedRefs
 ```
 
-Pin a newer Gateway API and `ACCEPTED` is still `True`, which is exactly the kind of reassurance that gets people into trouble. The truth is one condition further in: `SupportedVersion: False`, reason `UnsupportedVersion`, message *"The Gateway API CRD versions are not recommended. Recommended version is v1.5.1."* With the pin above you get `SupportedVersion: True` instead. Read both conditions, not the column.
+These are the class's own conditions: `Accepted` here means the controller took the class. `SupportedVersion` is why the install pins `v1.5.1`: NGF v2.6.7 supports Gateway API `v1.2.1` to `v1.5.x`.
 
-Pin whatever versions the projects' own install pages currently name — the paths are stable, the version strings are not, and the pairing matters. The controller choice is continuity rather than a recommendation: it is the same NGINX datapath you put behind an Ingress last lesson, driven by a different API, which is the cleanest way to see that the API is the thing that changed.
+> **Image note —** NGF pulls from ghcr.io (GitHub's container registry). If your network blocks it, the first sign is `ImagePullBackOff` on `nginx-gateway-cert-generator`, a one-off setup Pod.
 
-> **Image note —** two things about that install. The `LoadBalancer` flavour of it would leave `EXTERNAL-IP` at `<pending>` forever on kind, because kind has no cloud to hand out a LoadBalancer's address ([Service shapes](05b-service-shapes.md) has the detail), which is why this uses the NodePort manifest. And NGF pulls from **ghcr.io**, not Docker Hub — behind a registry allowlist the tell is `ImagePullBackOff` on the `nginx-gateway-cert-generator` Job, followed by the controller Pod stuck on `MountVolume.SetUp failed ... secret "server-tls" not found`. The second failure is a consequence of the first, not a separate problem.
-
-Two backends to split traffic between. agnhost answers `/hostname` with its Pod name, which starts with its Deployment's name:
+One backend for the route. agnhost answers `/hostname` with its Pod name:
 
 ```bash
 # [mac]
-for v in v1 v2; do
-  kubectl create deployment api-$v --image=registry.k8s.io/e2e-test-images/agnhost:2.53 -- /agnhost netexec --http-port=8080
-  kubectl expose deployment api-$v --port=80 --target-port=8080
-done
+kubectl create deployment api-v1 --image=registry.k8s.io/e2e-test-images/agnhost:2.53 -- /agnhost netexec --http-port=8080
+kubectl expose deployment api-v1 --port=80 --target-port=8080
 ```
 
-Now save the Gateway manifest from above as `gateway.yaml`, and the HTTPRoute as `httproute.yaml`. Apply just the Gateway — not the route yet.
+Save the Gateway manifest above as `gateway.yaml` and the HTTPRoute as `httproute.yaml`. Apply only the Gateway for now.
 
 > **Predict first —** you are about to create exactly one object. When it settles, how many objects will exist that you did not create? Where would they be?
 
 ```bash
 # [mac]
 kubectl apply -f gateway.yaml
-sleep 20
-kubectl get gateway,deploy,svc          # in the Gateway's own namespace
+kubectl wait --for=condition=Programmed gateway/shared          # the controller built it
+kubectl wait --for=create --for=condition=Available deployment/shared-nginx --timeout=120s  # wait for it to exist, then for its proxy Pod
+kubectl get gateway,deploy,svc
 ```
 
 ```
 NAME                                       CLASS   ADDRESS         PROGRAMMED   AGE
-gateway.gateway.networking.k8s.io/shared   nginx   10.96.255.121   True         20s
+gateway.gateway.networking.k8s.io/shared   nginx   10.96.191.121   True         12s
 
 NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/api-v1         1/1     1            1           20s
-deployment.apps/api-v2         1/1     1            1           20s
-deployment.apps/shared-nginx   1/1     1            1           20s
+deployment.apps/api-v1         1/1     1            1           72s
+deployment.apps/shared-nginx   1/1     1            1           12s
 
 NAME                   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
-service/api-v1         ClusterIP   10.96.199.205   <none>        80/TCP         20s
-service/api-v2         ClusterIP   10.96.199.6     <none>        80/TCP         20s
-service/kubernetes     ClusterIP   10.96.0.1       <none>        443/TCP        3d
-service/shared-nginx   NodePort    10.96.255.121   <none>        80:31088/TCP   20s
+service/api-v1         ClusterIP   10.96.143.82    <none>        80/TCP         71s
+service/kubernetes     ClusterIP   10.96.0.1       <none>        443/TCP        10d
+service/shared-nginx   NodePort    10.96.191.121   <none>        80:30317/TCP   12s
 ```
 
-A **Deployment and Service called `shared-nginx` have appeared**, named after your Gateway, in the namespace you put the Gateway in. You did not write them. NGINX Gateway Fabric's controller watched the Gateway object appear and *provisioned an NGINX for it* — that is what `Programmed` will mean on this implementation, and it is the most visible reconciliation loop in this act. You have seen quieter ones already: kube-proxy watches EndpointSlices and rewrites iptables chains (lesson 04), kindnet put back the route you deleted (lesson 03b), and last lesson's ingress controller watched Ingress objects and rewrote its own config. **Watch the object, make the world match it** — that loop is called **reconciliation**, and here it is concrete enough to `kubectl get`.
+A **Deployment and a Service called `shared-nginx` have appeared**, named after your Gateway. You did not write them. NGF watched your Gateway appear and started a proxy for it. The Gateway's `ADDRESS` is the ClusterIP of `shared-nginx`.
 
-One caution, because it is easy to over-learn from a single implementation: *this shape is NGF's choice, not the API's requirement.* Another conformant controller might route every Gateway through one shared proxy it installed up front. What the API promises you is the `Gateway` object and its status — never the shape of the thing behind it.
+Now four things in this lab are called nginx. Set side by side:
 
-That also explains a Service you will trip over if you go looking. The `nginx-gateway` Service back in the `nginx-gateway` namespace exposes only port 443, named `agent-grpc`: it is how the control plane talks to its data planes. It is not a way in. **The traffic path is the provisioned `shared-nginx` Service**, whose ports are named after your listeners — `port-80`.
+| Name | What and where | Made by | Job |
+|---|---|---|---|
+| `nginx` | GatewayClass, whole cluster | NGF's install | names the controller |
+| `nginx-gateway` | Deployment, namespace `nginx-gateway` | NGF's install | the controller: watches Gateways and routes |
+| `shared-nginx` | Deployment and Service, your namespace | the controller, just now | the proxy: carries the traffic |
+| `ingress-nginx` | last lesson's controller | you, in 06 | gone after 06's cleanup |
 
-Now attach the route, and reach it. `kubectl port-forward` opens a tunnel to a Service through the API server — worth noticing that unlike every other path in this act, that one is a userspace proxy, not a route the kernel takes:
+Both waits are needed. `Programmed` turns `True` as soon as the controller has set things up, before the proxy Pod is running. On one run, a `port-forward` straight after it failed with `pod is not running. Current status=Pending`. `--for=create` is there because the Deployment appears seconds after `Programmed`; without it the wait failed with `not found`.
+
+Watch an object, make the world match it: that loop is called **reconciliation**. You met it in [01d](01d-who-made-it.md), when a deleted Pod was replaced.
+
+Now attach the route and reach it. `kubectl port-forward svc/…` opens a tunnel from a port on your Mac to one Pod behind the Service (kubectl picks it), through the API server. That is why it failed on a `Pending` Pod. `8888:80` means port 8888 on your Mac, port 80 on the Service; any free port works.
 
 ```bash
 # [mac]
-kubectl apply -f httproute.yaml         # the HTTPRoute shown above
-
-kubectl port-forward svc/shared-nginx 8080:80 > /dev/null &
-sleep 2                                 # the forwarder needs a moment to bind — see below
-curl -s -H 'Host: api.example.test' http://127.0.0.1:8080/hostname; echo
+kubectl apply -f httproute.yaml
+kubectl port-forward svc/shared-nginx 8888:80 > /dev/null &
+sleep 2                                 # the tunnel needs a moment before it accepts connections
+curl -s -H 'Host: api.example.test' http://127.0.0.1:8888/hostname; echo
 ```
 
 ```
-api-v2-59bf8db985-4g2h2
+api-v1-7b7bcd49b8-9tpmn
 ```
 
-You'll get an `api-v1-…` or an `api-v2-…` name. Something is routing.
-
-That `sleep` is not politeness. Skip it and `curl` returns exit code 7, connection refused, because the forwarder has not finished binding the local port — and that failure is nastier than it looks. `curl -s` prints nothing on a refused connection, so when you get to the hundred-request count below, the first few requests vanish with no error and no output line. The ratio still looks about right, so nothing tells you that ten of your hundred samples never happened.
-
-> **On your own machine —** the `ADDRESS` column on `kubectl get gateway shared` is the ClusterIP of that provisioned `shared-nginx` Service. Worth checking they match, because it is the one place the API object and the implementation's plumbing visibly touch.
+The route asked, the listener allowed it, and the request reached `api-v1`.
 
 ### Predict, then break it
 
-Here is the experiment that teaches the delegation model, because it fails in the way that catches people in production.
+Now a route that asks for a name the listener does not serve: `api.internal`, against a listener limited to `*.example.test`.
 
-Apply an HTTPRoute that asks for a hostname the listener does not serve — `api.internal` against a listener scoped to `*.example.test`.
-
-> **Predict first —** does `kubectl apply` fail? If it succeeds, what does `kubectl get httproute` show — and how would you find out whether the route is doing anything at all?
+> **Predict first —** does `kubectl apply` fail? If it succeeds, what does `kubectl get httproute` show, and how would you find out whether the route is doing anything at all?
 
 ```bash
 # [mac]
@@ -263,149 +257,186 @@ spec:
         - name: api-v1
           port: 80
 EOF
-
-kubectl get httproute                          # both routes, looking equally healthy
+echo "exit $?"
+kubectl get httproute
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: api.internal' http://127.0.0.1:8888/hostname
 ```
 
 ```
 httproute.gateway.networking.k8s.io/wrong-host created
-
+exit 0
 NAME         HOSTNAMES              AGE
-api          ["api.example.test"]   21s
-wrong-host   ["api.internal"]       5s
+api          ["api.example.test"]   2s
+wrong-host   ["api.internal"]       0s
+404
 ```
 
-**The apply succeeds.** No error, no warning, exit code 0. The object is stored by the API server exactly as you wrote it, because it is structurally valid — and structural validity is all the API server checks. `kubectl get httproute` then lists `wrong-host` beside `api` and gives you no way at all to tell that one of them is doing nothing.
+**The apply succeeds**, with exit code 0. The API server only checks that the object is well formed, and it is. `kubectl get httproute` lists both routes, and nothing says one does nothing. Only `curl` notices: nginx answers `404` for `api.internal`.
 
-So where is the difference recorded?
+### Where the refusal is written down
 
-### Where does the truth live when it doesn't work?
-
-**In `.status`, on both objects** — and this is the payoff for the whole lesson.
-
-A controller that reconciles your object also **writes back what it did** — and, crucially, why it refused when it refused. That report is the only place the refusal exists.
+**In `.status`.** The controller writes there what it did, and why it refused.
 
 ```bash
 # [mac]
-kubectl get gateway shared                     # PROGRAMMED and ADDRESS columns
+kubectl get gateway shared                       # PROGRAMMED and ADDRESS columns
 kubectl describe gateway shared | grep -i 'attached routes'
 kubectl get httproute wrong-host -o jsonpath='{range .status.parents[0].conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
 ```
 
 ```
 NAME     CLASS   ADDRESS         PROGRAMMED   AGE
-shared   nginx   10.96.255.121   True         2m
-
+shared   nginx   10.96.191.121   True         17s
     Attached Routes:  1
-
 ResolvedRefs=True ResolvedRefs
 Accepted=False NoMatchingListenerHostname
 ```
 
-Three conditions carry almost all the diagnostic weight:
+A route can name several Gateways, so its status keeps one entry per Gateway in `parents`; `[0]` is `shared`. Two routes point at `shared`, and the Gateway counts one. `wrong-host` has `Accepted=False`, reason `NoMatchingListenerHostname`.
 
-- On a Gateway, **`Programmed`** means a controller has actually configured a datapath for it — not merely that the object was stored. On this implementation you can see what that bought you: it is why `shared-nginx` exists.
-- On an HTTPRoute, **`Accepted`** means a parent Gateway agreed to the attachment.
-- On an HTTPRoute, **`ResolvedRefs`** means every `backendRefs` service was found.
+Three conditions do most of the work:
 
-For `wrong-host`, `Accepted` is `False`, with reason **`NoMatchingListenerHostname`**. The Gateway looked at your route, found no listener willing to serve `api.internal`, and declined the attachment. Change `from: Same` to a namespace the route isn't in and you get the sibling failure, `NotAllowedByListeners`.
+| Condition | On | `True` means |
+|---|---|---|
+| `Programmed` | Gateway | the controller built the front door (here, `shared-nginx`) |
+| `Accepted` | HTTPRoute | a Gateway agreed to the attachment |
+| `ResolvedRefs` | HTTPRoute | every Service in `backendRefs` was found |
 
-That is a different discipline from the rest of this act. There is no `/proc` file here and no iptables chain to read — the enforcement lives inside a controller you didn't write. But the principle survives intact: *the object's own status is the controller's report, and when the status disagrees with your expectation, your expectation is wrong.*
-
-### Watch the weights actually split traffic
-
-Now the thing Ingress could not express.
-
-> **Predict first —** with weights 90 and 10, how many of 100 requests reach `api-v2`? And if you changed the weights to 9 and 1 instead, what would happen?
-
-The `sed` trims each Pod name down to its Deployment's name, so `uniq -c` can count them:
+The namespace half of the agreement fails the same way. Here another team's route, in its own namespace `team-b`, asks for `shared`. A route in another namespace has to name the Gateway's namespace too:
 
 ```bash
 # [mac]
-for i in $(seq 100); do
-  curl -s -H 'Host: api.example.test' http://127.0.0.1:8080/hostname; echo
-done | sed 's/-[a-z0-9]*-[a-z0-9]*$//' | sort | uniq -c
+kubectl create namespace team-b
+kubectl apply -n team-b -f - <<'EOF'
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: other-team
+spec:
+  parentRefs:
+    - name: shared
+      namespace: default             # the Gateway lives in default, not team-b
+  hostnames:
+    - shop.example.test
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - name: shop
+          port: 80
+EOF
+kubectl -n team-b get httproute other-team -o jsonpath='{range .status.parents[0].conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
 ```
 
 ```
-  89 api-v1
-  11 api-v2
+namespace/team-b created
+httproute.gateway.networking.k8s.io/other-team created
+ResolvedRefs=False BackendNotFound
+Accepted=False NotAllowedByListeners
 ```
 
-Roughly ninety to ten, with the noise you would expect from a hundred samples — and **9 and 1 behave identically** (a run with those weights gave 94 to 6), because these are weights, not percentages. The controller sums them and divides. That is worth knowing before you write `weight: 10` on one backend, forget to give the other one a weight at all, and discover the default is `1`.
+Two refusals, one per condition. `NotAllowedByListeners`: the listener says `from: Same`, and `team-b` is not the Gateway's namespace. `BackendNotFound`: there is no `shop` Service in `team-b`. To let `team-b` in, the platform team would change `from: Same` to `All` in its own Gateway. The route can't do it.
 
-<!-- figure -->
+### What if the controller is missing?
 
-```
-   INGRESS                              GATEWAY API
-   one object, one owner                three objects, three owners
-
-   ┌───────────────────────┐            ┌──────────────┐  cluster-scoped
-   │ Ingress               │            │ GatewayClass │  "which controller"
-   │  tls:      (platform) │            └──────┬───────┘
-   │  rules:    (app team) │                   │ gatewayClassName
-   │                       │            ┌──────┴───────┐  platform team
-   │  annotations:         │            │ Gateway      │  address, port, TLS
-   │   nginx.ingress...    │            │  listeners:  │  allowedRoutes ──┐
-   │   traefik.ingress...  │            └──────┬───────┘                 │
-   │   ^ vendor-private,   │                   │ parentRefs          consent
-   │     unvalidated,      │            ┌──────┴───────┐  app team        │
-   │     not in the schema │            │ HTTPRoute    │ ◄────────────────┘
-   └───────────────────────┘            │  weight: 90  │  a real, shared,
-                                        │  weight: 10  │  validated field
-   permission covers it all             └──────────────┘
-```
-
-### What does this cost you?
-
-Everything above is a **CustomResourceDefinition** — a kind the API server did not ship with, taught to it at runtime. Gateway API is not built in; it is CRDs plus a controller that reconciles them, which is why the lab installed two things rather than none.
-
-That has a consequence worth sitting with. On a cluster with no Gateway API CRDs, `kubectl get gateway` doesn't return an empty list — it errors, because the *kind* does not exist. And on a cluster where the CRDs are installed but no controller is running, every manifest in this lesson applies cleanly and nothing whatsoever happens: `Programmed` never becomes `True`, `attachedRoutes` stays at zero, and no traffic moves.
-
-You met the first half of that shape in the CNI lesson's check-yourself: with the plugin missing, a new Pod is accepted and scheduled and never starts, because the object exists and nothing wires it into a network. **Both are the same class of bug. The cluster stored your intent, and nobody reconciled it.** An unreconciled object is indistinguishable from a working one under `kubectl get`, and the only thing that tells them apart is a status somebody has to read.
-
-> **Check yourself —** `kubectl get httproute` shows your route. `kubectl get gateway` shows your Gateway. `curl` times out. Which of the two `.status` blocks do you read first, and what are you hoping to distinguish?
-
-<details>
-<summary>Answer</summary>
-
-Read the **Gateway** first, and look for `Programmed`. That single condition separates "no controller is reconciling this at all" from "the controller is running and rejected my route." If `Programmed` is missing or `False`, nothing about the route matters yet — you have an unreconciled object, and no amount of fixing the HTTPRoute will help.
-
-Only once the Gateway is `Programmed` does the route's own `Accepted` / `ResolvedRefs` pair become the interesting question: `Accepted: False` means the attachment was refused (hostname or namespace), and `ResolvedRefs: False` means a `backendRefs` service name doesn't resolve.
-
-The order matters for the same reason the five-question method you are about to meet has an order — a failure lower down makes everything above it look broken.
-
-</details>
-
-**Cleanup**, in reverse order:
+This lesson needs CRDs and a controller. Either can be missing. With no CRD, the kind does not exist. TCPRoute is a Gateway API kind the standard install leaves out:
 
 ```bash
 # [mac]
-kill %1                                  # the backgrounded port-forward
+kubectl get tcproute
+```
+
+```
+error: the server doesn't have a resource type "tcproute"
+```
+
+With CRDs but no controller, manifests apply and nothing happens. Stop the controller and apply a Gateway called `idle`:
+
+```bash
+# [mac]
+kubectl -n nginx-gateway scale deployment/nginx-gateway --replicas=0
+kubectl -n nginx-gateway wait --for=delete pod -l app.kubernetes.io/name=nginx-gateway --timeout=60s
+kubectl apply -f - <<'EOF'
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: idle
+spec:
+  gatewayClassName: nginx
+  listeners:
+    - name: web
+      protocol: HTTP
+      port: 80
+EOF
+sleep 20
+kubectl get gateway idle
+kubectl get deploy idle-nginx
+```
+
+```
+NAME   CLASS   ADDRESS   PROGRAMMED   AGE
+idle   nginx             Unknown      20s
+Error from server (NotFound): deployments.apps "idle-nginx" not found
+```
+
+No address, `Programmed` is `Unknown`, and no proxy. Without the `wait`, the old Pod builds `idle` while shutting down. **The cluster stored your intent, and nothing acted on it.** Put the controller back; 06c needs it:
+
+```bash
+# [mac]
+kubectl delete gateway idle
+kubectl -n nginx-gateway scale deployment/nginx-gateway --replicas=1
+kubectl -n nginx-gateway rollout status deployment/nginx-gateway
+```
+
+```
+gateway.gateway.networking.k8s.io "idle" deleted from default namespace
+deployment.apps/nginx-gateway scaled
+Waiting for deployment "nginx-gateway" rollout to finish: 0 of 1 updated replicas are available...
+deployment "nginx-gateway" successfully rolled out
+```
+
+**Cleanup.** If you're going on to [06c](06c-traffic-split.md) now, you can keep the installs and the Gateway, and delete the rest:
+
+```bash
+# [mac]
+kill %1                                  # the port-forward started in the background
 kubectl delete httproute --all
-kubectl delete gateway shared            # takes shared-nginx with it — the loop runs both ways
-kubectl delete svc api-v1 api-v2
-kubectl delete deployment api-v1 api-v2
+kubectl delete namespace team-b
+kubectl delete svc api-v1
+kubectl delete deployment api-v1
+```
+
+Otherwise remove the rest too, in reverse order:
+
+```bash
+# [mac]
+kubectl delete gateway shared            # takes shared-nginx with it
 kubectl delete --ignore-not-found -f https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/v2.6.7/deploy/nodeport/deploy.yaml
 kubectl delete --ignore-not-found -f https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/v2.6.7/deploy/crds.yaml
 kubectl delete -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1/standard-install.yaml
 ```
 
-`kubectl delete gateway shared` really does take the provisioned Deployment and Service with it — they carry an owner reference back to the Gateway, so deleting the object you wrote garbage-collects the objects the controller wrote. Reconciliation runs in both directions.
+Deleting the Gateway also deletes `shared-nginx`, through an ownerReference back to it ([01d](01d-who-made-it.md)). `--ignore-not-found` is there because the one-off setup Pod deletes itself when it finishes. Skip the NGF CRD line and its eleven `gateway.nginx.org` CRDs stay behind.
 
-Two details in that block. `--ignore-not-found` is there because the install's `nginx-gateway-cert-generator` Job sets `ttlSecondsAfterFinished: 30` and has always deleted itself by the time you get here — without the flag the command exits non-zero on a resource that was *supposed* to disappear. And note there are three `delete`s for three `apply`s: forget the NGF CRD line and you leave eleven `gateway.nginx.org` CRDs behind for the next lesson.
+> **Check yourself —** two failures, both with the route and Gateway listed by `kubectl get`. In the first, `port-forward` says there is no `shared-nginx` Service. In the second, `curl` gets nginx's `404`. Which `.status` do you read in each, and what do you expect to find?
 
-> **You understand this when you can** say why a traffic weight was impossible to express in an
-> Ingress without a vendor annotation, and name what that annotation lacked which a field has; say
-> which of `GatewayClass`, `Gateway` and `HTTPRoute` a platform team keeps and which it delegates,
-> and how `parentRefs` and `allowedRoutes` make that mutual; and explain why an HTTPRoute that
-> applies with exit code 0 can still move no traffic, naming the `.status` condition you read
-> first.
+<details>
+<summary>Answer</summary>
 
-**New words:** Gateway API · GatewayClass · Gateway · HTTPRoute · CRD (CustomResourceDefinition) · reconciliation
+**No `shared-nginx`:** read the **Gateway**. No proxy means nothing built the front door, so expect `Programmed` not `True`. Look at the controller next. No fix to the route can help yet.
 
-**Which raises:** an unreconciled object is invisible to `kubectl get`. The next lesson writes a firewall rule as an object, a NetworkPolicy, and asks the same question: is anything on the node actually enforcing it? This time the silence would have teeth, because the rule that isn't running is the one that was supposed to keep traffic *out*.
+**A `404` from nginx:** the proxy exists, so the Gateway is fine. Read the **route**. Expect `Accepted=False` (hostname or namespace refused), or `ResolvedRefs=False` (a Service in `backendRefs` not found).
+
+Always start with the object the others depend on: the Gateway first, then the route.
+
+</details>
+
+> **You understand this when you can** say why one Ingress can't be shared between a platform team and application teams, and draw the three Gateway API objects with the field each uses to point at the one above. Say why a route needs `parentRefs` when the class exists, and why a route that applies with exit code 0 can still be refused.
+
+**New words:** GatewayClass · Gateway · HTTPRoute · CRD (CustomResourceDefinition) · reconciliation
+
+**Where you are now** — Application teams can add their own routes to a shared front door, and the platform team's limits are checked by the controller, not by a person. You also know where a refusal is written: in `.status`. But your product manager's next request is one Ingress could only meet with a vendor-specific workaround: send 10% of `api` traffic to a new version. That's [06c](06c-traffic-split.md).
 
 ---
 
-← Prev: **[Ingress — the front door](06-ingress.md)** · ↑ **[Act V overview](README.md)** · Next: **[Network Policy](07-network-policy.md)** →
+← Prev: **[Ingress — the front door](06-ingress.md)** · ↑ **[Act V overview](README.md)** · Next: **[Splitting traffic by weight](06c-traffic-split.md)** →

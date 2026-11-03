@@ -75,7 +75,11 @@ There are two parts:
 
 This lesson uses **ingress-nginx**, nginx plus a program that rewrites nginx's config from Ingress objects. It's the controller most existing clusters use, but the project has now **retired**: its final release was v1.15.1 in March 2026, and its own README says "If you are not already using ingress-nginx, you should not be deploying it". You'll still meet it everywhere, and it shows the idea clearly, so install that last release, pinned by its tag. For new work, its successor is the **Gateway API** ([06b](06b-gateway-api.md)).
 
-The project publishes a manifest made for kind. It asks for `hostPort` 80 and 443: "publish this container's ports 80 and 443 on its node's ports 80 and 443", which lesson 01 published to your Mac:
+Installing the controller means creating its objects: a Namespace, the Deployment that runs nginx, a Service and more: 19 in all. The project publishes them as one **manifest**, a YAML file of objects separated by `---`.
+
+`kubectl apply -f` sends every object in a file to the API server, as `-f -` did in lesson 01c. Given a web address, kubectl downloads the file first. The tag `controller-v1.15.1` pins which file. (`apply`, not `create`: a second run updates instead of failing.)
+
+Made for kind, its Deployment asks for `hostPort` 80 and 443: "publish this container's ports 80 and 443 on its node's ports 80 and 443", which lesson 01 published to your Mac:
 
 ```bash
 # [mac]
@@ -362,7 +366,7 @@ From **SNI**: the client puts the hostname in its first TLS message, unencrypted
 
 **Not in this act:** getting real certificates automatically (cert-manager with Let's Encrypt), and paths, rewrites and other annotations. Encryption between Pods is in [Act X 09](../act-10-cluster-security/09-encryption-between-pods.md).
 
-**Go deeper (optional):** [Gateway API](06b-gateway-api.md): the successor to Ingress, and what it can say that Ingress can't.
+**Go deeper (optional):** [Gateway API](06b-gateway-api.md), Ingress's successor, then [splitting traffic by weight](06c-traffic-split.md).
 
 **Where you are now** — Traffic can now get in, by name, and reach any Pod. And so can any Pod reach any other Pod, in any namespace: that's lesson 03b's flat network. What if `app` should be able to call `api`, but nothing else should? There's no firewall anywhere in what you've built.
 

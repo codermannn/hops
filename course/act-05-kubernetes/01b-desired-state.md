@@ -253,8 +253,8 @@ It depends which restart. If the **program** inside crashes, the kubelet restart
 
 **Not in this act:** rolling updates ([Act VII 02](../act-07-workloads/02-rolling-updates.md)), health checks ([Act VII 03](../act-07-workloads/03-probes.md)), every way to steer scheduling ([Act VII 04](../act-07-workloads/04-scheduling.md)), and how controllers really work ([Act VI 03](../act-06-control-plane/03-the-reconciliation-loop.md)).
 
-**Where you are now** — In Break 2 the program died, and for a moment nothing of yours was running in the Pod. Yet when nginx came back, the Pod still had `10.244.1.22`. Act IV 01 said a process would hold a Pod's namespace open. In lesson 00 a file did it: `ip netns add` pinned `app1`. Which is it here?
+**Where you are now** — Every command so far wrote something into the API server for you, and it was always accepted. Would the API server take any file at all? What if yours had a typo in it?
 
 ---
 
-← Prev: **[Talking to the cluster](01a-talking-to-the-cluster.md)** · ↑ **[Act V overview](README.md)** · Next: **[The Pod — one network namespace, shared](02-pod-networking.md)** →
+← Prev: **[Talking to the cluster](01a-talking-to-the-cluster.md)** · ↑ **[Act V overview](README.md)** · Next: **[What's in the cluster](01c-whats-in-the-cluster.md)** →

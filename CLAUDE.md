@@ -13,6 +13,7 @@ Starlight): `site/`. Checks: `tools/` (see `tools/README.md`). Reference pages: 
 | How the reader learns (general patterns only), and the figure checks to run before sending | `docs/learning-preferences.md` |
 | Every size figure (words, diagrams, snippets, outputs, drills): per lesson, act and route. Generated, never typed | `data/figures.json` |
 | Plan for debugging a locked-down Pod and the service mesh (Act X) | `docs/debug-and-mesh-plan.md` |
+| Plan for the standalone nft course (firewall, NAT, proxy, Kubernetes) | `docs/nftables-plan.md` |
 | The capstone: the org, its repos, enforcement, phases, the board | `docs/capstone-plan.md` |
 | The capstone, card by card: stages, primers, one-sitting cards | `docs/capstone-route.md` |
 | How Claude builds the capstone locally as a reference, logs course gaps and turns them into tickets | `docs/capstone-build-plan.md` |

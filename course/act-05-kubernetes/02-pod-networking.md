@@ -1,6 +1,6 @@
 # The Pod — one network namespace, shared
 
-The last lesson ended on something odd. You killed nginx inside a Pod, and for a moment nothing of yours was running in it, yet when nginx came back the Pod still had `10.244.1.22`.
+In [lesson 01b](01b-desired-state.md)'s Break 2, you killed nginx inside a Pod, and for a moment nothing of yours was running in it, yet when nginx came back the Pod still had `10.244.1.22`.
 
 Two earlier lessons give two different explanations for that:
 
@@ -330,4 +330,4 @@ Neither. The network namespace is pinned and wired, and `pause` still holds the 
 
 ---
 
-← Prev: **[You ask, the cluster does](01b-desired-state.md)** · ↑ **[Act V overview](README.md)** · Next: **[CNI — the veth-pair installer](03-cni.md)** →
+← Prev: **[Who made it?](01d-who-made-it.md)** · ↑ **[Act V overview](README.md)** · Next: **[CNI — the veth-pair installer](03-cni.md)** →

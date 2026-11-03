@@ -50,14 +50,14 @@ every harness run by `routes.reorder-covers-course` rather than asserted here.
 | **4** | **Act II** | 25,604 | 4 | ARP, routing, MTU, DNS. Step 3 ended on a runtime and a filesystem with **no IP address at all** — a container that can build and run but cannot yet be reached. Everything from here on needs one. |
 | **5** | **Act III** | 21,885 | 4 | The handshake, TCP states, `conntrack`, HTTP, TLS. |
 | **6** | **Act IV 02, 03, 04, 06** + Act IV's `README`, `test-yourself.md`, `diagnose.md` | 50,157 | 7 | veth, bridge, `iptables`/NAT, VXLAN, CRI — the half of Act IV that is networking, read after the networking it needs. Act IV's four support pages sit here because they span both halves of the act. |
-| **7** | **Act V** + [`the-whole-stack.md`](../course/the-whole-stack.md) | 61,372 | 4 | Kubernetes, then the capstone trace — the same order Route A insists on, for the same reason. |
+| **7** | **Act V** + [`the-whole-stack.md`](../course/the-whole-stack.md) | 67,567 | 4 | Kubernetes, then the capstone trace — the same order Route A insists on, for the same reason. |
 | **8** | **Act VI** | 46,906 | 13 | The control plane: static pods, the kubelet's unit, PKI, reconciliation, `kubeadm`. |
 | **9** | **Act VII** | 52,887 | 12 | Workloads, scheduling, storage, config, Helm/Kustomize, CRDs, autoscaling. |
 | **10** | **Act VIII** | 29,802 | 6 | Hashing through certificates. |
 | **11** | **Act IX** | 29,446 | 6 | Identity, tokens, RBAC. |
 | **12** | **Act X** | 85,216 | 13 | Securing the platform: capabilities, seccomp, policy, supply chain. |
 | **13** | **Act XI** | 28,253 | 9 | Operating it: logs, metrics, cardinality, alerting, tracing. |
-| | **→ total** | **475,226** course words | **86** | |
+| | **→ total** | **481,421** course words | **86** | |
 
 **Steps 10–13 are Route A's order unchanged.** The proposal wanted security, supply chain and
 observability grouped at the end; they already are. Route C diverges from Route A in exactly two

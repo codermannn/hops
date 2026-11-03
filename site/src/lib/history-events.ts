@@ -316,7 +316,7 @@ export const UNPINNED: UnpinnedEvent[] = [
     title: 'Ingress reaches v1, and freezes',
     detail:
       'One backend per path, no weight, deliberately. Its successor, the Gateway API, reaches v1.0 in October 2023.',
-    source: 'act-05-kubernetes/06b-gateway-api.md',
+    source: 'act-05-kubernetes/06c-traffic-split.md',
   },
   {
     year: '2021',
