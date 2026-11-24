@@ -570,4 +570,4 @@ kubectl delete ns wire --ignore-not-found
 
 ---
 
-↑ **[Act X overview](README.md)** · Prev: **[Who says so](08b-who-says-so.md)** · Next: **[Seeing it happen](10-seeing-it-happen.md)** →
+↑ **[Act X overview](README.md)** · Prev: **[Who says so](08b-who-says-so.md)** · Next: **[A proxy beside every Pod](09b-a-proxy-beside-every-pod.md)** (optional) or **[Seeing it happen](10-seeing-it-happen.md)** →

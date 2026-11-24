@@ -243,4 +243,4 @@ Hence the simulator: one concrete request, one answer, which is the only questio
 
 ---
 
-↑ **[Act IX overview](README.md)** · Prev: **[Two ways to write down a permission](06-rbac-and-abac.md)** · Next: **[Diagnose it](diagnose.md)** →
+↑ **[Act IX overview](README.md)** · Prev: **[Logging in to the cluster](07-logging-in-to-the-cluster.md)** · Next: **[Diagnose it](diagnose.md)** →

@@ -83,7 +83,9 @@ This is a gentler act than the last two in one way and harsher in another. Nothi
 - **03 · [Unreadable is not the same as unchangeable](03-ciphers.md)** — turn `role=user` into `role=root` inside AES-CBC without the key, then build the missing half out of lesson 02.
 - **04 · [Agreeing on a secret in public](04-key-exchange.md)** — why pre-shared keys were a dead end, why that was not a tautology, and the one thing a key exchange can never tell you.
 - **05 · [A claim someone else vouched for](05-certificates.md)** — be a certificate authority for ten minutes, then find out that the same file verifies or fails depending only on a list you chose.
-- **06 · [The lock, opened](06-tls-opened.md)** — the capstone. Nothing new is introduced; a real TLS 1.3 handshake is narrated against a CA you built, and `TLS_AES_256_GCM_SHA384` becomes a sentence.
+- **06 · [The lock, opened](06-tls-opened.md)** — nothing new is introduced; a real TLS 1.3 handshake is narrated against a CA you built, and `TLS_AES_256_GCM_SHA384` becomes a sentence.
+- **07 · [The certificate that expired on a Saturday](07-the-certificate-that-expired-on-a-saturday.md)** — a chain lives as long as its shortest link: expire an intermediate, renew it two ways, and and meet the client whose own file holds the old one.
+- **07b · [Every copy of a certificate](07b-every-copy-of-a-certificate.md)** — one connection that a leaf-only monitor calls healthy and a verifying client rejects, the two places a stale copy hides, and the client that exits 0 on a dead chain.
 
 Then: **[test yourself](test-yourself.md)** (23 questions) · **[diagnose it](diagnose.md)** (6 drills).
 

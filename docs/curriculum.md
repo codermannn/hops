@@ -2,27 +2,11 @@
 
 The course's knowledge graph: each concept, the lesson that introduces it, and what the planned lessons and the capstone need. The harness checks that nothing is needed before it is introduced.
 
-**Coverage:** 191 concepts (130 in built lessons, 61 planned), 20 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
+**Coverage:** 194 concepts (162 in built lessons, 32 planned), 11 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
 
 ## Planned lessons, in reading order
 
-### Act VII · 08d — Argo CD — the reconciler someone else wrote
-
-*Use case:* Someone fixed prod with kubectl edit on Friday night; on Monday nobody knows what is running or why, and thirty Applications have no order between them.
-
-**Teaches:** Application, app of apps, sync wave, prune
-
-**Needs:**
-
-- GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
-- Helm — [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md)
-- Kustomize — [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md)
-- CRD — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
-- reconciliation — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
-
-**Unlocks:** capstone phase 2
-
-### Act VII · 08e — Terraform — desired state with no controller
+### Act VII · 08f — Terraform — desired state with no controller
 
 *Use case:* Someone switched off a branch rule in GitHub's settings to push a hotfix, and it stayed off for a month, because nothing was watching.
 
@@ -32,129 +16,9 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 
 - reconciliation — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 - GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
-- Application — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
+- Application — [Act VII · 08d Argo CD — the loop with a record](../course/act-07-workloads/08d-argo-cd.md)
 
 **Unlocks:** capstone phase 2
-
-### Act VIII · 07 — The certificate that expired on a Saturday
-
-*Use case:* The intermediate CA expired on a Saturday: the renewed certificates were fine, but one service still trusted only the old bundle, and checkout failed for six hours.
-
-**Teaches:** intermediate CA, certificate rotation, trust bundle
-
-**Needs:**
-
-- certificate — [Act VIII · 05 A claim someone else vouched for](../course/act-08-trust/05-certificates.md)
-- TLS — [Act III · 05 TLS](../course/act-03-the-internet/05-tls.md)
-- mTLS — [Act VIII · 06 The lock, opened](../course/act-08-trust/06-tls-opened.md)
-- cert-manager — [Act VII · 08c When the chart is not yours](../course/act-07-workloads/08c-when-the-chart-is-not-yours.md)
-
-**Unlocks:** capstone phase 3
-
-### Act IX · 07 — Logging in to the cluster
-
-*Use case:* An engineer leaves the company, and everyone shared one admin certificate.
-
-**Teaches:** structured authentication, identity provider, kubelogin, groups claim
-
-**Needs:**
-
-- OIDC — [Act IX · 05 Delegation without handing over a password](../course/act-09-identity/05-oauth2-and-oidc.md)
-- JWT — [Act IX · 03 Taking the credential apart](../course/act-09-identity/03-jwt.md)
-- token verification — [Act IX · 04 Trusting a token you did not issue](../course/act-09-identity/04-verifying-a-token.md)
-- RBAC — [Act IX · 06 Two ways to write down a permission](../course/act-09-identity/06-rbac-and-abac.md)
-- kubeconfig — [Act V · 01a Talking to the cluster — kubectl](../course/act-05-kubernetes/01a-talking-to-the-cluster.md)
-
-**Unlocks:** capstone phase 4
-
-### Act X · 03b — Debugging a locked-down Pod
-
-*Use case:* On-call must debug a payments Pod in a restricted namespace, and kubectl debug is refused.
-
-**Teaches:** auth can-i --subresource, debug permissions
-
-**Needs:**
-
-- ephemeral container — [Act V · 08b A shell beside the app — ephemeral containers](../course/act-05-kubernetes/08b-kubectl-debug.md)
-- subresource — [Act V · 08b A shell beside the app — ephemeral containers](../course/act-05-kubernetes/08b-kubectl-debug.md)
-- profile — [Act V · 08b A shell beside the app — ephemeral containers](../course/act-05-kubernetes/08b-kubectl-debug.md)
-- RBAC — [Act IX · 06 Two ways to write down a permission](../course/act-09-identity/06-rbac-and-abac.md)
-- Pod Security Admission — [Act X · 03 A default that refuses](../course/act-10-cluster-security/03-a-default-that-refuses.md)
-- capability — [Act IV · 05c Who am I](../course/act-04-one-pretends-many/05c-who-am-i.md)
-
-### Act X · 09b — A proxy beside every Pod
-
-*Use case:* Security asks for every call between services to be encrypted and attributable, without changing a line of application code.
-
-**Teaches:** service mesh, workload identity, PeerAuthentication, mesh request counters
-
-**Needs:**
-
-- transparent proxy — [Act IV · 03e The transparent proxy](../course/act-04-one-pretends-many/03e-the-transparent-proxy.md)
-- sidecar — [Act IV · 03e The transparent proxy](../course/act-04-one-pretends-many/03e-the-transparent-proxy.md)
-- mTLS — [Act VIII · 06 The lock, opened](../course/act-08-trust/06-tls-opened.md)
-- NetworkPolicy — [Act V · 07 Network Policy — a filter table someone else has to enforce](../course/act-05-kubernetes/07-network-policy.md)
-- Service — [Act V · 04 Services and kube-proxy — what answers to a ClusterIP?](../course/act-05-kubernetes/04-services.md)
-- ephemeral container — [Act V · 08b A shell beside the app — ephemeral containers](../course/act-05-kubernetes/08b-kubectl-debug.md)
-
-### Act X · 09c — When the sidecar bites
-
-*Use case:* After the mesh went in, the nightly batch Job never finishes and checkout got slower.
-
-**Teaches:** native sidecar, protocol detection, ambient mode
-
-**Needs:**
-
-- service mesh — Act X · 09b A proxy beside every Pod *(planned)*
-- probes — [Act VII · 03 Who decides a container is working](../course/act-07-workloads/03-probes.md)
-
-### Act X · 09d — What the mesh is for
-
-*Use case:* payments v2 must reach 10% of customers first, and roll back in seconds if errors rise.
-
-**Teaches:** traffic split, retry and timeout, fault injection
-
-**Needs:**
-
-- canary — [Act V · 06c Splitting traffic by weight](../course/act-05-kubernetes/06c-traffic-split.md)
-- service mesh — Act X · 09b A proxy beside every Pod *(planned)*
-- mesh request counters — Act X · 09b A proxy beside every Pod *(planned)*
-- HTTPRoute — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
-- GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
-
-### Act X · 12 — Many teams, one cluster
-
-*Use case:* A contractor needs prod for two hours to debug a payment failure, then must lose it.
-
-**Teaches:** tenancy, per-namespace grant, expiring access, generate rule
-
-**Needs:**
-
-- RBAC — [Act IX · 06 Two ways to write down a permission](../course/act-09-identity/06-rbac-and-abac.md)
-- ResourceQuota — [Act X · 04 Deciding before it exists](../course/act-10-cluster-security/04-deciding-before-it-exists.md)
-- Kyverno — [Act X · 05 Policy as a product](../course/act-10-cluster-security/05-policy-as-a-product.md)
-- audit log — [Act X · 10 Seeing it happen](../course/act-10-cluster-security/10-seeing-it-happen.md)
-- /host and chroot — [Act V · 08d A shell on the node — debug profiles](../course/act-05-kubernetes/08d-debug-node.md)
-- GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
-- groups claim — Act IX · 07 Logging in to the cluster *(planned)*
-
-**Unlocks:** capstone phase 4
-
-### Act X · 12b — A repo per team
-
-*Use case:* The checkout team's repo shipped a ClusterRole, and Argo CD applied it, because Argo CD can do anything in the cluster.
-
-**Teaches:** ApplicationSet, AppProject
-
-**Needs:**
-
-- Application — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
-- app of apps — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
-- tenancy — Act X · 12 Many teams, one cluster *(planned)*
-- RBAC — [Act IX · 06 Two ways to write down a permission](../course/act-09-identity/06-rbac-and-abac.md)
-- GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
-
-**Unlocks:** capstone phase 4
 
 ### Act XI · 05c — A dashboard someone can read at 3 a.m.
 
@@ -317,16 +181,16 @@ The org: Terraform manages GitHub, Argo CD installs from platform-gitops, CI shi
 
 **Needs:**
 
-- Application — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
-- app of apps — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
-- sync wave — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
-- prune — Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)*
+- Application — [Act VII · 08d Argo CD — the loop with a record](../course/act-07-workloads/08d-argo-cd.md)
+- app of apps — [Act VII · 08e Argo CD — order, and many Applications](../course/act-07-workloads/08e-argo-cd-at-scale.md)
+- sync wave — [Act VII · 08e Argo CD — order, and many Applications](../course/act-07-workloads/08e-argo-cd-at-scale.md)
+- prune — [Act VII · 08d Argo CD — the loop with a record](../course/act-07-workloads/08d-argo-cd.md)
 - Helm — [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md)
 - Kustomize — [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md)
-- Terraform — Act VII · 08e Terraform — desired state with no controller *(planned)*
-- Terraform state — Act VII · 08e Terraform — desired state with no controller *(planned)*
-- plan — Act VII · 08e Terraform — desired state with no controller *(planned)*
-- module — Act VII · 08e Terraform — desired state with no controller *(planned)*
+- Terraform — Act VII · 08f Terraform — desired state with no controller *(planned)*
+- Terraform state — Act VII · 08f Terraform — desired state with no controller *(planned)*
+- plan — Act VII · 08f Terraform — desired state with no controller *(planned)*
+- module — Act VII · 08f Terraform — desired state with no controller *(planned)*
 
 ### Phase 3 — after Act VIII
 
@@ -337,9 +201,9 @@ TLS and trust: a root CA kept in 1Password, an intermediate in the cluster, cert
 - certificate — [Act VIII · 05 A claim someone else vouched for](../course/act-08-trust/05-certificates.md)
 - TLS — [Act III · 05 TLS](../course/act-03-the-internet/05-tls.md)
 - cert-manager — [Act VII · 08c When the chart is not yours](../course/act-07-workloads/08c-when-the-chart-is-not-yours.md)
-- intermediate CA — Act VIII · 07 The certificate that expired on a Saturday *(planned)*
-- certificate rotation — Act VIII · 07 The certificate that expired on a Saturday *(planned)*
-- trust bundle — Act VIII · 07 The certificate that expired on a Saturday *(planned)*
+- intermediate CA — [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md)
+- certificate rotation — [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md)
+- trust bundle — [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md)
 
 ### Phase 4 — after Act X
 
@@ -347,15 +211,15 @@ Tenancy and access: Keycloak logins mapped to team RBAC, a repo per team held in
 
 **Needs:**
 
-- identity provider — Act IX · 07 Logging in to the cluster *(planned)*
-- kubelogin — Act IX · 07 Logging in to the cluster *(planned)*
-- groups claim — Act IX · 07 Logging in to the cluster *(planned)*
+- identity provider — [Act IX · 07 Logging in to the cluster](../course/act-09-identity/07-logging-in-to-the-cluster.md)
+- kubelogin — [Act IX · 07 Logging in to the cluster](../course/act-09-identity/07-logging-in-to-the-cluster.md)
+- groups claim — [Act IX · 07 Logging in to the cluster](../course/act-09-identity/07-logging-in-to-the-cluster.md)
 - RBAC — [Act IX · 06 Two ways to write down a permission](../course/act-09-identity/06-rbac-and-abac.md)
-- tenancy — Act X · 12 Many teams, one cluster *(planned)*
-- expiring access — Act X · 12 Many teams, one cluster *(planned)*
+- tenancy — [Act X · 12 Many teams, one cluster](../course/act-10-cluster-security/12-many-teams-one-cluster.md)
+- expiring access — [Act X · 12 Many teams, one cluster](../course/act-10-cluster-security/12-many-teams-one-cluster.md)
 - audit log — [Act X · 10 Seeing it happen](../course/act-10-cluster-security/10-seeing-it-happen.md)
-- ApplicationSet — Act X · 12b A repo per team *(planned)*
-- AppProject — Act X · 12b A repo per team *(planned)*
+- ApplicationSet — [Act X · 12b A repo per team](../course/act-10-cluster-security/12b-a-repo-per-team.md)
+- AppProject — [Act X · 12b A repo per team](../course/act-10-cluster-security/12b-a-repo-per-team.md)
 
 ### Phase 5 — after Act X
 
@@ -368,7 +232,7 @@ Hardening and supply chain: Pod Security restricted, image and certificate polic
 - image scanning — [Act X · 08 What you shipped](../course/act-10-cluster-security/08-what-you-shipped.md)
 - image signing — [Act X · 08b Who says so](../course/act-10-cluster-security/08b-who-says-so.md)
 - runtime detection — [Act X · 10 Seeing it happen](../course/act-10-cluster-security/10-seeing-it-happen.md)
-- trust bundle — Act VIII · 07 The certificate that expired on a Saturday *(planned)*
+- trust bundle — [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md)
 
 ### Phase 6 — after Act XI
 
@@ -406,7 +270,7 @@ Break it: Chaos Mesh incidents plus an expired intermediate, a CA rotation, a de
 - the five debugging questions — [Act V · 08 The debugging method — five questions in order](../course/act-05-kubernetes/08-debugging.md)
 - RED — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
 - alert — [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md)
-- certificate rotation — Act VIII · 07 The certificate that expired on a Saturday *(planned)*
+- certificate rotation — [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md)
 
 ### Phase 9 — after Act XII
 
@@ -428,7 +292,7 @@ Optional — Kafka through Strimzi: topics and users requested from team repos, 
 - operator — [Act VII · 09 Adding a kind](../course/act-07-workloads/09-adding-a-kind.md)
 - CRD — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
 - mTLS — [Act VIII · 06 The lock, opened](../course/act-08-trust/06-tls-opened.md)
-- trust bundle — Act VIII · 07 The certificate that expired on a Saturday *(planned)*
+- trust bundle — [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md)
 - GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
 
 ### Phase 11 — after Act XII
@@ -437,8 +301,8 @@ Optional — Backstage: a developer portal over the same repos and teams
 
 **Needs:**
 
-- identity provider — Act IX · 07 Logging in to the cluster *(planned)*
-- ApplicationSet — Act X · 12b A repo per team *(planned)*
+- identity provider — [Act IX · 07 Logging in to the cluster](../course/act-09-identity/07-logging-in-to-the-cluster.md)
+- ApplicationSet — [Act X · 12b A repo per team](../course/act-10-cluster-security/12b-a-repo-per-team.md)
 - GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
 
 ## Concepts, by the lesson that introduces them
@@ -523,8 +387,9 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md) | Helm, Kustomize |
 | [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md) | GitOps |
 | [Act VII · 08c When the chart is not yours](../course/act-07-workloads/08c-when-the-chart-is-not-yours.md) | cert-manager |
-| Act VII · 08d Argo CD — the reconciler someone else wrote *(planned)* | Application, app of apps, sync wave, prune |
-| Act VII · 08e Terraform — desired state with no controller *(planned)* | Terraform, Terraform state, plan, provider, module |
+| [Act VII · 08d Argo CD — the loop with a record](../course/act-07-workloads/08d-argo-cd.md) | Application, prune |
+| [Act VII · 08e Argo CD — order, and many Applications](../course/act-07-workloads/08e-argo-cd-at-scale.md) | app of apps, sync wave |
+| Act VII · 08f Terraform — desired state with no controller *(planned)* | Terraform, Terraform state, plan, provider, module |
 | [Act VII · 09 Adding a kind](../course/act-07-workloads/09-adding-a-kind.md) | operator |
 | [Act VII · 10 Choosing the number](../course/act-07-workloads/10-choosing-the-number.md) | HorizontalPodAutoscaler |
 
@@ -534,7 +399,7 @@ Optional — Backstage: a developer portal over the same repos and teams
 |---|---|
 | [Act VIII · 05 A claim someone else vouched for](../course/act-08-trust/05-certificates.md) | certificate |
 | [Act VIII · 06 The lock, opened](../course/act-08-trust/06-tls-opened.md) | mTLS |
-| Act VIII · 07 The certificate that expired on a Saturday *(planned)* | intermediate CA, certificate rotation, trust bundle |
+| [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md) | intermediate CA, certificate rotation, trust bundle |
 
 ### Act IX
 
@@ -545,7 +410,7 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act IX · 04 Trusting a token you did not issue](../course/act-09-identity/04-verifying-a-token.md) | token verification |
 | [Act IX · 05 Delegation without handing over a password](../course/act-09-identity/05-oauth2-and-oidc.md) | OIDC |
 | [Act IX · 06 Two ways to write down a permission](../course/act-09-identity/06-rbac-and-abac.md) | RBAC |
-| Act IX · 07 Logging in to the cluster *(planned)* | structured authentication, identity provider, kubelogin, groups claim |
+| [Act IX · 07 Logging in to the cluster](../course/act-09-identity/07-logging-in-to-the-cluster.md) | structured authentication, identity provider, kubelogin, groups claim |
 
 ### Act X
 
@@ -553,17 +418,17 @@ Optional — Backstage: a developer portal over the same repos and teams
 |---|---|
 | [Act X · 02 When the kernel says no](../course/act-10-cluster-security/02-the-kernel-says-no.md) | seccomp |
 | [Act X · 03 A default that refuses](../course/act-10-cluster-security/03-a-default-that-refuses.md) | Pod Security Admission |
-| Act X · 03b Debugging a locked-down Pod *(planned)* | auth can-i --subresource, debug permissions |
+| [Act X · 03b Debugging a locked-down Pod](../course/act-10-cluster-security/03b-debugging-a-locked-down-pod.md) | auth can-i --subresource, debug permissions |
 | [Act X · 04 Deciding before it exists](../course/act-10-cluster-security/04-deciding-before-it-exists.md) | ResourceQuota |
 | [Act X · 05 Policy as a product](../course/act-10-cluster-security/05-policy-as-a-product.md) | Kyverno |
 | [Act X · 08 What you shipped](../course/act-10-cluster-security/08-what-you-shipped.md) | image scanning |
 | [Act X · 08b Who says so](../course/act-10-cluster-security/08b-who-says-so.md) | image signing |
-| Act X · 09b A proxy beside every Pod *(planned)* | service mesh, workload identity, PeerAuthentication, mesh request counters |
-| Act X · 09c When the sidecar bites *(planned)* | native sidecar, protocol detection, ambient mode |
-| Act X · 09d What the mesh is for *(planned)* | traffic split, retry and timeout, fault injection |
+| [Act X · 09b A proxy beside every Pod](../course/act-10-cluster-security/09b-a-proxy-beside-every-pod.md) | service mesh, workload identity, PeerAuthentication, mesh request counters |
+| [Act X · 09c When the sidecar bites](../course/act-10-cluster-security/09c-when-the-sidecar-bites.md) | native sidecar, protocol detection, ambient mode |
+| [Act X · 09d What the mesh is for](../course/act-10-cluster-security/09d-what-the-mesh-is-for.md) | traffic split, retry and timeout, fault injection |
 | [Act X · 10 Seeing it happen](../course/act-10-cluster-security/10-seeing-it-happen.md) | audit log, runtime detection |
-| Act X · 12 Many teams, one cluster *(planned)* | tenancy, per-namespace grant, expiring access, generate rule |
-| Act X · 12b A repo per team *(planned)* | ApplicationSet, AppProject |
+| [Act X · 12 Many teams, one cluster](../course/act-10-cluster-security/12-many-teams-one-cluster.md) | tenancy, per-namespace grant, expiring access, generate rule, impersonation |
+| [Act X · 12b A repo per team](../course/act-10-cluster-security/12b-a-repo-per-team.md) | ApplicationSet, AppProject, sync, generator |
 
 ### Act XI
 

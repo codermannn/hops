@@ -145,14 +145,14 @@
     "trace": {"name": "trace", "introduced": "act-11-observability/06-which-request-was-slow.md"},
 
     "argo-cd-application": {"name": "Application", "introduced": "act-07-workloads/08d-argo-cd.md"},
-    "app-of-apps": {"name": "app of apps", "introduced": "act-07-workloads/08d-argo-cd.md"},
-    "sync-wave": {"name": "sync wave", "introduced": "act-07-workloads/08d-argo-cd.md"},
+    "app-of-apps": {"name": "app of apps", "introduced": "act-07-workloads/08e-argo-cd-at-scale.md"},
+    "sync-wave": {"name": "sync wave", "introduced": "act-07-workloads/08e-argo-cd-at-scale.md"},
     "prune": {"name": "prune", "introduced": "act-07-workloads/08d-argo-cd.md"},
-    "terraform": {"name": "Terraform", "aliases": ["OpenTofu"], "introduced": "act-07-workloads/08e-terraform.md", "needs": ["reconciliation"]},
-    "terraform-state": {"name": "Terraform state", "introduced": "act-07-workloads/08e-terraform.md", "needs": ["terraform"]},
-    "terraform-plan": {"name": "plan", "introduced": "act-07-workloads/08e-terraform.md", "needs": ["terraform-state"]},
-    "terraform-provider": {"name": "provider", "introduced": "act-07-workloads/08e-terraform.md", "needs": ["terraform"]},
-    "terraform-module": {"name": "module", "introduced": "act-07-workloads/08e-terraform.md", "needs": ["terraform"]},
+    "terraform": {"name": "Terraform", "aliases": ["OpenTofu"], "introduced": "act-07-workloads/08f-terraform.md", "needs": ["reconciliation"]},
+    "terraform-state": {"name": "Terraform state", "introduced": "act-07-workloads/08f-terraform.md", "needs": ["terraform"]},
+    "terraform-plan": {"name": "plan", "introduced": "act-07-workloads/08f-terraform.md", "needs": ["terraform-state"]},
+    "terraform-provider": {"name": "provider", "introduced": "act-07-workloads/08f-terraform.md", "needs": ["terraform"]},
+    "terraform-module": {"name": "module", "introduced": "act-07-workloads/08f-terraform.md", "needs": ["terraform"]},
     "intermediate-ca": {"name": "intermediate CA", "introduced": "act-08-trust/07-the-certificate-that-expired-on-a-saturday.md", "needs": ["certificate"]},
     "cert-rotation": {"name": "certificate rotation", "introduced": "act-08-trust/07-the-certificate-that-expired-on-a-saturday.md", "needs": ["intermediate-ca"]},
     "trust-bundle": {"name": "trust bundle", "aliases": ["trust-manager"], "introduced": "act-08-trust/07-the-certificate-that-expired-on-a-saturday.md", "needs": ["certificate", "cert-manager"]},
@@ -179,6 +179,9 @@
     "applicationset": {"name": "ApplicationSet", "introduced": "act-10-cluster-security/12b-a-repo-per-team.md", "needs": ["argo-cd-application"]},
     "app-project": {"name": "AppProject", "introduced": "act-10-cluster-security/12b-a-repo-per-team.md", "needs": ["argo-cd-application", "tenancy"]},
     "generate-rule": {"name": "generate rule", "introduced": "act-10-cluster-security/12-many-teams-one-cluster.md"},
+    "impersonation": {"name": "impersonation", "introduced": "act-10-cluster-security/12-many-teams-one-cluster.md"},
+    "argo-sync": {"name": "sync", "introduced": "act-10-cluster-security/12b-a-repo-per-team.md"},
+    "appset-generator": {"name": "generator", "introduced": "act-10-cluster-security/12b-a-repo-per-team.md"},
     "red-method": {"name": "RED", "introduced": "act-11-observability/05c-a-dashboard-for-3am.md"},
     "use-method": {"name": "USE", "introduced": "act-11-observability/05c-a-dashboard-for-3am.md"},
     "dashboard-variable": {"name": "dashboard variable", "introduced": "act-11-observability/05c-a-dashboard-for-3am.md"},
@@ -209,71 +212,12 @@
   },
 
   "planned": {
-    "act-07-workloads/08d-argo-cd.md": {
-      "title": "Argo CD — the reconciler someone else wrote",
-      "use_case": "Someone fixed prod with kubectl edit on Friday night; on Monday nobody knows what is running or why, and thirty Applications have no order between them.",
-      "teaches": ["argo-cd-application", "app-of-apps", "sync-wave", "prune"],
-      "needs": ["gitops", "helm", "kustomize", "crd", "reconciliation"],
-      "unlocks": ["capstone.2"]
-    },
-    "act-07-workloads/08e-terraform.md": {
+    "act-07-workloads/08f-terraform.md": {
       "title": "Terraform — desired state with no controller",
       "use_case": "Someone switched off a branch rule in GitHub's settings to push a hotfix, and it stayed off for a month, because nothing was watching.",
       "teaches": ["terraform", "terraform-state", "terraform-plan", "terraform-provider", "terraform-module"],
       "needs": ["reconciliation", "gitops", "argo-cd-application"],
       "unlocks": ["capstone.2"]
-    },
-    "act-08-trust/07-the-certificate-that-expired-on-a-saturday.md": {
-      "title": "The certificate that expired on a Saturday",
-      "use_case": "The intermediate CA expired on a Saturday: the renewed certificates were fine, but one service still trusted only the old bundle, and checkout failed for six hours.",
-      "teaches": ["intermediate-ca", "cert-rotation", "trust-bundle"],
-      "needs": ["certificate", "tls", "mtls", "cert-manager"],
-      "unlocks": ["capstone.3"]
-    },
-    "act-09-identity/07-logging-in-to-the-cluster.md": {
-      "title": "Logging in to the cluster",
-      "use_case": "An engineer leaves the company, and everyone shared one admin certificate.",
-      "teaches": ["structured-authentication", "identity-provider", "kubelogin", "groups-claim"],
-      "needs": ["oidc", "jwt", "token-verification", "rbac", "kubeconfig"],
-      "unlocks": ["capstone.4"]
-    },
-    "act-10-cluster-security/03b-debugging-a-locked-down-pod.md": {
-      "title": "Debugging a locked-down Pod",
-      "use_case": "On-call must debug a payments Pod in a restricted namespace, and kubectl debug is refused.",
-      "teaches": ["can-i-subresource", "debug-rbac"],
-      "needs": ["ephemeral-container", "subresource", "debug-profile", "rbac", "pod-security-admission", "capability"]
-    },
-    "act-10-cluster-security/09b-a-proxy-beside-every-pod.md": {
-      "title": "A proxy beside every Pod",
-      "use_case": "Security asks for every call between services to be encrypted and attributable, without changing a line of application code.",
-      "teaches": ["service-mesh", "mesh-identity", "peer-authentication", "mesh-metrics"],
-      "needs": ["transparent-proxy", "sidecar", "mtls", "network-policy", "service", "ephemeral-container"]
-    },
-    "act-10-cluster-security/09c-when-the-sidecar-bites.md": {
-      "title": "When the sidecar bites",
-      "use_case": "After the mesh went in, the nightly batch Job never finishes and checkout got slower.",
-      "teaches": ["native-sidecar", "protocol-detection", "ambient-mode"],
-      "needs": ["service-mesh", "probes"]
-    },
-    "act-10-cluster-security/09d-what-the-mesh-is-for.md": {
-      "title": "What the mesh is for",
-      "use_case": "payments v2 must reach 10% of customers first, and roll back in seconds if errors rise.",
-      "teaches": ["traffic-split", "retry-timeout", "fault-injection"],
-      "needs": ["canary", "service-mesh", "mesh-metrics", "httproute", "gitops"]
-    },
-    "act-10-cluster-security/12-many-teams-one-cluster.md": {
-      "title": "Many teams, one cluster",
-      "use_case": "A contractor needs prod for two hours to debug a payment failure, then must lose it.",
-      "teaches": ["tenancy", "per-namespace-grant", "expiring-access", "generate-rule"],
-      "needs": ["rbac", "resource-quota", "kyverno", "audit-log", "node-debug", "gitops", "groups-claim"],
-      "unlocks": ["capstone.4"]
-    },
-    "act-10-cluster-security/12b-a-repo-per-team.md": {
-      "title": "A repo per team",
-      "use_case": "The checkout team's repo shipped a ClusterRole, and Argo CD applied it, because Argo CD can do anything in the cluster.",
-      "teaches": ["applicationset", "app-project"],
-      "needs": ["argo-cd-application", "app-of-apps", "tenancy", "rbac", "gitops"],
-      "unlocks": ["capstone.4"]
     },
     "act-11-observability/05c-a-dashboard-for-3am.md": {
       "title": "A dashboard someone can read at 3 a.m.",

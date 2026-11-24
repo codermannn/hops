@@ -77,6 +77,7 @@ Beyond that: `python3` for unpacking tokens, and the `cryptography` package from
 - **04 · [Trusting a token you did not issue](04-verifying-a-token.md)** — check the signature on that credential by hand, against a key the cluster publishes to everyone it already trusts, and find the attacks that have nothing to do with breaking the mathematics.
 - **05 · [Delegation without handing over a password](05-oauth2-and-oidc.md)** — the problem OAuth2 actually solves, built by hand before you meet a real provider.
 - **06 · [Two ways to write down a permission](06-rbac-and-abac.md)** — the two models, kept deliberately vendor-neutral, so that Kubernetes RBAC and AWS IAM are both recognition rather than new material.
+- **07 · [Logging in to the cluster](07-logging-in-to-the-cluster.md)** — make the API server trust the identity provider of lesson 05: an `AuthenticationConfiguration` read three ways, a group that arrives as `oidc:system:masters` and gets nothing, and an engineer who leaves while a token they hold keeps working for exactly one lifespan.
 
 Then: **[test yourself](test-yourself.md)** · **[diagnose it](diagnose.md)**.
 

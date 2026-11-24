@@ -1,11 +1,11 @@
 {
   "course": {
-    "words": 481421,
+    "words": 507516,
     "diagrams": 53,
-    "snippets": 1839,
-    "outputs": 1191,
-    "pictures": 60,
-    "files": 157
+    "snippets": 1965,
+    "outputs": 1283,
+    "pictures": 64,
+    "files": 168
   },
   "acts": {
     "(root)": {
@@ -73,36 +73,36 @@
       "files": 13
     },
     "act-07-workloads": {
-      "words": 52887,
+      "words": 57376,
       "diagrams": 1,
-      "snippets": 274,
-      "outputs": 121,
-      "pictures": 0,
-      "files": 15
+      "snippets": 299,
+      "outputs": 135,
+      "pictures": 1,
+      "files": 17
     },
     "act-08-trust": {
-      "words": 29802,
+      "words": 32959,
       "diagrams": 0,
-      "snippets": 67,
-      "outputs": 63,
+      "snippets": 79,
+      "outputs": 74,
       "pictures": 0,
-      "files": 9
+      "files": 11
     },
     "act-09-identity": {
-      "words": 29446,
+      "words": 32274,
       "diagrams": 1,
-      "snippets": 85,
-      "outputs": 64,
-      "pictures": 1,
-      "files": 9
+      "snippets": 97,
+      "outputs": 70,
+      "pictures": 2,
+      "files": 10
     },
     "act-10-cluster-security": {
-      "words": 85216,
+      "words": 100837,
       "diagrams": 0,
-      "snippets": 300,
-      "outputs": 229,
-      "pictures": 7,
-      "files": 15
+      "snippets": 377,
+      "outputs": 290,
+      "pictures": 9,
+      "files": 21
     },
     "act-11-observability": {
       "words": 28253,
@@ -170,17 +170,17 @@
           "n": 5,
           "counted": true,
           "drills": 12,
-          "words": 52887,
+          "words": 57376,
           "diagrams": 1,
-          "snippets": 274,
-          "outputs": 121,
-          "pictures": 0
+          "snippets": 299,
+          "outputs": 135,
+          "pictures": 1
         },
         {
           "n": 6,
           "counted": true,
           "drills": 3,
-          "words": 5745,
+          "words": 5701,
           "diagrams": 0,
           "snippets": 14,
           "outputs": 10,
@@ -200,7 +200,7 @@
           "n": 8,
           "counted": true,
           "drills": 6,
-          "words": 17151,
+          "words": 17050,
           "diagrams": 0,
           "snippets": 35,
           "outputs": 33,
@@ -210,24 +210,24 @@
           "n": 9,
           "counted": true,
           "drills": 16,
-          "words": 103356,
+          "words": 119025,
           "diagrams": 1,
-          "snippets": 350,
-          "outputs": 265,
-          "pictures": 8
+          "snippets": 427,
+          "outputs": 326,
+          "pictures": 10
         }
       ],
       "path": {
-        "words": 416454,
+        "words": 436467,
         "diagrams": 49,
-        "snippets": 1661,
-        "outputs": 1060,
-        "pictures": 54,
+        "snippets": 1763,
+        "outputs": 1135,
+        "pictures": 57,
         "drills": 77
       },
       "optional": {
         "words": 61092,
-        "pct": 12.7
+        "pct": 12.0
       }
     },
     "C": {
@@ -328,41 +328,41 @@
           "n": 9,
           "counted": true,
           "drills": 12,
-          "words": 52887,
+          "words": 57376,
           "diagrams": 1,
-          "snippets": 274,
-          "outputs": 121,
-          "pictures": 0
+          "snippets": 299,
+          "outputs": 135,
+          "pictures": 1
         },
         {
           "n": 10,
           "counted": true,
           "drills": 6,
-          "words": 29802,
+          "words": 32959,
           "diagrams": 0,
-          "snippets": 67,
-          "outputs": 63,
+          "snippets": 79,
+          "outputs": 74,
           "pictures": 0
         },
         {
           "n": 11,
           "counted": true,
           "drills": 6,
-          "words": 29446,
+          "words": 32274,
           "diagrams": 1,
-          "snippets": 85,
-          "outputs": 64,
-          "pictures": 1
+          "snippets": 97,
+          "outputs": 70,
+          "pictures": 2
         },
         {
           "n": 12,
           "counted": true,
           "drills": 13,
-          "words": 85216,
+          "words": 100837,
           "diagrams": 0,
-          "snippets": 300,
-          "outputs": 229,
-          "pictures": 7
+          "snippets": 377,
+          "outputs": 290,
+          "pictures": 9
         },
         {
           "n": 13,
@@ -376,11 +376,11 @@
         }
       ],
       "path": {
-        "words": 481421,
+        "words": 507516,
         "diagrams": 53,
-        "snippets": 1839,
-        "outputs": 1191,
-        "pictures": 60,
+        "snippets": 1965,
+        "outputs": 1283,
+        "pictures": 64,
         "drills": 86
       }
     }
@@ -1219,15 +1219,31 @@
       "flow_cues": 4
     },
     "act-07-workloads/08c-when-the-chart-is-not-yours.md": {
-      "words": 3764,
+      "words": 3769,
       "diagrams": 0,
       "snippets": 28,
       "outputs": 18,
       "pictures": 0,
       "flow_cues": 9
     },
+    "act-07-workloads/08d-argo-cd.md": {
+      "words": 2510,
+      "diagrams": 0,
+      "snippets": 16,
+      "outputs": 11,
+      "pictures": 0,
+      "flow_cues": 7
+    },
+    "act-07-workloads/08e-argo-cd-at-scale.md": {
+      "words": 1868,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 3,
+      "pictures": 1,
+      "flow_cues": 5
+    },
     "act-07-workloads/09-adding-a-kind.md": {
-      "words": 2978,
+      "words": 2979,
       "diagrams": 0,
       "snippets": 20,
       "outputs": 7,
@@ -1243,12 +1259,12 @@
       "flow_cues": 8
     },
     "act-07-workloads/README.md": {
-      "words": 1488,
+      "words": 1593,
       "diagrams": 0,
       "snippets": 1,
       "outputs": 1,
       "pictures": 0,
-      "flow_cues": 6
+      "flow_cues": 7
     },
     "act-07-workloads/diagnose.md": {
       "words": 11619,
@@ -1307,15 +1323,31 @@
       "flow_cues": 6
     },
     "act-08-trust/06-tls-opened.md": {
-      "words": 3945,
+      "words": 3766,
       "diagrams": 0,
       "snippets": 6,
       "outputs": 6,
       "pictures": 0,
-      "flow_cues": 12
+      "flow_cues": 11
+    },
+    "act-08-trust/07-the-certificate-that-expired-on-a-saturday.md": {
+      "words": 1678,
+      "diagrams": 0,
+      "snippets": 6,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 2
+    },
+    "act-08-trust/07b-every-copy-of-a-certificate.md": {
+      "words": 1580,
+      "diagrams": 0,
+      "snippets": 6,
+      "outputs": 5,
+      "pictures": 0,
+      "flow_cues": 3
     },
     "act-08-trust/README.md": {
-      "words": 1542,
+      "words": 1618,
       "diagrams": 0,
       "snippets": 1,
       "outputs": 1,
@@ -1331,7 +1363,7 @@
       "flow_cues": 16
     },
     "act-08-trust/test-yourself.md": {
-      "words": 3747,
+      "words": 3749,
       "diagrams": 0,
       "snippets": 0,
       "outputs": 0,
@@ -1379,15 +1411,23 @@
       "flow_cues": 22
     },
     "act-09-identity/06-rbac-and-abac.md": {
-      "words": 5745,
+      "words": 5701,
       "diagrams": 0,
       "snippets": 14,
       "outputs": 10,
       "pictures": 0,
-      "flow_cues": 12
+      "flow_cues": 11
+    },
+    "act-09-identity/07-logging-in-to-the-cluster.md": {
+      "words": 2824,
+      "diagrams": 0,
+      "snippets": 12,
+      "outputs": 6,
+      "pictures": 1,
+      "flow_cues": 4
     },
     "act-09-identity/README.md": {
-      "words": 1366,
+      "words": 1416,
       "diagrams": 0,
       "snippets": 1,
       "outputs": 1,
@@ -1403,7 +1443,7 @@
       "flow_cues": 17
     },
     "act-09-identity/test-yourself.md": {
-      "words": 3232,
+      "words": 3230,
       "diagrams": 0,
       "snippets": 0,
       "outputs": 0,
@@ -1434,8 +1474,16 @@
       "pictures": 1,
       "flow_cues": 11
     },
+    "act-10-cluster-security/03b-debugging-a-locked-down-pod.md": {
+      "words": 3231,
+      "diagrams": 0,
+      "snippets": 21,
+      "outputs": 19,
+      "pictures": 0,
+      "flow_cues": 4
+    },
     "act-10-cluster-security/04-deciding-before-it-exists.md": {
-      "words": 7935,
+      "words": 7931,
       "diagrams": 0,
       "snippets": 27,
       "outputs": 22,
@@ -1483,36 +1531,76 @@
       "flow_cues": 16
     },
     "act-10-cluster-security/09-encryption-between-pods.md": {
-      "words": 5778,
+      "words": 5785,
       "diagrams": 0,
       "snippets": 16,
       "outputs": 16,
       "pictures": 0,
       "flow_cues": 20
     },
+    "act-10-cluster-security/09b-a-proxy-beside-every-pod.md": {
+      "words": 2843,
+      "diagrams": 0,
+      "snippets": 14,
+      "outputs": 13,
+      "pictures": 1,
+      "flow_cues": 11
+    },
+    "act-10-cluster-security/09c-when-the-sidecar-bites.md": {
+      "words": 2544,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 6,
+      "pictures": 1,
+      "flow_cues": 8
+    },
+    "act-10-cluster-security/09d-what-the-mesh-is-for.md": {
+      "words": 2227,
+      "diagrams": 0,
+      "snippets": 9,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 1
+    },
     "act-10-cluster-security/10-seeing-it-happen.md": {
-      "words": 8764,
+      "words": 8766,
       "diagrams": 0,
       "snippets": 25,
       "outputs": 16,
       "pictures": 0,
-      "flow_cues": 23
+      "flow_cues": 21
     },
     "act-10-cluster-security/11-secrets-from-outside.md": {
-      "words": 5110,
+      "words": 5112,
       "diagrams": 0,
       "snippets": 10,
       "outputs": 7,
       "pictures": 1,
       "flow_cues": 16
     },
+    "act-10-cluster-security/12-many-teams-one-cluster.md": {
+      "words": 2157,
+      "diagrams": 0,
+      "snippets": 13,
+      "outputs": 10,
+      "pictures": 0,
+      "flow_cues": 4
+    },
+    "act-10-cluster-security/12b-a-repo-per-team.md": {
+      "words": 2350,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 7,
+      "pictures": 0,
+      "flow_cues": 5
+    },
     "act-10-cluster-security/README.md": {
-      "words": 1644,
+      "words": 1906,
       "diagrams": 0,
       "snippets": 0,
       "outputs": 0,
       "pictures": 1,
-      "flow_cues": 7
+      "flow_cues": 9
     },
     "act-10-cluster-security/diagnose.md": {
       "words": 11536,

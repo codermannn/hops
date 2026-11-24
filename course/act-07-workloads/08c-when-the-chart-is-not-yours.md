@@ -640,4 +640,4 @@ then?
 
 ---
 
-← Prev: **[GitOps, which you have already built](08b-gitops.md)** · ↑ **[Act VII overview](README.md)** · Next: **[Adding a kind](09-adding-a-kind.md)** →
+← Prev: **[GitOps, which you have already built](08b-gitops.md)** · ↑ **[Act VII overview](README.md)** · Next: **[Argo CD — the loop with a record](08d-argo-cd.md)** →

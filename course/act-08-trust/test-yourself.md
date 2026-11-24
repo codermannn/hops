@@ -286,4 +286,4 @@ The general form is the act's organising question: **which of the four promises 
 
 ---
 
-↑ **[Act VIII overview](README.md)** · Prev: **[The lock, opened](06-tls-opened.md)** · Next: **[Diagnose it](diagnose.md)** →
+↑ **[Act VIII overview](README.md)** · Prev: **[Every copy of a certificate](07b-every-copy-of-a-certificate.md)** · Next: **[Diagnose it](diagnose.md)** →

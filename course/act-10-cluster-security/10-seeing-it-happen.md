@@ -1002,4 +1002,4 @@ That `ls` before the `rm` is the lesson's last measurement. Auditing is off, the
 
 ---
 
-↑ **[Act X overview](README.md)** · Prev: **[Encryption between Pods](09-encryption-between-pods.md)** · Next: **[Secrets from outside the cluster](11-secrets-from-outside.md)** →
+↑ **[Act X overview](README.md)** · Prev: **[What the mesh is for](09d-what-the-mesh-is-for.md)** · Next: **[Secrets from outside the cluster](11-secrets-from-outside.md)** →

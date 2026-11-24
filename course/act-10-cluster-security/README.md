@@ -60,6 +60,7 @@ Several lessons edit the API server's static Pod manifest. That is a real contro
 - **01 · [What a container is allowed to do](01-what-a-container-may-do.md)** — the flag you have typed since the orientation page, and the far more interesting question of what a container has without it.
 - **02 · [When the kernel says no](02-the-kernel-says-no.md)** — fourteen capabilities against three hundred syscalls, and what stands in front of the rest.
 - **03 · [A default that refuses](03-a-default-that-refuses.md)** — making the previous two lessons mandatory instead of optional, and finding out where that policy actually lives.
+3b. **[Debugging a locked-down Pod](03b-debugging-a-locked-down-pod.md)** — `kubectl debug` is a write, so admission, RBAC and an image rule each get a say. A missing `pods/attach` makes `-i` exit 0 with no shell, and a `restricted` namespace admits one profile that cannot run `tcpdump`.
 - **04 · [Deciding before it exists](04-deciding-before-it-exists.md)** — a rule nobody built in.
 - **05 · [Policy as a product](05-policy-as-a-product.md)** — the two engines everybody actually runs, and writing rules in both.
 - **06 · [A Secret that is actually secret](06-a-secret-that-is-actually-secret.md)** — the one of Act VII's three locations that cluster configuration can close.
@@ -67,8 +68,13 @@ Several lessons edit the API server's static Pod manifest. That is a real contro
 - **08 · [What you shipped](08-what-you-shipped.md)** — the decision made earliest, knowing least, about an artifact that will be running for two years.
 8b. **[Who says so](08b-who-says-so.md)** — the same artifact, once you need somebody else to take your word for it. Signing, and the cluster checking before a Pod is admitted.
 - **09 · [Encryption between Pods](09-encryption-between-pods.md)** — Act VIII's handshake, applied to traffic that never leaves the cluster.
+9b. **[A proxy beside every Pod](09b-a-proxy-beside-every-pod.md)** *(optional)* — a mesh is 03e's `REDIRECT`, written by an init container, with mutual TLS between proxies. Plain calls work until you say `STRICT`, and then the refusal is a reset connection.
+9c. **[When the sidecar bites](09c-when-the-sidecar-bites.md)** *(optional)* — a Job that never finishes, a first call that fails, a port name that switches off per-request metrics, and the bill: about half a millisecond a call and 30 MB a Pod. Native sidecars fix the first two.
+9d. **[What the mesh is for](09d-what-the-mesh-is-for.md)** *(optional)* — a canary of `payments` v2 by weight rather than replica count, retries that cut failures from 11 to 1 and hide the broken release while doing it, an injected delay that a route timeout does *not* bound, and a rollback that is `git revert` plus an apply.
 - **10 · [Seeing it happen](10-seeing-it-happen.md)** — the two controls that refuse nothing, and why a system needs them anyway.
 - **11 · [Secrets from outside the cluster](11-secrets-from-outside.md)** — how organisations actually do this, and why none of it is on an exam.
+- **12 · [Many teams, one cluster](12-many-teams-one-cluster.md)** — one label on a Namespace generates its grant, quota and default-deny, and a contractor's access ends by itself. Kyverno needs its own RBAC to do either, and a missing grant fails quietly in the controller's log.
+12b. **[A repo per team](12b-a-repo-per-team.md)** — a repo is a way round every permission, because Argo CD acts as itself. An `AppProject` fences repos, destinations and cluster-scoped kinds, and an `ApplicationSet` stamps one fenced Application per team.
 
 Then **[test yourself](test-yourself.md)**, the eleven **[on-call drills](diagnose.md)** — where every component is healthy, every command succeeds, and the control is not doing what somebody believes it is doing.
 

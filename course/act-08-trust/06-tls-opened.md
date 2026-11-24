@@ -304,10 +304,8 @@ cd "${TMPDIR:-/tmp}" && pkill -f 's_server -cert' ; rm -rf tls
 > the identity is load-bearing; explain why a failing client certificate reads as success on the
 > client; and say where TLS stops.
 
-**Which raises:** the act is finished and the lock is open. Look at what you can now do, though, and notice how narrow it is. You can prove that a connection reaches the party named in a certificate, and you can read a name out of `depth=0` — `CN=rahul`, `O=kubeadm:cluster-admins`. **And then what?** A name is not a permission. Nothing in five lessons of cryptography has any opinion about what `rahul` may do, and that group string means anything at all only because something *outside* the certificate treats it as meaningful. Act VI has already shown you that a cluster does this in more than one way — one group is granted its power by a rule you can read and edit, and another is hardwired into the API server and consults no rule whatsoever. Cryptography cannot tell those two apart. It put a string in a field, correctly, and stopped.
-
-Which is the handover. Cryptography answers *who is this*, exhaustively and beautifully, and the question it does not touch — **what may they do** — is a different subject with its own vocabulary, its own models, and its own catastrophic failure modes. That is **[Act IX](../act-09-identity/README.md)**, and it starts by making you prove that the distinction is real rather than taking it on trust. Carry one habit into it: every time you meet a rule granting a permission, ask this act's question in its new costume — *what is being proved here, and what is merely being assumed?*
+**Which raises:** the lock is open and you have watched one connection work. But every check in this act was made at one moment, and a certificate is also a clock. A chain has three of them, and each link carries its own end date. What happens on the day the middle one runs out, and who holds a copy of it that nobody renews?
 
 ---
 
-↑ **[Act VIII overview](README.md)** · Prev: **[A claim someone else vouched for](05-certificates.md)** · Next: **[Test yourself](test-yourself.md)** →
+↑ **[Act VIII overview](README.md)** · Prev: **[A claim someone else vouched for](05-certificates.md)** · Next: **[The certificate that expired on a Saturday](07-the-certificate-that-expired-on-a-saturday.md)** →

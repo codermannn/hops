@@ -896,4 +896,4 @@ The fixes are all narrowing. Scope `rules` to the resources and operations the r
 
 ---
 
-↑ **[Act X overview](README.md)** · Prev: **[A default that refuses](03-a-default-that-refuses.md)** · Next: *Policy as a product* — not yet written →
+↑ **[Act X overview](README.md)** · Prev: **[Debugging a locked-down Pod](03b-debugging-a-locked-down-pod.md)** · Next: **[Policy as a product](05-policy-as-a-product.md)** →
