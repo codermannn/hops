@@ -152,10 +152,11 @@
       {"n": 10, "include": ["act-08-trust/**"], "drills": ["act-8/*"]},
       {"n": 11, "include": ["act-09-identity/**"], "drills": ["act-9/*"]},
       {"n": 12, "include": ["act-10-cluster-security/**"], "drills": ["act-10/*"]},
-      {"n": 13, "include": ["act-11-observability/**"], "drills": ["act-11/*"]}
+      {"n": 13, "include": ["act-11-observability/**"], "drills": ["act-11/*"]},
+      {"n": 14, "include": ["act-12-ebpf/**"], "drills": []}
     ],
     "summaries": [
-      {"label": "total", "through_step": 13}
+      {"label": "total", "through_step": 14}
     ]
   }
 }

@@ -5,7 +5,7 @@ Every answer in Act V came out of a file on a node. The socket ledger in `/proc/
 Now do the same thing for a Pod. Make one first — the Act V labs cleaned up after themselves, so nothing is running:
 
 ```bash
-kubectl run db-0 --image=hashicorp/http-echo -- /http-echo -text=db-0 -listen=:5432
+kubectl run db-0 --image=hashicorp/http-echo --command -- /http-echo -text=db-0 -listen=:5432
 kubectl wait --for=condition=Ready pod/db-0 --timeout=90s
 ```
 

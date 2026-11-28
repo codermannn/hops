@@ -110,6 +110,7 @@ export const ACTS = [
   { srcDir: 'act-09-identity', slug: 'act-9' },
   { srcDir: 'act-10-cluster-security', slug: 'act-10' },
   { srcDir: 'act-11-observability', slug: 'act-11' },
+  { srcDir: 'act-12-ebpf', slug: 'act-12' },
 ];
 
 // The sidebar, eyebrows and progress page read `src/data/acts.json`; the sync reads the list above.
@@ -221,12 +222,14 @@ export const CODE_PAGE = { dest: 'capstone/the-code.md', order: 4 };
 
 /** Supporting pages sort after the numbered lessons, in the order each act's README recommends. */
 export const SUPPORTING_ORDER = {
+  'levels.md': 880,
   'kinds.md': 890,
   'test-yourself.md': 900,
   'diagnose.md': 910,
 };
 
 export const SUPPORTING_LABELS = {
+  'levels.md': 'What you can see, and from where',
   'kinds.md': 'Every built-in kind',
   'test-yourself.md': 'Test yourself',
   'diagnose.md': 'Diagnose it',

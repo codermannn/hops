@@ -23,6 +23,7 @@ export type MotifName =
   | 'act-9'
   | 'act-10'
   | 'act-11'
+  | 'act-12'
   | 'capstone'
   | 'reference'
   | 'exam-prep';
@@ -61,6 +62,7 @@ const SECTIONS: Record<MotifName, Section> = {
     motif: 'act-11',
     href: '/act-11/',
   },
+  'act-12': { label: 'Act XII · eBPF, opened', motif: 'act-12', href: '/act-12/' },
   capstone: { label: 'Capstone', motif: 'capstone' },
   // Reference gained an overview page with the instrument-panel wing, so its eyebrow links up like an
   // act's rather than sitting as plain text. That also hands `tagLessonNav` the section, which is what

@@ -157,7 +157,7 @@ received traceparent: 00-4cefa960b71a23cf87a6935507bbaac3-0c5dbc4e48f31280-01
 
 ### The honest ceiling, stated before you build anything on top of it
 
-This is the one signal in the whole act you genuinely cannot get without touching the application, and it is worth saying plainly rather than discovering it after building a bigger version: an eBPF datapath — Hubble, which Act V and Act X already gave you — sees every packet cross a socket boundary, both directions, at line rate, with zero code changed. It can tell you a span for "A called B" and a separate span for "B called C." **It cannot see a single instruction of what happened inside B between receiving A's request and issuing its own to C**, because that gap is CPU time in a process, not bytes on a wire, and a datapath only ever sees the wire. A service mesh's sidecar has exactly the same horizon for exactly the same reason — it, too, only sees requests entering and leaving the Pod. Mesh-only tracing produces spans shaped precisely like the gaps in your own code: accurate at every boundary, and silent about everything in between, which is usually where the actual slowness lives.
+This is the one signal in the whole act you genuinely cannot get without touching the application, and it is worth saying plainly rather than discovering it after building a bigger version: an eBPF datapath with a flow log — Hubble, which Act V and Act X named but never ran — sees every packet cross a socket boundary, both directions, at line rate, with zero code changed. It can tell you a span for "A called B" and a separate span for "B called C." **It cannot see a single instruction of what happened inside B between receiving A's request and issuing its own to C**, because that gap is CPU time in a process, not bytes on a wire, and a datapath only ever sees the wire. A service mesh's sidecar has exactly the same horizon for exactly the same reason — it, too, only sees requests entering and leaving the Pod. Mesh-only tracing produces spans shaped precisely like the gaps in your own code: accurate at every boundary, and silent about everything in between, which is usually where the actual slowness lives.
 
 That is why this signal is last in the act, and why most organizations that have logs and metrics still do not have this: it is the only one of the three that requires changing the thing being observed, deliberately, on purpose, at every hop.
 
@@ -229,4 +229,4 @@ kubectl delete configmap tracer-script --ignore-not-found
 
 ---
 
-↑ **[Act XI overview](README.md)** · Prev: **[A panel is a query](05b-a-panel-is-a-query.md)** · Next: **[Test yourself](test-yourself.md)** →
+↑ **[Act XI overview](README.md)** · Prev: **[A deploy that rolls itself back](05d-a-deploy-that-rolls-itself-back.md)** · Next: **[One request across three signals](06b-one-request-three-signals.md)** →

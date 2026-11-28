@@ -25,9 +25,9 @@ reconcile** in the cloud.
 > | **4** — cryptography & trust | Act VIII | ✅ **built & teaching** — 6 lessons + all supporting pages; needs no cluster, every claim verified on a real openssl |
 > | **5** — identity & access: authn vs authz, tokens & sessions, JWT, token verification, OAuth2/OIDC, RBAC vs ABAC | Act IX | ✅ **built & teaching** — 6 lessons + all supporting pages, every command run against a real cluster and a real identity provider |
 > | **7.5, 7.9** — CKS security: workload hardening, seccomp/AppArmor, Pod Security Admission, admission control and policy engines, etcd encryption, the cluster's own open doors, supply chain, Pod-to-Pod encryption, audit and runtime detection, external secret stores | Act X | ✅ **built & teaching** — 12 lessons + all supporting pages, every lesson run against a real cluster |
-> | **7.8** — observability: metrics, logs, alerting, dashboards, tracing | Act XI | ✅ **built & teaching** — 8 lessons + all four supporting pages, every command run against a real cluster plus hand-run Prometheus/Alertmanager/Grafana/Loki containers |
-> | **Additions inside built acts** — Act V 08b–08d (`kubectl debug`) are written; planned: VII 08d Argo CD · VII 08e Terraform · VIII 07 the certificate that expired on a Saturday · IX 07 logging in to the cluster · X 03b debugging a locked-down Pod · X 09b–09d the service mesh and what it is for · X 12 many teams, one cluster · X 12b a repo per team · XI 05c dashboards · XI 05d a deploy that rolls itself back · XI 06b one request across three signals · XI 07 breaking it on purpose | Acts V, VII–XI | 🔜 **roadmap** — listed under each stage below |
-> | **7.10** — eBPF, opened | Act XII | 🔜 **roadmap** |
+> | **7.8** — observability: metrics, logs, alerting, dashboards, tracing, identity on a trace, encrypted traffic, chaos | Act XI | ✅ **built & teaching** — 15 lessons + five supporting pages (incl. `levels.md`, every observing tool mapped to its level), every command run against a real cluster |
+> | **Additions inside built acts** — Act V 08b–08d (`kubectl debug`) are written; planned: VII 08d Argo CD · VII 08e Terraform · VIII 07 the certificate that expired on a Saturday · IX 07 logging in to the cluster · X 03b debugging a locked-down Pod · X 09b–09d the service mesh and what it is for · X 12 many teams, one cluster · X 12b a repo per team | Acts V, VII–XI | 🔜 **roadmap** — listed under each stage below |
+> | **7.10** — eBPF, opened | Act XII | 🟡 **in progress** — 01 watching without stopping, 02 what got loaded, 02b reading it before it is encrypted and 06 the limits built, with README, test-yourself and diagnose; 03 (XDP), 04 (Cilium's datapath) and 05 (Beyla) planned |
 > | **7.11** — the platform capstone: a multi-team platform on one laptop | its own GitHub org ([`capstone-plan.md`](capstone-plan.md)) | 🔜 **roadmap** |
 > | **8** — AWS networking | *(none yet)* | ⏸ **parked** |
 > | **9** — AWS security | *(none yet)* | ⏸ **parked** |
@@ -70,7 +70,7 @@ reconcile** in the cloud.
 > shortest path to a certificate, and it is not container-floor-first. All three are published, and
 > none pretends to be the other:
 >
-> - **Route A — this map.** Narrative order, all 507,516 words, nothing skipped.
+> - **Route A — this map.** Narrative order, all 540,911 words, nothing skipped.
 > - **Route B — [the exam path](../exam-prep/the-exam-path.md).** The same material in exam order: nine
 >   steps, the 56% you need before CKA, the 52 of 83 drills that fall on that path, and an explicit
 >   optional track for the 14% neither curriculum examines.
@@ -387,7 +387,7 @@ which is our bridge into AWS.
 **7.7 Scaling & resilience.** HPA, VPA, **KEDA** (event-driven, scale-to-zero), Cluster Autoscaler,
 PodDisruptionBudgets.
 
-**7.8 Observability — built, Act XI.** Metrics (Prometheus, the aggregation layer, cardinality),
+**7.8 Observability — built, Act XI** (05c, 05d, 06b–06e and 07 now built too; see `docs/observability-identity-plan.md`). Metrics (Prometheus, the aggregation layer, cardinality),
 alerting (Alertmanager, `absent()`, error budgets), dashboards (Grafana, `query_range`, RED/USE),
 logs (Loki, a hand-written shipper), traces (a `traceparent` header, sampling) — each mechanism built
 by hand first, the packaged version (`kube-prometheus-stack`) named only at the end as recognition.

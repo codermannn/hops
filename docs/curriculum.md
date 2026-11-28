@@ -2,7 +2,7 @@
 
 The course's knowledge graph: each concept, the lesson that introduces it, and what the planned lessons and the capstone need. The harness checks that nothing is needed before it is introduced.
 
-**Coverage:** 194 concepts (162 in built lessons, 32 planned), 11 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
+**Coverage:** 201 concepts (191 in built lessons, 10 planned), 4 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
 
 ## Planned lessons, in reading order
 
@@ -20,91 +20,6 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 
 **Unlocks:** capstone phase 2
 
-### Act XI · 05c — A dashboard someone can read at 3 a.m.
-
-*Use case:* Paged at 3 a.m.: the dashboard has forty panels and does not say whether the shop is down.
-
-**Teaches:** RED, USE, dashboard variable, dashboard as code, SLO
-
-**Needs:**
-
-- panel — [Act XI · 05b A panel is a query](../course/act-11-observability/05b-a-panel-is-a-query.md)
-- error budget — [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md)
-- GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
-
-**Unlocks:** capstone phase 6
-
-### Act XI · 05d — A deploy that rolls itself back
-
-*Use case:* After a Friday deploy, checkout errors doubled for twenty minutes before anyone looked, and the rollback was one command nobody ran.
-
-**Teaches:** progressive delivery, analysis run, automated rollback
-
-**Needs:**
-
-- canary — [Act V · 06c Splitting traffic by weight](../course/act-05-kubernetes/06c-traffic-split.md)
-- SLO — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
-- alert — [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md)
-- Deployment — [Act V · 01 A cluster on your laptop — kind](../course/act-05-kubernetes/01-lab-with-kind.md)
-- GitOps — [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md)
-
-**Unlocks:** capstone phase 7
-
-### Act XI · 06b — One request across three signals
-
-*Use case:* The metric says checkout is slow, the log says nothing, and the trace is somewhere else.
-
-**Teaches:** OpenTelemetry Collector, trace store, exemplar, ServiceMonitor
-
-**Needs:**
-
-- trace — [Act XI · 06 Which request was slow](../course/act-11-observability/06-which-request-was-slow.md)
-- scrape loop — [Act XI · 04 The loop that scrapes](../course/act-11-observability/04-the-loop-that-scrapes.md)
-- log shipping — [Act XI · 02 Copying it off the node](../course/act-11-observability/02-copying-it-off-the-node.md)
-- CRD — [Act V · 06b Gateway API — who owns the front door](../course/act-05-kubernetes/06b-gateway-api.md)
-- operator — [Act VII · 09 Adding a kind](../course/act-07-workloads/09-adding-a-kind.md)
-
-**Unlocks:** capstone phase 6
-
-### Act XI · 07 — Breaking it on purpose
-
-*Use case:* During last month's outage, the alert that should have fired never did.
-
-**Teaches:** chaos experiment
-
-**Needs:**
-
-- the five debugging questions — [Act V · 08 The debugging method — five questions in order](../course/act-05-kubernetes/08-debugging.md)
-- alert — [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md)
-- RED — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
-- DNS — [Act II · 04 DNS — the distributed naming database](../course/act-02-two-machines/04-dns.md)
-- NetworkPolicy — [Act V · 07 Network Policy — a filter table someone else has to enforce](../course/act-05-kubernetes/07-network-policy.md)
-
-**Unlocks:** capstone phase 8
-
-### Act XII · 01 — Watching without stopping
-
-*Use case:* Someone ran strace on a prod process to find a slow call, and made checkout far slower.
-
-**Teaches:** bpftrace, kprobe and tracepoint
-
-**Needs:**
-
-- strace — [Act I · 03 Building minihttp, the listening server](../course/act-01-one-machine/03-minihttp-server.md)
-- eBPF — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
-
-### Act XII · 02 — What got loaded
-
-*Use case:* A node runs Cilium, Falco and a tracer, and nobody can say what each has put inside the kernel.
-
-**Teaches:** BPF program, BPF map, verifier, bpftool
-
-**Needs:**
-
-- bpftrace — Act XII · 01 Watching without stopping *(planned)*
-- runtime detection — [Act X · 10 Seeing it happen](../course/act-10-cluster-security/10-seeing-it-happen.md)
-- Cilium — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
-
 ### Act XII · 03 — A packet dropped before iptables sees it
 
 *Use case:* A flood of junk traffic costs CPU even though an iptables rule drops every packet.
@@ -115,7 +30,7 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 
 - netfilter hooks — [Act IV · 03 iptables — the five hooks](../course/act-04-one-pretends-many/03-iptables-and-nat.md)
 - stateful firewall — [Act IV · 03c The stateful firewall](../course/act-04-one-pretends-many/03c-the-stateful-firewall.md)
-- BPF map — Act XII · 02 What got loaded *(planned)*
+- BPF map — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
 
 ### Act XII · 04 — Cilium's datapath, opened
 
@@ -129,7 +44,7 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 - Cilium — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
 - Hubble — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
 - NetworkPolicy — [Act V · 07 Network Policy — a filter table someone else has to enforce](../course/act-05-kubernetes/07-network-policy.md)
-- BPF map — Act XII · 02 What got loaded *(planned)*
+- BPF map — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
 - XDP — Act XII · 03 A packet dropped before iptables sees it *(planned)*
 
 **Unlocks:** capstone phase 9
@@ -138,27 +53,16 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 
 *Use case:* The catalogue team will not add instrumentation this quarter, and the platform still needs their request rate, errors and latency.
 
-**Teaches:** eBPF auto-instrumentation, uprobe
+**Teaches:** eBPF auto-instrumentation
 
 **Needs:**
 
-- BPF program — Act XII · 02 What got loaded *(planned)*
-- RED — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
+- BPF program — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
+- RED — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
 - trace — [Act XI · 06 Which request was slow](../course/act-11-observability/06-which-request-was-slow.md)
+- uprobe — [Act XII · 02b Reading it before it is encrypted](../course/act-12-ebpf/02b-reading-it-before-it-is-encrypted.md)
 
 **Unlocks:** capstone phase 9
-
-### Act XII · 06 — The limits
-
-*Use case:* The same eBPF tool works on one laptop and fails on another.
-
-**Teaches:** BTF, CAP_BPF
-
-**Needs:**
-
-- BPF program — Act XII · 02 What got loaded *(planned)*
-- verifier — Act XII · 02 What got loaded *(planned)*
-- capability — [Act IV · 05c Who am I](../course/act-04-one-pretends-many/05c-who-am-i.md)
 
 ## The capstone
 
@@ -242,12 +146,12 @@ Observability: Prometheus, Grafana, Loki and Tempo, dashboards of your own, an S
 
 - scrape loop — [Act XI · 04 The loop that scrapes](../course/act-11-observability/04-the-loop-that-scrapes.md)
 - alert — [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md)
-- SLO — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
-- RED — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
-- USE — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
-- dashboard as code — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
+- SLO — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
+- RED — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
+- USE — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
+- dashboard as code — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
 - log shipping — [Act XI · 02 Copying it off the node](../course/act-11-observability/02-copying-it-off-the-node.md)
-- trace store — Act XI · 06b One request across three signals *(planned)*
+- trace store — [Act XI · 06b One request across three signals](../course/act-11-observability/06b-one-request-three-signals.md)
 
 ### Phase 7 — after Act XI
 
@@ -255,10 +159,10 @@ Progressive delivery: an Argo Rollouts canary on frontend, rolled back by the SL
 
 **Needs:**
 
-- progressive delivery — Act XI · 05d A deploy that rolls itself back *(planned)*
-- analysis run — Act XI · 05d A deploy that rolls itself back *(planned)*
-- automated rollback — Act XI · 05d A deploy that rolls itself back *(planned)*
-- SLO — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
+- progressive delivery — [Act XI · 05d A deploy that rolls itself back](../course/act-11-observability/05d-a-deploy-that-rolls-itself-back.md)
+- analysis run — [Act XI · 05d A deploy that rolls itself back](../course/act-11-observability/05d-a-deploy-that-rolls-itself-back.md)
+- automated rollback — [Act XI · 05d A deploy that rolls itself back](../course/act-11-observability/05d-a-deploy-that-rolls-itself-back.md)
+- SLO — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
 
 ### Phase 8 — after Act XI
 
@@ -266,9 +170,9 @@ Break it: Chaos Mesh incidents plus an expired intermediate, a CA rotation, a de
 
 **Needs:**
 
-- chaos experiment — Act XI · 07 Breaking it on purpose *(planned)*
+- chaos experiment — [Act XI · 07 Breaking it on purpose](../course/act-11-observability/07-breaking-it-on-purpose.md)
 - the five debugging questions — [Act V · 08 The debugging method — five questions in order](../course/act-05-kubernetes/08-debugging.md)
-- RED — Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)*
+- RED — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
 - alert — [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md)
 - certificate rotation — [Act VIII · 07 The certificate that expired on a Saturday](../course/act-08-trust/07-the-certificate-that-expired-on-a-saturday.md)
 
@@ -281,7 +185,7 @@ eBPF depth: Cilium replaces kube-proxy, and Beyla adds request metrics to servic
 - kube-proxy replacement — Act XII · 04 Cilium's datapath, opened *(planned)*
 - security identity — Act XII · 04 Cilium's datapath, opened *(planned)*
 - eBPF auto-instrumentation — Act XII · 05 Watching an app without touching it *(planned)*
-- bpftool — Act XII · 02 What got loaded *(planned)*
+- bpftool — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
 
 ### Phase 10 — after Act XII
 
@@ -440,19 +344,23 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act XI · 04b The cost of one label](../course/act-11-observability/04b-the-cost-of-one-label.md) | cardinality |
 | [Act XI · 05 An alert is a loop](../course/act-11-observability/05-an-alert-is-a-loop.md) | alert, error budget |
 | [Act XI · 05b A panel is a query](../course/act-11-observability/05b-a-panel-is-a-query.md) | panel |
-| Act XI · 05c A dashboard someone can read at 3 a.m. *(planned)* | RED, USE, dashboard variable, dashboard as code, SLO |
-| Act XI · 05d A deploy that rolls itself back *(planned)* | progressive delivery, analysis run, automated rollback |
+| [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md) | RED, USE, dashboard variable, dashboard as code, SLO |
+| [Act XI · 05d A deploy that rolls itself back](../course/act-11-observability/05d-a-deploy-that-rolls-itself-back.md) | progressive delivery, analysis run, automated rollback |
 | [Act XI · 06 Which request was slow](../course/act-11-observability/06-which-request-was-slow.md) | trace |
-| Act XI · 06b One request across three signals *(planned)* | OpenTelemetry Collector, trace store, exemplar, ServiceMonitor |
-| Act XI · 07 Breaking it on purpose *(planned)* | chaos experiment |
+| [Act XI · 06b One request across three signals](../course/act-11-observability/06b-one-request-three-signals.md) | OpenTelemetry Collector, trace store, exemplar |
+| [Act XI · 06c Whose request was it](../course/act-11-observability/06c-whose-request-was-it.md) | baggage, end-user identity, pseudonym |
+| [Act XI · 06d What the wire still tells you](../course/act-11-observability/06d-what-the-wire-still-tells-you.md) | connection metadata, key log |
+| [Act XI · 06e Where the plain text lives in a mesh](../course/act-11-observability/06e-where-the-plain-text-lives.md) | forwarded client certificate, access log |
+| [Act XI · 07 Breaking it on purpose](../course/act-11-observability/07-breaking-it-on-purpose.md) | chaos experiment |
 
 ### Act XII
 
 | Lesson | Introduces |
 |---|---|
-| Act XII · 01 Watching without stopping *(planned)* | bpftrace, kprobe and tracepoint |
-| Act XII · 02 What got loaded *(planned)* | BPF program, BPF map, verifier, bpftool |
+| [Act XII · 01 Watching without stopping](../course/act-12-ebpf/01-watching-without-stopping.md) | bpftrace, kprobe and tracepoint |
+| [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md) | BPF program, BPF map, verifier, bpftool |
+| [Act XII · 02b Reading it before it is encrypted](../course/act-12-ebpf/02b-reading-it-before-it-is-encrypted.md) | uprobe, a probe on the TLS library |
 | Act XII · 03 A packet dropped before iptables sees it *(planned)* | XDP, tc hook |
 | Act XII · 04 Cilium's datapath, opened *(planned)* | kube-proxy replacement, security identity |
-| Act XII · 05 Watching an app without touching it *(planned)* | eBPF auto-instrumentation, uprobe |
-| Act XII · 06 The limits *(planned)* | BTF, CAP_BPF |
+| Act XII · 05 Watching an app without touching it *(planned)* | eBPF auto-instrumentation |
+| [Act XII · 06 The limits](../course/act-12-ebpf/06-the-limits.md) | BTF, CAP_BPF |

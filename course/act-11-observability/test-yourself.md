@@ -1,6 +1,6 @@
 # Test yourself — Act XI
 
-Thirty questions over all eight lessons. Answer out loud or on paper *before* opening each answer — the point is to find out what you would have gotten wrong on a cluster, not to read a confirmation of what you already knew. Questions 1–4 are lesson 01, 5–8 are lesson 02, 9–12 are lesson 03, 13–16 are lesson 04, 17–19 are `04b`, 20–23 are lesson 05, 24–26 are `05b`, 27–30 are lesson 06.
+Forty-four questions over all fifteen lessons. Answer out loud or on paper *before* opening each answer — the point is to find out what you would have gotten wrong on a cluster, not to read a confirmation of what you already knew. Questions 1–4 are lesson 01, 5–8 are lesson 02, 9–12 are lesson 03, 13–16 are lesson 04, 17–19 are `04b`, 20–23 are lesson 05, 24–26 are `05b`, 27–30 are lesson 06, and 31–44 cover lessons 05c to 07, two each.
 
 ---
 
@@ -244,6 +244,123 @@ It sees every packet cross a socket boundary — a request arriving at a Pod, a 
 **1 in 100** — head sampling decides whether to keep a trace before anyone knows how the request will turn out, so the request you most need is, 99 times out of 100, one you already discarded before the incident happened. Tail sampling fixes this by deciding *after* a trace completes instead — buffering every span until then, keeping every error and every slow request, sampling the rest lightly. It costs more because buffering means holding open, in-memory state for every trace still in flight, for as long as its slowest span takes to finish, before any keep-or-drop decision can even be made.
 </details>
 
+
 ---
 
-↑ **[Act XI overview](README.md)** · Prev: **[Which request was slow](06-which-request-was-slow.md)** · Next: **[Diagnose it](diagnose.md)** →
+## The later lessons: 05c to 07
+
+**31.** (05c) Which three numbers does RED ask for, which three does USE ask for, and which checklist fits a node?
+
+<details>
+<summary>Answer</summary>
+
+RED is for anything that answers requests: rate, errors, duration. USE is for anything with capacity: utilisation, saturation, errors. A node has capacity, so it gets USE.
+</details>
+
+**32.** (05c) `checkout` fails 3% of requests against an SLO of 99%. What is its burn rate, and how long would a 30-day budget last?
+
+<details>
+<summary>Answer</summary>
+
+3% divided by the 1% budget is a burn rate of 3. A 30-day budget lasts 30 ÷ 3 = 10 days.
+</details>
+
+**33.** (05d) Why didn't a Deployment's rolling update notice a version that fails 30% of requests?
+
+<details>
+<summary>Answer</summary>
+
+A rolling update only checks that each new Pod is Ready, that its readiness probe passes. A Pod that answers 500s is still Ready. Whether a version is right is a number in Prometheus, and nothing in a Deployment reads it.
+</details>
+
+**34.** (05d) After Argo Rollouts aborts a release, the Rollout is `Degraded` and Git still says `v2`. Who is right, and what makes it `Healthy` again?
+
+<details>
+<summary>Answer</summary>
+
+Both: the cluster is right about the release, and Git is right about what was asked for. Reverting the commit and applying it makes them agree. The reverted template matches the stable ReplicaSet, so the Rollout is `Healthy` at once, with no canary step.
+</details>
+
+**35.** (06b) Three services each send their span when they finish. In what order do the spans arrive, and which field turns them into a tree?
+
+<details>
+<summary>Answer</summary>
+
+Innermost first: the last service called finishes first. Each span's `parentSpanId` holds the span ID of the service that called it, so following parents upward rebuilds the tree, and the span with no parent is the root.
+</details>
+
+**36.** (06b) Why doesn't an exemplar add series to Prometheus, when a `trace_id` label would?
+
+<details>
+<summary>Answer</summary>
+
+An exemplar is one example written beside a bucket's count, after `#`, in the OpenMetrics format. It isn't part of the series' labels, so it creates no new series. A `trace_id` label would make every request its own series: lesson 04b's cardinality bill.
+</details>
+
+**37.** (06c) `checkout` logged a forged `enduser.id` from a `baggage` header, while `payments` refused the same call. Why the difference, and what's the rule?
+
+<details>
+<summary>Answer</summary>
+
+`checkout` only copies `baggage`, and a header proves nothing. `payments` checks the token itself, and there was none. The rule: use the label to search, use the proof to decide.
+</details>
+
+**38.** (06c) Why does a plain SHA-256 of a six-digit customer number protect nothing?
+
+<details>
+<summary>Answer</summary>
+
+There are only a million possible customer numbers. Hashing all of them took 0.38 seconds, which gives a lookup table from every hash back to its number. An HMAC needs a key to compute, so without the key that table can't be built.
+</details>
+
+**39.** (06d) From a capture of one TLS 1.3 call, without any key, name four things you can read.
+
+<details>
+<summary>Answer</summary>
+
+The addresses and ports, the host name (SNI) and the offered protocols (ALPN) from `ClientHello`, every record's size, and the timing, which showed where the three seconds went. The certificate is readable only on TLS 1.2.
+</details>
+
+**40.** (06d) Why is a key log enough to decrypt a session, and why must it never be on in production?
+
+<details>
+<summary>Answer</summary>
+
+Both ends derive the session keys from the key exchange, and the encryption depends only on them. A key log writes those secrets out, so whoever holds it and the capture can read everything, including the personal data the encryption protected.
+</details>
+
+**41.** (06e) In a mesh with strict mTLS, where inside a Pod is a call still plain text, and why?
+
+<details>
+<summary>Answer</summary>
+
+On the loopback interface, `lo`, between the sidecar and the app. The sidecar ends the mTLS connection and makes a new plain connection to the app, from `127.0.0.6`.
+</details>
+
+**42.** (06e) When may an app trust the `x-forwarded-client-cert` header?
+
+<details>
+<summary>Answer</summary>
+
+Only when the only way in is through its own proxy, because the proxy replaces the header with what the certificate actually said. With `PeerAuthentication: STRICT`, a caller outside the mesh is cut off. Without it, or on a port that skips the proxy, the header could come from anyone.
+</details>
+
+**43.** (07) DNS is blocked for the frontend. Its only alert is on errors. When does the alert fire, and what moved first?
+
+<details>
+<summary>Answer</summary>
+
+After about two minutes. Each lookup took 20 seconds to fail, the one-minute window then had to fill with failures, and the rule waits `for: 30s`. The rate moved first: it collapsed within the first minute, because waiting requests aren't counted as errors until they finish.
+</details>
+
+**44.** (07) Every reply from the backend is 300 ms late. Which RED number shows it, and why does the error alert never fire?
+
+<details>
+<summary>Answer</summary>
+
+Duration: the p99 rose to about a second. No request fails, so the error share stays at zero and the alert has nothing to see. It takes an alert on latency.
+</details>
+
+---
+
+↑ **[Act XI overview](README.md)** · Prev: **[What you can see, and from where](levels.md)** · Next: **[Diagnose it](diagnose.md)** →

@@ -193,7 +193,13 @@
     "otel-collector": {"name": "OpenTelemetry Collector", "introduced": "act-11-observability/06b-one-request-three-signals.md"},
     "trace-store": {"name": "trace store", "aliases": ["Tempo"], "introduced": "act-11-observability/06b-one-request-three-signals.md"},
     "exemplar": {"name": "exemplar", "introduced": "act-11-observability/06b-one-request-three-signals.md"},
-    "service-monitor": {"name": "ServiceMonitor", "introduced": "act-11-observability/06b-one-request-three-signals.md"},
+    "baggage": {"name": "baggage", "introduced": "act-11-observability/06c-whose-request-was-it.md", "needs": ["trace"]},
+    "end-user-identity": {"name": "end-user identity", "introduced": "act-11-observability/06c-whose-request-was-it.md", "needs": ["jwt", "token-verification"]},
+    "pseudonym": {"name": "pseudonym", "introduced": "act-11-observability/06c-whose-request-was-it.md"},
+    "connection-metadata": {"name": "connection metadata", "introduced": "act-11-observability/06d-what-the-wire-still-tells-you.md", "needs": ["tls"]},
+    "key-log": {"name": "key log", "introduced": "act-11-observability/06d-what-the-wire-still-tells-you.md", "needs": ["tls"]},
+    "forwarded-client-cert": {"name": "forwarded client certificate", "aliases": ["XFCC"], "introduced": "act-11-observability/06e-where-the-plain-text-lives.md", "needs": ["mesh-identity"]},
+    "access-log": {"name": "access log", "introduced": "act-11-observability/06e-where-the-plain-text-lives.md", "needs": ["service-mesh"]},
     "chaos-experiment": {"name": "chaos experiment", "aliases": ["Chaos Mesh"], "introduced": "act-11-observability/07-breaking-it-on-purpose.md"},
     "bpftrace": {"name": "bpftrace", "introduced": "act-12-ebpf/01-watching-without-stopping.md"},
     "probe-point": {"name": "kprobe and tracepoint", "introduced": "act-12-ebpf/01-watching-without-stopping.md"},
@@ -206,7 +212,8 @@
     "kube-proxy-replacement": {"name": "kube-proxy replacement", "introduced": "act-12-ebpf/04-ciliums-datapath-opened.md"},
     "security-identity": {"name": "security identity", "introduced": "act-12-ebpf/04-ciliums-datapath-opened.md"},
     "auto-instrumentation": {"name": "eBPF auto-instrumentation", "aliases": ["Beyla"], "introduced": "act-12-ebpf/05-watching-an-app-without-touching-it.md"},
-    "uprobe": {"name": "uprobe", "introduced": "act-12-ebpf/05-watching-an-app-without-touching-it.md"},
+    "uprobe": {"name": "uprobe", "introduced": "act-12-ebpf/02b-reading-it-before-it-is-encrypted.md"},
+    "tls-uprobe": {"name": "a probe on the TLS library", "introduced": "act-12-ebpf/02b-reading-it-before-it-is-encrypted.md", "needs": ["uprobe"]},
     "btf": {"name": "BTF", "introduced": "act-12-ebpf/06-the-limits.md"},
     "cap-bpf": {"name": "CAP_BPF", "introduced": "act-12-ebpf/06-the-limits.md"}
   },
@@ -218,46 +225,6 @@
       "teaches": ["terraform", "terraform-state", "terraform-plan", "terraform-provider", "terraform-module"],
       "needs": ["reconciliation", "gitops", "argo-cd-application"],
       "unlocks": ["capstone.2"]
-    },
-    "act-11-observability/05c-a-dashboard-for-3am.md": {
-      "title": "A dashboard someone can read at 3 a.m.",
-      "use_case": "Paged at 3 a.m.: the dashboard has forty panels and does not say whether the shop is down.",
-      "teaches": ["red-method", "use-method", "dashboard-variable", "dashboard-as-code", "slo"],
-      "needs": ["panel", "error-budget", "gitops"],
-      "unlocks": ["capstone.6"]
-    },
-    "act-11-observability/05d-a-deploy-that-rolls-itself-back.md": {
-      "title": "A deploy that rolls itself back",
-      "use_case": "After a Friday deploy, checkout errors doubled for twenty minutes before anyone looked, and the rollback was one command nobody ran.",
-      "teaches": ["progressive-delivery", "analysis-run", "automated-rollback"],
-      "needs": ["canary", "slo", "alert", "deployment", "gitops"],
-      "unlocks": ["capstone.7"]
-    },
-    "act-11-observability/06b-one-request-three-signals.md": {
-      "title": "One request across three signals",
-      "use_case": "The metric says checkout is slow, the log says nothing, and the trace is somewhere else.",
-      "teaches": ["otel-collector", "trace-store", "exemplar", "service-monitor"],
-      "needs": ["trace", "scrape", "log-shipping", "crd", "operator"],
-      "unlocks": ["capstone.6"]
-    },
-    "act-11-observability/07-breaking-it-on-purpose.md": {
-      "title": "Breaking it on purpose",
-      "use_case": "During last month's outage, the alert that should have fired never did.",
-      "teaches": ["chaos-experiment"],
-      "needs": ["five-questions", "alert", "red-method", "dns", "network-policy"],
-      "unlocks": ["capstone.8"]
-    },
-    "act-12-ebpf/01-watching-without-stopping.md": {
-      "title": "Watching without stopping",
-      "use_case": "Someone ran strace on a prod process to find a slow call, and made checkout far slower.",
-      "teaches": ["bpftrace", "probe-point"],
-      "needs": ["syscall-tracing", "ebpf"]
-    },
-    "act-12-ebpf/02-what-got-loaded.md": {
-      "title": "What got loaded",
-      "use_case": "A node runs Cilium, Falco and a tracer, and nobody can say what each has put inside the kernel.",
-      "teaches": ["bpf-program", "bpf-map", "verifier", "bpftool"],
-      "needs": ["bpftrace", "runtime-detection", "cilium"]
     },
     "act-12-ebpf/03-before-iptables-sees-it.md": {
       "title": "A packet dropped before iptables sees it",
@@ -275,15 +242,9 @@
     "act-12-ebpf/05-watching-an-app-without-touching-it.md": {
       "title": "Watching an app without touching it",
       "use_case": "The catalogue team will not add instrumentation this quarter, and the platform still needs their request rate, errors and latency.",
-      "teaches": ["auto-instrumentation", "uprobe"],
-      "needs": ["bpf-program", "red-method", "trace"],
+      "teaches": ["auto-instrumentation"],
+      "needs": ["bpf-program", "red-method", "trace", "uprobe"],
       "unlocks": ["capstone.9"]
-    },
-    "act-12-ebpf/06-the-limits.md": {
-      "title": "The limits",
-      "use_case": "The same eBPF tool works on one laptop and fails on another.",
-      "teaches": ["btf", "cap-bpf"],
-      "needs": ["bpf-program", "verifier", "capability"]
     }
   },
 

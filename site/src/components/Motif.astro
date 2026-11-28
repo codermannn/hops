@@ -177,6 +177,13 @@ const MOTIFS: Record<MotifName, MotifSpec> = {
     routes: ['M8 10H40'],
     seconds: 2.4,
   },
+  // Act XII looks inside the kernel: the dot makes its trip while a probe hangs off the wire and
+  // reads it as it passes, without the dot ever stopping.
+  'act-12': {
+    frame: `${BOX(1, 6, 7, 8, 2)}${BOX(40, 6, 7, 8, 2)}<path d="M8 10H40"/><path d="M24 10V16"/>${DOT(24, 17, 1.4)}`,
+    routes: ['M8 10H40'],
+    seconds: 2.4,
+  },
   // One packet, five acts.
   capstone: {
     frame: [2, 13, 24, 35, 46].map((x) => DOT(x, 10, 1.5)).join(''),

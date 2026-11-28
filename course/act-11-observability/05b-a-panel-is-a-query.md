@@ -141,8 +141,8 @@ docker rm -f prom-panel graf-panel
 
 > **You understand this when you can** state, from memory, the three parameters behind every panel Grafana has ever drawn; explain why the same query over two different time ranges can visibly disagree about whether an incident happened; and say why a dashboard returning "no data" for a renamed namespace looks identical to one reporting a namespace with genuinely nothing going on.
 
-**Which raises:** you can now see a trend and read a query anyone wrote. None of it tells you which of several services, chained together on one request, was the slow one — a metric threw the individual request away by design, on purpose, the moment it became a counter or a histogram.
+**Which raises:** you can now build any panel and read any query someone wrote. A dashboard is many panels, and most dashboards grow until nobody can read them at 3 a.m. **Which few numbers should the first screen show, and how do you stop a dashboard from becoming forty copies of itself?**
 
 ---
 
-↑ **[Act XI overview](README.md)** · Prev: **[An alert is a loop](05-an-alert-is-a-loop.md)** · Next: **[Which request was slow](06-which-request-was-slow.md)** →
+↑ **[Act XI overview](README.md)** · Prev: **[An alert is a loop](05-an-alert-is-a-loop.md)** · Next: **[A dashboard someone can read at 3 a.m.](05c-a-dashboard-for-3am.md)** →

@@ -43,7 +43,7 @@ export KUBECONFIG="${TMPDIR:-/tmp}/act11.kubeconfig"
 kind get kubeconfig --name netlab > "$KUBECONFIG"
 ```
 
-No Helm, no operator, until a closing recognition beat at the end of the act. Everything installed here is one container (or one hand-written Pod) with a hand-written config, and every lesson that installs something removes it again by the end.
+No Helm and no operator in lessons 01–06b. The later lessons need real controllers, and install them the way earlier acts did: Argo Rollouts (05d), Istio with `helm` (06e, repeating Act X 09b) and Chaos Mesh (07). Everything installed here is one container (or one hand-written Pod) with a hand-written config, and every lesson that installs something removes it again by the end.
 
 ## The lessons — read in this order
 
@@ -54,7 +54,17 @@ No Helm, no operator, until a closing recognition beat at the end of the act. Ev
 - **04b · [The cost of one label](04b-the-cost-of-one-label.md)** — cardinality as multiplication, then as resident memory, and why the only cheap place to delete a label is before it is ever stored.
 - **05 · [An alert is a loop](05-an-alert-is-a-loop.md)** — a rule's three states, why absence is not zero, and why that single distinction is the most expensive thing in this act to learn during an incident.
 - **05b · [A panel is a query](05b-a-panel-is-a-query.md)** — the three parameters behind every dashboard, and why the same panel over two time ranges can honestly disagree about whether an outage happened.
+- **05c · [A dashboard someone can read at 3 a.m.](05c-a-dashboard-for-3am.md)** — RED for services and USE for nodes on the first row, a variable instead of copies, an SLO turned into a burn-rate series, and the dashboard kept in Git.
+- **05d · [A deploy that rolls itself back](05d-a-deploy-that-rolls-itself-back.md)** — a rollback is a loop that reads a number and runs one command; Argo Rollouts runs that loop as an analysis, and Git has to be brought back into line afterwards.
 - **06 · [Which request was slow](06-which-request-was-slow.md)** — a trace is one HTTP header, propagated correctly or not, and the one signal in this act that genuinely cannot exist without changing the application.
+- **06b · [One request across three signals](06b-one-request-three-signals.md)** — a span is a JSON object you can POST; the Collector and Tempo store what you built by hand; an exemplar leads from a slow p99 to one trace and its log line.
+- **06c · [Whose request was it](06c-whose-request-was-it.md)** — the gateway is the only program that knows who asked; `baggage` carries a keyed pseudonym to every hop, and a forged one is believed by every service that doesn't check a proof.
+- **06d · [What the wire still tells you](06d-what-the-wire-still-tells-you.md)** — an encrypted call still shows its host name, its sizes and where the time went; a key log decrypts it, and is a plain-text copy of everything.
+- **06e · [Where the plain text lives in a mesh](06e-where-the-plain-text-lives.md)** — with mTLS everywhere, the plain text is on each Pod's loopback, and the receiving proxy can say who called.
+
+- **07 · [Breaking it on purpose](07-breaking-it-on-purpose.md)** — break the name, the rules and the connection one at a time, by hand and with Chaos Mesh; an alert on errors misses a DNS outage, because a request that hangs is never counted as an error.
+
+**[What you can see, and from where](levels.md)** maps every observing tool in the course to the level it watches, and what each one cannot see.
 
 ## What breaks here
 
