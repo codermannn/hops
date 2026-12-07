@@ -1,6 +1,6 @@
 # The limits
 
-Lessons 01 and 02 ran every probe from a `kubectl debug node/` Pod with the `sysadmin` profile: privileged, sharing the node's processes, with everything allowed. That made the lessons work, and it hid what the tools actually need.
+Every lesson in this act ran its probes from a `kubectl debug node/` Pod with the `sysadmin` profile, or, like Beyla in lesson 05, as a privileged Pod in the node's namespaces: everything allowed. That made the lessons work, and it hid what the tools actually need.
 
 Here is the situation. A `bpftrace` one-liner works on your laptop's cluster. A colleague runs the same line on theirs and gets an error, and on the company's cluster, the Pod that would run it is refused before it starts. Same tool, same line, three results.
 
@@ -222,8 +222,8 @@ Only `service/kubernetes` should be left.
 
 **Where you are now:** you know what a node, a Pod and an image must provide before an eBPF tool can run, and how to check each when one fails.
 
-**Which raises:** this act has watched the kernel from outside the programs it runs. **What can a probe see of a program's own work, such as TLS it encrypts before the kernel ever sees the bytes?** That's the act's planned next lessons.
+**Which raises:** that's the end of the act. Act XI's map of [what you can see, and from where](../act-11-observability/levels.md) now has this act's rows: the interface, the datapath and auto-instrumentation. **For any question about a running system, can you name the level where its answer exists, the tool that reads it there, and what that tool can't see?**
 
 ---
 
-↑ **[Act XII overview](README.md)** · Prev: **[Reading it before it is encrypted](02b-reading-it-before-it-is-encrypted.md)** · Next: **[Test yourself](test-yourself.md)** →
+↑ **[Act XII overview](README.md)** · Prev: **[Watching an app without touching it](05-watching-an-app-without-touching-it.md)** · Next: **[Test yourself](test-yourself.md)** →

@@ -2,7 +2,7 @@
 
 The course's knowledge graph: each concept, the lesson that introduces it, and what the planned lessons and the capstone need. The harness checks that nothing is needed before it is introduced.
 
-**Coverage:** 201 concepts (191 in built lessons, 10 planned), 4 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
+**Coverage:** 212 concepts (207 in built lessons, 5 planned), 1 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
 
 ## Planned lessons, in reading order
 
@@ -19,50 +19,6 @@ The course's knowledge graph: each concept, the lesson that introduces it, and w
 - Application — [Act VII · 08d Argo CD — the loop with a record](../course/act-07-workloads/08d-argo-cd.md)
 
 **Unlocks:** capstone phase 2
-
-### Act XII · 03 — A packet dropped before iptables sees it
-
-*Use case:* A flood of junk traffic costs CPU even though an iptables rule drops every packet.
-
-**Teaches:** XDP, tc hook
-
-**Needs:**
-
-- netfilter hooks — [Act IV · 03 iptables — the five hooks](../course/act-04-one-pretends-many/03-iptables-and-nat.md)
-- stateful firewall — [Act IV · 03c The stateful firewall](../course/act-04-one-pretends-many/03c-the-stateful-firewall.md)
-- BPF map — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
-
-### Act XII · 04 — Cilium's datapath, opened
-
-*Use case:* At thousands of Services the kube-proxy rule walk shows up in latency, and the platform team must decide whether to replace it.
-
-**Teaches:** kube-proxy replacement, security identity
-
-**Needs:**
-
-- kube-proxy — [Act V · 04 Services and kube-proxy — what answers to a ClusterIP?](../course/act-05-kubernetes/04-services.md)
-- Cilium — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
-- Hubble — [Act V · 04b Where kube-proxy runs out of road — rules, coin flips and what replaces them](../course/act-05-kubernetes/04b-kube-proxy-limits.md)
-- NetworkPolicy — [Act V · 07 Network Policy — a filter table someone else has to enforce](../course/act-05-kubernetes/07-network-policy.md)
-- BPF map — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
-- XDP — Act XII · 03 A packet dropped before iptables sees it *(planned)*
-
-**Unlocks:** capstone phase 9
-
-### Act XII · 05 — Watching an app without touching it
-
-*Use case:* The catalogue team will not add instrumentation this quarter, and the platform still needs their request rate, errors and latency.
-
-**Teaches:** eBPF auto-instrumentation
-
-**Needs:**
-
-- BPF program — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
-- RED — [Act XI · 05c A dashboard someone can read at 3 a.m.](../course/act-11-observability/05c-a-dashboard-for-3am.md)
-- trace — [Act XI · 06 Which request was slow](../course/act-11-observability/06-which-request-was-slow.md)
-- uprobe — [Act XII · 02b Reading it before it is encrypted](../course/act-12-ebpf/02b-reading-it-before-it-is-encrypted.md)
-
-**Unlocks:** capstone phase 9
 
 ## The capstone
 
@@ -182,9 +138,9 @@ eBPF depth: Cilium replaces kube-proxy, and Beyla adds request metrics to servic
 
 **Needs:**
 
-- kube-proxy replacement — Act XII · 04 Cilium's datapath, opened *(planned)*
-- security identity — Act XII · 04 Cilium's datapath, opened *(planned)*
-- eBPF auto-instrumentation — Act XII · 05 Watching an app without touching it *(planned)*
+- kube-proxy replacement — [Act XII · 04 Cilium's datapath, opened](../course/act-12-ebpf/04-ciliums-datapath-opened.md)
+- security identity — [Act XII · 04b Who may talk, by identity](../course/act-12-ebpf/04b-who-may-talk.md)
+- eBPF auto-instrumentation — [Act XII · 05 Watching an app without touching it](../course/act-12-ebpf/05-watching-an-app-without-touching-it.md)
 - bpftool — [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md)
 
 ### Phase 10 — after Act XII
@@ -280,6 +236,7 @@ Optional — Backstage: a developer portal over the same repos and teams
 
 | Lesson | Introduces |
 |---|---|
+| [Act VI · 01 The API server is a filesystem](../course/act-06-control-plane/01-the-api-server-is-a-filesystem.md) | etcd, watch, protobuf, admission control |
 | [Act VI · 07 Taking a node out of service](../course/act-06-control-plane/07-node-maintenance.md) | PodDisruptionBudget |
 
 ### Act VII
@@ -360,7 +317,8 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act XII · 01 Watching without stopping](../course/act-12-ebpf/01-watching-without-stopping.md) | bpftrace, kprobe and tracepoint |
 | [Act XII · 02 What got loaded](../course/act-12-ebpf/02-what-got-loaded.md) | BPF program, BPF map, verifier, bpftool |
 | [Act XII · 02b Reading it before it is encrypted](../course/act-12-ebpf/02b-reading-it-before-it-is-encrypted.md) | uprobe, a probe on the TLS library |
-| Act XII · 03 A packet dropped before iptables sees it *(planned)* | XDP, tc hook |
-| Act XII · 04 Cilium's datapath, opened *(planned)* | kube-proxy replacement, security identity |
-| Act XII · 05 Watching an app without touching it *(planned)* | eBPF auto-instrumentation |
+| [Act XII · 03 A packet dropped before iptables sees it](../course/act-12-ebpf/03-before-iptables-sees-it.md) | XDP, skb, native and generic mode, pinning |
+| [Act XII · 04 Cilium's datapath, opened](../course/act-12-ebpf/04-ciliums-datapath-opened.md) | tc hook, kube-proxy replacement, socket-level load balancing |
+| [Act XII · 04b Who may talk, by identity](../course/act-12-ebpf/04b-who-may-talk.md) | security identity, policy map, Hubble flow |
+| [Act XII · 05 Watching an app without touching it](../course/act-12-ebpf/05-watching-an-app-without-touching-it.md) | eBPF auto-instrumentation, context propagation |
 | [Act XII · 06 The limits](../course/act-12-ebpf/06-the-limits.md) | BTF, CAP_BPF |

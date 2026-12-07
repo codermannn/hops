@@ -239,8 +239,8 @@ Only `service/kubernetes` should be left.
 
 **Where you are now:** you can read an encrypted call from inside the process that makes it, and you know that the right to do so is the right to read every such call on the node.
 
-**Which raises:** every probe in this act has assumed a working machine: the right capabilities, the kernel's type information, the right image for the CPU. **What does an eBPF tool need from a node before any of this works, and why does it fail on one laptop and not another?**
+**Which raises:** every probe so far has watched. An eBPF program can also *decide*, and a packet is the obvious thing to decide about. **Can a program drop a flood of packets before the kernel spends anything on them, and what would you no longer see if it did?**
 
 ---
 
-↑ **[Act XII overview](README.md)** · Prev: **[What got loaded](02-what-got-loaded.md)** · Next: **[The limits](06-the-limits.md)** →
+↑ **[Act XII overview](README.md)** · Prev: **[What got loaded](02-what-got-loaded.md)** · Next: **[A packet dropped before iptables sees it](03-before-iptables-sees-it.md)** →

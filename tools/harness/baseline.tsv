@@ -155,11 +155,6 @@ course/act-05-kubernetes/06-ingress.md	lesson.prose-length	1
 course/act-05-kubernetes/07-network-policy.md	lesson.prose-length	2
 course/act-05-kubernetes/07b-policy-shapes.md	lesson.prose-length	4
 course/act-05-kubernetes/08d-debug-node.md	terms.undefined-acronym	3
-course/act-06-control-plane/01-the-api-server-is-a-filesystem.md	lesson.command-location	17
-course/act-06-control-plane/01-the-api-server-is-a-filesystem.md	lesson.new-words	1
-course/act-06-control-plane/01-the-api-server-is-a-filesystem.md	lesson.prose-length	6
-course/act-06-control-plane/01-the-api-server-is-a-filesystem.md	lesson.where-you-are-now	1
-course/act-06-control-plane/01-the-api-server-is-a-filesystem.md	terms.undefined-acronym	1
 course/act-06-control-plane/02-static-pods.md	lesson.command-location	9
 course/act-06-control-plane/02-static-pods.md	lesson.new-words	1
 course/act-06-control-plane/02-static-pods.md	lesson.where-you-are-now	1

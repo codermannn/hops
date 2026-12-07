@@ -1,11 +1,11 @@
 {
   "course": {
-    "words": 540911,
+    "words": 555610,
     "diagrams": 53,
-    "snippets": 2072,
-    "outputs": 1359,
-    "pictures": 73,
-    "files": 183
+    "snippets": 2112,
+    "outputs": 1406,
+    "pictures": 74,
+    "files": 187
   },
   "acts": {
     "(root)": {
@@ -65,15 +65,15 @@
       "files": 28
     },
     "act-06-control-plane": {
-      "words": 46907,
+      "words": 46484,
       "diagrams": 0,
-      "snippets": 231,
-      "outputs": 92,
+      "snippets": 228,
+      "outputs": 99,
       "pictures": 8,
       "files": 13
     },
     "act-07-workloads": {
-      "words": 57376,
+      "words": 57379,
       "diagrams": 1,
       "snippets": 299,
       "outputs": 135,
@@ -105,7 +105,7 @@
       "files": 21
     },
     "act-11-observability": {
-      "words": 51157,
+      "words": 51412,
       "diagrams": 1,
       "snippets": 166,
       "outputs": 108,
@@ -113,12 +113,12 @@
       "files": 19
     },
     "act-12-ebpf": {
-      "words": 10497,
+      "words": 25361,
       "diagrams": 0,
-      "snippets": 38,
-      "outputs": 28,
-      "pictures": 3,
-      "files": 7
+      "snippets": 81,
+      "outputs": 68,
+      "pictures": 4,
+      "files": 11
     },
     "code": {
       "words": 703,
@@ -168,17 +168,17 @@
           "n": 4,
           "counted": true,
           "drills": 13,
-          "words": 46907,
+          "words": 46484,
           "diagrams": 0,
-          "snippets": 231,
-          "outputs": 92,
+          "snippets": 228,
+          "outputs": 99,
           "pictures": 8
         },
         {
           "n": 5,
           "counted": true,
           "drills": 12,
-          "words": 57376,
+          "words": 57379,
           "diagrams": 1,
           "snippets": 299,
           "outputs": 135,
@@ -226,16 +226,16 @@
         }
       ],
       "path": {
-        "words": 436461,
+        "words": 436041,
         "diagrams": 49,
-        "snippets": 1763,
-        "outputs": 1135,
+        "snippets": 1760,
+        "outputs": 1142,
         "pictures": 57,
         "drills": 77
       },
       "optional": {
-        "words": 83996,
-        "pct": 15.5
+        "words": 84251,
+        "pct": 15.2
       }
     },
     "C": {
@@ -326,17 +326,17 @@
           "n": 8,
           "counted": true,
           "drills": 13,
-          "words": 46907,
+          "words": 46484,
           "diagrams": 0,
-          "snippets": 231,
-          "outputs": 92,
+          "snippets": 228,
+          "outputs": 99,
           "pictures": 8
         },
         {
           "n": 9,
           "counted": true,
           "drills": 12,
-          "words": 57376,
+          "words": 57379,
           "diagrams": 1,
           "snippets": 299,
           "outputs": 135,
@@ -376,7 +376,7 @@
           "n": 13,
           "counted": true,
           "drills": 9,
-          "words": 51157,
+          "words": 51412,
           "diagrams": 1,
           "snippets": 166,
           "outputs": 108,
@@ -386,19 +386,19 @@
           "n": 14,
           "counted": true,
           "drills": 0,
-          "words": 10497,
+          "words": 25361,
           "diagrams": 0,
-          "snippets": 38,
-          "outputs": 28,
-          "pictures": 3
+          "snippets": 81,
+          "outputs": 68,
+          "pictures": 4
         }
       ],
       "path": {
-        "words": 540911,
+        "words": 555610,
         "diagrams": 53,
-        "snippets": 2072,
-        "outputs": 1359,
-        "pictures": 73,
+        "snippets": 2112,
+        "outputs": 1406,
+        "pictures": 74,
         "drills": 86
       }
     }
@@ -1061,12 +1061,12 @@
       "flow_cues": 18
     },
     "act-06-control-plane/01-the-api-server-is-a-filesystem.md": {
-      "words": 3042,
+      "words": 2619,
       "diagrams": 0,
-      "snippets": 17,
-      "outputs": 7,
+      "snippets": 14,
+      "outputs": 14,
       "pictures": 1,
-      "flow_cues": 16
+      "flow_cues": 17
     },
     "act-06-control-plane/02-static-pods.md": {
       "words": 1534,
@@ -1197,7 +1197,7 @@
       "flow_cues": 6
     },
     "act-07-workloads/05-configuration.md": {
-      "words": 2666,
+      "words": 2669,
       "diagrams": 0,
       "snippets": 14,
       "outputs": 4,
@@ -1773,12 +1773,12 @@
       "flow_cues": 18
     },
     "act-11-observability/levels.md": {
-      "words": 1124,
+      "words": 1379,
       "diagrams": 0,
       "snippets": 0,
       "outputs": 0,
       "pictures": 1,
-      "flow_cues": 4
+      "flow_cues": 5
     },
     "act-11-observability/test-yourself.md": {
       "words": 4158,
@@ -1805,15 +1805,47 @@
       "flow_cues": 10
     },
     "act-12-ebpf/02b-reading-it-before-it-is-encrypted.md": {
-      "words": 1712,
+      "words": 1716,
       "diagrams": 0,
       "snippets": 6,
       "outputs": 4,
       "pictures": 1,
       "flow_cues": 3
     },
+    "act-12-ebpf/03-before-iptables-sees-it.md": {
+      "words": 3265,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 11,
+      "pictures": 1,
+      "flow_cues": 9
+    },
+    "act-12-ebpf/04-ciliums-datapath-opened.md": {
+      "words": 2990,
+      "diagrams": 0,
+      "snippets": 11,
+      "outputs": 9,
+      "pictures": 0,
+      "flow_cues": 1
+    },
+    "act-12-ebpf/04b-who-may-talk.md": {
+      "words": 2725,
+      "diagrams": 0,
+      "snippets": 10,
+      "outputs": 9,
+      "pictures": 0,
+      "flow_cues": 6
+    },
+    "act-12-ebpf/05-watching-an-app-without-touching-it.md": {
+      "words": 3335,
+      "diagrams": 0,
+      "snippets": 7,
+      "outputs": 6,
+      "pictures": 0,
+      "flow_cues": 12
+    },
     "act-12-ebpf/06-the-limits.md": {
-      "words": 1745,
+      "words": 1770,
       "diagrams": 0,
       "snippets": 9,
       "outputs": 8,
@@ -1821,7 +1853,7 @@
       "flow_cues": 2
     },
     "act-12-ebpf/README.md": {
-      "words": 676,
+      "words": 900,
       "diagrams": 0,
       "snippets": 1,
       "outputs": 0,
@@ -1829,20 +1861,20 @@
       "flow_cues": 3
     },
     "act-12-ebpf/diagnose.md": {
-      "words": 735,
+      "words": 1392,
       "diagrams": 0,
-      "snippets": 4,
-      "outputs": 2,
+      "snippets": 8,
+      "outputs": 7,
       "pictures": 0,
-      "flow_cues": 2
+      "flow_cues": 7
     },
     "act-12-ebpf/test-yourself.md": {
-      "words": 899,
+      "words": 2538,
       "diagrams": 0,
       "snippets": 0,
       "outputs": 0,
       "pictures": 0,
-      "flow_cues": 5
+      "flow_cues": 10
     },
     "code/README.md": {
       "words": 703,

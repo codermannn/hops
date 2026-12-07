@@ -111,6 +111,10 @@
     "node-debug": {"name": "/host and chroot", "introduced": "act-05-kubernetes/08d-debug-node.md"},
     "privileged": {"name": "privileged", "introduced": "act-05-kubernetes/08d-debug-node.md", "needs": ["capability"]},
 
+    "etcd": {"name": "etcd", "introduced": "act-06-control-plane/01-the-api-server-is-a-filesystem.md"},
+    "etcd-watch": {"name": "watch", "introduced": "act-06-control-plane/01-the-api-server-is-a-filesystem.md", "needs": ["etcd"]},
+    "protobuf": {"name": "protobuf", "introduced": "act-06-control-plane/01-the-api-server-is-a-filesystem.md"},
+    "admission-control": {"name": "admission control", "introduced": "act-06-control-plane/01-the-api-server-is-a-filesystem.md"},
     "pod-disruption-budget": {"name": "PodDisruptionBudget", "introduced": "act-06-control-plane/07-node-maintenance.md"},
     "probes": {"name": "probes", "introduced": "act-07-workloads/03-probes.md"},
     "configmap": {"name": "ConfigMap", "introduced": "act-07-workloads/05-configuration.md"},
@@ -207,11 +211,18 @@
     "bpf-map": {"name": "BPF map", "introduced": "act-12-ebpf/02-what-got-loaded.md"},
     "verifier": {"name": "verifier", "introduced": "act-12-ebpf/02-what-got-loaded.md"},
     "bpftool": {"name": "bpftool", "introduced": "act-12-ebpf/02-what-got-loaded.md"},
-    "xdp": {"name": "XDP", "introduced": "act-12-ebpf/03-before-iptables-sees-it.md"},
-    "tc-hook": {"name": "tc hook", "introduced": "act-12-ebpf/03-before-iptables-sees-it.md"},
-    "kube-proxy-replacement": {"name": "kube-proxy replacement", "introduced": "act-12-ebpf/04-ciliums-datapath-opened.md"},
-    "security-identity": {"name": "security identity", "introduced": "act-12-ebpf/04-ciliums-datapath-opened.md"},
-    "auto-instrumentation": {"name": "eBPF auto-instrumentation", "aliases": ["Beyla"], "introduced": "act-12-ebpf/05-watching-an-app-without-touching-it.md"},
+    "xdp": {"name": "XDP", "introduced": "act-12-ebpf/03-before-iptables-sees-it.md", "needs": ["netfilter-hooks", "bpf-program", "verifier"]},
+    "skb": {"name": "skb", "aliases": ["sk_buff", "socket buffer"], "introduced": "act-12-ebpf/03-before-iptables-sees-it.md"},
+    "xdp-mode": {"name": "native and generic mode", "introduced": "act-12-ebpf/03-before-iptables-sees-it.md", "needs": ["xdp", "skb"]},
+    "bpf-pin": {"name": "pinning", "introduced": "act-12-ebpf/03-before-iptables-sees-it.md", "needs": ["bpf-program"]},
+    "tc-hook": {"name": "tc hook", "introduced": "act-12-ebpf/04-ciliums-datapath-opened.md"},
+    "kube-proxy-replacement": {"name": "kube-proxy replacement", "introduced": "act-12-ebpf/04-ciliums-datapath-opened.md", "needs": ["kube-proxy", "cilium", "bpf-map"]},
+    "socket-lb": {"name": "socket-level load balancing", "introduced": "act-12-ebpf/04-ciliums-datapath-opened.md", "needs": ["kube-proxy-replacement", "cgroup"]},
+    "security-identity": {"name": "security identity", "introduced": "act-12-ebpf/04b-who-may-talk.md", "needs": ["label", "network-policy", "cilium"]},
+    "policy-map": {"name": "policy map", "introduced": "act-12-ebpf/04b-who-may-talk.md", "needs": ["security-identity", "bpf-map"]},
+    "hubble-flow": {"name": "Hubble flow", "introduced": "act-12-ebpf/04b-who-may-talk.md", "needs": ["hubble", "security-identity"]},
+    "auto-instrumentation": {"name": "eBPF auto-instrumentation", "aliases": ["Beyla"], "introduced": "act-12-ebpf/05-watching-an-app-without-touching-it.md", "needs": ["probe-point", "uprobe", "red-method", "trace"]},
+    "ebpf-context-propagation": {"name": "context propagation", "introduced": "act-12-ebpf/05-watching-an-app-without-touching-it.md", "needs": ["auto-instrumentation", "trace"]},
     "uprobe": {"name": "uprobe", "introduced": "act-12-ebpf/02b-reading-it-before-it-is-encrypted.md"},
     "tls-uprobe": {"name": "a probe on the TLS library", "introduced": "act-12-ebpf/02b-reading-it-before-it-is-encrypted.md", "needs": ["uprobe"]},
     "btf": {"name": "BTF", "introduced": "act-12-ebpf/06-the-limits.md"},
@@ -225,26 +236,6 @@
       "teaches": ["terraform", "terraform-state", "terraform-plan", "terraform-provider", "terraform-module"],
       "needs": ["reconciliation", "gitops", "argo-cd-application"],
       "unlocks": ["capstone.2"]
-    },
-    "act-12-ebpf/03-before-iptables-sees-it.md": {
-      "title": "A packet dropped before iptables sees it",
-      "use_case": "A flood of junk traffic costs CPU even though an iptables rule drops every packet.",
-      "teaches": ["xdp", "tc-hook"],
-      "needs": ["netfilter-hooks", "stateful-firewall", "bpf-map"]
-    },
-    "act-12-ebpf/04-ciliums-datapath-opened.md": {
-      "title": "Cilium's datapath, opened",
-      "use_case": "At thousands of Services the kube-proxy rule walk shows up in latency, and the platform team must decide whether to replace it.",
-      "teaches": ["kube-proxy-replacement", "security-identity"],
-      "needs": ["kube-proxy", "cilium", "hubble", "network-policy", "bpf-map", "xdp"],
-      "unlocks": ["capstone.9"]
-    },
-    "act-12-ebpf/05-watching-an-app-without-touching-it.md": {
-      "title": "Watching an app without touching it",
-      "use_case": "The catalogue team will not add instrumentation this quarter, and the platform still needs their request rate, errors and latency.",
-      "teaches": ["auto-instrumentation"],
-      "needs": ["bpf-program", "red-method", "trace", "uprobe"],
-      "unlocks": ["capstone.9"]
     }
   },
 

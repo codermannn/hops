@@ -99,7 +99,7 @@ kubectl exec deploy/watcher -- ls -la /etc/config/
 
 Those entries are **symlinks**, into a `..data` directory that is itself a symlink to a timestamped one. The kubelet writes a whole new directory and then swings one symlink — so a process reading the file never sees a half-written value.
 
-And these are ordinary symlinks, which is worth saying because Act I taught you a kind that is not. The `/proc/<pid>/fd/3` entries you read there were **magic** symlinks: nothing was stored, the size was always 64 whatever the target, and the kernel computed the answer on every read. Here `readlink` returns bytes that were genuinely written to a tmpfs, and the whole trick is that *rename of a symlink is atomic* — a plain filesystem guarantee, on a plain symlink. The kubelet is not using a kernel special case; it is using the oldest safe-update pattern there is.
+And these are ordinary symlinks, which is worth saying because Act I taught you a kind that is not. The `/proc/<pid>/fd/3` entries you read there were **magic** symlinks: nothing was stored, the size was always 64 whatever the target, and the kernel computed the answer on every read. Here `readlink` returns bytes that were genuinely written to the node's disk, and the whole trick is that *rename of a symlink is atomic* — a plain filesystem guarantee, on a plain symlink. The kubelet is not using a kernel special case; it is using the oldest safe-update pattern there is.
 
 Which gives you the rule, and it is not a preference:
 
@@ -240,7 +240,7 @@ And the corollary for secrets, which is the reason rotation is hard: rotating a 
      a DIRECTORY, one file per key.
      the kubelet rewrites it on a poll (~1 min) via an ATOMIC SYMLINK SWAP
        ls -la shows key -> ..data -> ..2026_..._timestamp/
-       (ordinary symlinks on tmpfs -- NOT Act I's magic ones;
+       (ordinary symlinks on the node's disk -- NOT Act I's magic ones;
         the trick is only that renaming a symlink is atomic)
      so it changes UNDER a running process.
      EXCEPT with subPath -- which mounts the file directly, bypasses the

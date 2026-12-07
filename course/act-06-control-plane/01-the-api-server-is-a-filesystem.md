@@ -1,51 +1,128 @@
 # The API server is a filesystem
 
-Every answer in Act V came out of a file on a node. The socket ledger in `/proc/net/tcp`. The DNAT chains in `iptables-save`. The resolver config the kubelet wrote at `/etc/resolv.conf`. The namespace inode under `/proc/<pid>/ns/net`. Five lessons of *read the file, and if a tool disagrees with the file, the file wins*.
+A colleague backs up the cluster every night with `kubectl get all -A -o yaml > backup.yaml`. Before
+you trust that file, you need to know where a cluster actually keeps its objects.
 
-Now do the same thing for a Pod. Make one first — the Act V labs cleaned up after themselves, so nothing is running:
+A Pod seems to exist in three places. Here is what each one holds:
+
+| Where | What is there | How you look |
+|---|---|---|
+| the node | the *consequences*: a container, its config, a directory | `docker exec <node> …` |
+| the API server | a tree of paths you can GET, PUT and DELETE | `kubectl get --raw <path>` |
+| etcd, the cluster's database | the record itself, one key per object | `etcdctl get <key>` |
+
+### Is the Pod on its node?
+
+Make one Pod. The image starts its own program, `/http-echo`; the words after `--` are that
+program's arguments: the text it answers with, and the port it listens on.
 
 ```bash
-kubectl run db-0 --image=hashicorp/http-echo --command -- /http-echo -text=db-0 -listen=:5432
+# [mac]
+kubectl run db-0 --image=hashicorp/http-echo -- -text=db-0 -listen=:5432
 kubectl wait --for=condition=Ready pod/db-0 --timeout=90s
+kubectl get pod db-0 -o wide
 ```
+
+```
+pod/db-0 created
+pod/db-0 condition met
+NAME   READY   STATUS    RESTARTS   AGE   IP             NODE            NOMINATED NODE   READINESS GATES
+db-0   1/1     Running   0          2s    10.244.1.107   netlab-worker   <none>           <none>
+```
+
+It runs on `netlab-worker`. `kubectl get pod db-0 -o yaml` prints a document. Is that document on
+`netlab-worker`'s disk?
+
+You need something to search for that only the document contains. The API server notes which tool
+wrote each part of an object, in a list called `managedFields`. Entry `[0]` is the tool that
+created it:
 
 ```bash
-kubectl get pod db-0 -o yaml        # a document. so where is it?
+# [mac]
+kubectl get pod db-0 -o jsonpath='{.metadata.managedFields[0].manager}{"\n"}'
 ```
 
-You have a document on your screen. **Go and find it on disk.** Not the container, not the logs — the object. Open a shell on the node the Pod is running on and locate the bytes that `kubectl` just printed you.
+```
+kubectl-run
+```
 
-### Why can't you find the Pod on the node?
+> **Predict first —** search everywhere `netlab-worker` keeps state for `kubectl-run`. How many
+> files will contain it? Then search for `-text=db-0`, the container's argument. Same answer?
 
-Because it isn't there. Search the node's disk and you will find the *consequences* of that Pod everywhere — a network namespace, a veth, a directory of mounted volumes under `/var/lib/kubelet/pods/<uid>/`, a running process — and nowhere will you find the document. The kubelet was *told* about that Pod; it never owned the record of it.
-
-So the creed looks broken. Every layer so far handed you a file, and this one hands you an HTTP response.
-
-Except look at what you actually typed. A path, and a verb.
+A Linux machine keeps its configuration and state under `/etc`, `/var` and `/run`, so those are the
+three places to search:
 
 ```bash
-kubectl get --raw /api/v1/namespaces/default/pods/db-0 | head -c 200; echo
+# [mac]
+docker exec netlab-worker sh -c 'grep -rl kubectl-run /etc /var /run 2>/dev/null | wc -l'
+docker exec netlab-worker sh -c 'grep -rlF -e -text=db-0 /etc /var /run 2>/dev/null'
 ```
 
-That is the same request `kubectl get pod` made, with the sugar removed — and it is a **path**. `GET` on a path returns the object. `PUT` replaces it. `DELETE` unlinks it. There is a `/api/v1/namespaces/default/pods` above it that lists what is inside, the way reading a directory does.
+`-r` searches every file below each directory, `-l` prints only file names, and `2>/dev/null` hides
+the noise from files that cannot be read. `-F -e` is needed because the second pattern starts with
+`-`, which `grep` would otherwise read as an option.
 
-Act I already told you what to make of that, in a line worth re-reading now:
+```
+0
+/var/lib/containerd/io.containerd.metadata.v1.bolt/meta.db
+/run/containerd/io.containerd.runtime.v2.task/k8s.io/8b4d8401af51f9303199e3377751329aaf8664a313ef8f393bc542a98d212c0d/config.json
+```
 
-> *"Everything is a file" is a claim about the **interface**, not a claim that bytes exist anywhere.*
+**Zero files hold the document.** The container's argument is there, in the container runtime's
+own files. That is the consequence. The kubelet on this node watches the API server for Pods
+assigned to it, and built a container from what it was sent. It never kept the Pod itself.
 
-A `/proc` file has size 0 and still pours out content, because procfs answers a read by **running a function** over live kernel state rather than fetching stored bytes. The API server is that same trick, one machine wider: a tree of paths, a fixed set of operations, and code behind every path. `kubectl get pod` is `cat` for a cluster.
+### The paths are the API
 
-Which leaves exactly one question, the same one Act I asked of procfs. Reading `/proc/net/dev` computes its answer from live kernel state. What does the API server compute *its* answer from?
+So where did `kubectl` get the document from? Strip `kubectl get` down to the request it makes:
+
+```bash
+# [mac]
+kubectl get --raw /api/v1/namespaces/default/pods/db-0 | head -c 120; echo
+```
+
+`head -c 120` keeps the first 120 characters, and `echo` adds the newline the cut removed.
+
+```
+{"kind":"Pod","apiVersion":"v1","metadata":{"name":"db-0","namespace":"default","uid":"6bd39783-e524-4d62-b51a-54021a2b7
+```
+
+That is a **path**. `GET` on a path returns the object, `PUT` replaces it and `DELETE` removes it.
+`/api/v1/namespaces/default/pods` without the name lists everything in it, the way reading a
+directory does. Every kind follows one pattern:
+
+| Kind (its API version, from `kubectl api-resources`) | Path |
+|---|---|
+| in a namespace, version `v1` (Pod, Service) | `/api/v1/namespaces/<ns>/<plural>/<name>` |
+| not in a namespace, version `v1` (Node) | `/api/v1/<plural>/<name>` |
+| any other group, such as `apps/v1` (Deployment) | `/apis/<group>/<version>/` then the same rest |
+
+A cluster can also gain new paths: a **CustomResourceDefinition (CRD)** adds a kind, and its
+objects get paths like any other ([Act VII 09](../act-07-workloads/09-adding-a-kind.md) builds one).
+
+Act I said it: *"everything is a file" is a claim about the **interface**, not a claim that bytes
+exist anywhere.* A `/proc` file runs a function when you read it, and the API server does the same.
+So what does it read from?
 
 ### What is behind the paths?
 
-There is one answer, and it is the only stateful component in a Kubernetes control plane: **etcd**, a distributed key-value store. Everything else — the scheduler, the controller manager, the kubelets — holds no durable truth at all. Lose them and they rebuild. Lose etcd and the cluster is gone.
+**etcd**, a key-value store. It is the only component in the control plane that keeps state. The
+scheduler, the controller manager and the kubelets keep nothing that cannot be rebuilt. Lose etcd
+and the cluster is gone.
 
-Do not take that on trust. Go and read the keys.
+etcd runs as a Pod in `kube-system`, and its image ships the client `etcdctl`. etcd uses **mutual
+TLS**: both sides show a certificate. So every call needs three files from
+`/etc/kubernetes/pki/etcd/` on the control-plane node, which the etcd Pod mounts at the same path:
 
-etcd runs as a Pod in `kube-system`, and its image ships `etcdctl`. It speaks mutual TLS, so every call needs three files — the CA to verify the server, plus a certificate and key to prove who you are. They are on the control-plane node at `/etc/kubernetes/pki/etcd/`, which is a location worth remembering; two lessons from now it is the whole subject.
+- `ca.crt`, to check etcd's certificate;
+- `server.crt` and `server.key`, to prove who you are. This is etcd's own certificate, and it is
+  allowed to act as a client too, so it is the shortest choice.
+
+[Lesson 04](04-the-clusters-own-pki.md) is about those files. Define one shell function and use it
+for the rest of this act. Paste it again in any new terminal.
 
 ```bash
+# [mac]
 CP=netlab-control-plane
 etcd() {
   kubectl -n kube-system exec etcd-$CP -- etcdctl \
@@ -55,81 +132,139 @@ etcd() {
 }
 ```
 
-That is a shell function rather than a variable holding a command, and the difference is not cosmetic: `zsh` — the default shell on macOS — does not split an unquoted variable into separate words, so `$ETCD get ...` would arrive as one impossibly long filename. A function passes `"$@"` through correctly in both shells.
+It is a function, not a variable, because of `zsh`, the default shell on macOS. `zsh` does not
+split an unquoted variable into words, so `$ETCD get …` would arrive as one long file name.
 
-> **Predict first —** what shape will those keys have? You have been typing `kubectl -n <namespace> get <kind> <name>` all of Act V. Guess the key for `db-0`, exactly, then check.
+> **Predict first —** you have typed `kubectl -n <namespace> get <kind> <name>` all through Act V.
+> Guess the exact key for `db-0`.
+
+`--prefix` asks for every key starting with `/registry`, and `--keys-only` prints names without
+values. The `grep` keeps the answer to one screen:
 
 ```bash
-etcd get /registry --prefix --keys-only \
-  | grep -E '^/registry/(pods|services|namespaces|configmaps)/'
+# [mac]
+etcd get /registry --prefix --keys-only | grep -E '^/registry/(pods/default|services|endpointslices/default|minions)/'
 ```
 
-The filter is there only to keep the answer on one screen — keys come back sorted, and unfiltered the first hundred are internal machinery you have no reason to care about yet. Drop the `grep` when you want to see the whole tree.
-
-The keys read:
-
 ```
-/registry/configmaps/kube-system/coredns
-/registry/namespaces/kube-system
+/registry/endpointslices/default/kubernetes
+/registry/minions/netlab-control-plane
+/registry/minions/netlab-worker
 /registry/pods/default/db-0
+/registry/services/endpoints/default/kubernetes
+/registry/services/endpoints/kube-system/kube-dns
 /registry/services/specs/default/kubernetes
-...
+/registry/services/specs/kube-system/kube-dns
 ```
 
-**`/registry/<kind>/<namespace>/<name>`.** Your `kubectl` arguments, in that order, as a path. This is not an analogy the course is drawing — it is the literal key. The cluster is a filesystem, and this is its directory tree.
+**`/registry/<kind>/<namespace>/<name>`.** The same three words you type, kind first, with the kind
+in its plural form. Two exceptions show up in the list:
 
-Two exceptions in the output above are worth a glance, because they are the kind of thing that only a real listing tells you. A Service is stored under `/registry/services/specs/...`, with a sibling `/registry/services/endpoints/...` — the spec and its endpoints are *separate keys*, which is Act V's Service-and-EndpointSlice split showing through at the storage layer. And nodes are stored under `/registry/minions/`, not `/registry/nodes/` — a fossil of an older name for a worker, still load-bearing in the store years after it vanished from the API.
+- `services/endpoints/…` is the older **Endpoints** object. The **EndpointSlice** Act V showed you
+  does the same job and has its own key, `endpointslices/…`. Two objects, one job.
+- Nodes live under `/registry/minions/`, an old name for a node that the store still uses.
 
-Count the whole tree, because the number tells you something:
+Count the whole tree. `grep -c .` counts the lines that are not empty:
 
 ```bash
+# [mac]
 etcd get /registry --prefix --keys-only | grep -c .
 ```
 
-A few hundred keys on an idle two-node cluster. That is the *entire* cluster: every Pod, Service, Secret and node, plus a dozen kinds you have not met yet, and nothing else. There is no second source of truth to reconcile against.
-
-Now read one:
-
-```bash
-etcd get /registry/pods/default/db-0 | head -c 2000; echo
+```
+332
 ```
 
-Mostly legible — the name and namespace come first, then a long stretch of bookkeeping, then the image and the node about two thirds of the way in — all wrapped in binary noise, because values are stored as **protobuf**, a compact binary encoding rather than the YAML `kubectl` showed you. (`head -c 2000` is cutting off roughly the last third of a 3 KB record.) That gap is the point: YAML is a rendering. The API server decodes the stored bytes, applies defaults, and serialises whatever format you asked for. `-o yaml` and `-o json` are two views of one record, exactly as `cat /proc/net/dev` was a rendering of counters that are not stored as text anywhere.
+About three hundred keys on this idle two-node cluster. That is the *entire* cluster: every Pod,
+Service, Secret, Node and permission. There is no second copy anywhere.
+
+Now read the value of one key. `--print-value-only` drops the key line. The value is binary, so
+`tr` turns every unprintable byte into a dot, and `LC_ALL=C` makes `tr` treat the input as bytes
+rather than text.
+
+```bash
+# [mac]
+etcd get /registry/pods/default/db-0 --print-value-only | head -c 160 | LC_ALL=C tr -c '[:print:]' '.'; echo
+etcd get /registry/pods/default/db-0 --print-value-only | wc -c
+kubectl get pod db-0 -o yaml | wc -c
+```
+
+```
+k8s.....v1..Pod........db-0....default".*$6bd39783-e524-4d62-b51a-54021a2b7e4e2.8.B.........Z...run..db-0......kubectl-run..Update..v1".........2.FieldsV1:.....
+    2714
+    3276
+```
+
+There is `kubectl-run`, the word the node's disk did not have. The record is **protobuf**, a compact
+binary encoding, and it is 2,714 bytes. The YAML is 3,276. **YAML is a rendering.** The API server
+decodes the stored bytes and prints whichever format you ask for. `-o yaml` and `-o json` are two
+views of one record.
 
 ### Can you watch a write happen?
 
-Here is the experiment that makes the whole act concrete. `etcdctl` can **watch** a key and print every change to it. So put a watch on one Pod and then change that Pod from the other side.
+`etcdctl` can **watch** a key: it prints each change to that key as it happens. In etcd there are
+only two kinds of change. `PUT` means *the key was written*, whatever request caused it: `kubectl
+label` sends a PATCH, and etcd still records a `PUT`. `DELETE` means the key is gone.
 
-> **Predict first —** you will watch `/registry/pods/default/db-0` and then `kubectl label pod db-0 tier=primary`. How many writes reach etcd — one, or more than one? And who performs them?
+> **Predict first —** you watch `/registry/pods/default/db-0`, then run
+> `kubectl label pod db-0 tier=primary`. How many writes reach etcd? And who makes them?
 
-Two terminals. In the first:
-
-```bash
-CP=netlab-control-plane
-kubectl -n kube-system exec etcd-$CP -- etcdctl \
-  --cacert /etc/kubernetes/pki/etcd/ca.crt \
-  --cert   /etc/kubernetes/pki/etcd/server.crt \
-  --key    /etc/kubernetes/pki/etcd/server.key \
-  watch /registry/pods/default/db-0
-```
-
-In the second:
+Start the watch in the background, writing to a file. `&` runs it in the background; your shell
+prints a line like `[1] 12345` for it. `>|` overwrites the file even when your shell is set to
+refuse (zsh's `noclobber`).
 
 ```bash
+# [mac]
+etcd watch /registry/pods/default/db-0 >| $TMPDIR/watch.txt &
+sleep 2
 kubectl label pod db-0 tier=primary
+sleep 2; grep -a -E '^(PUT|DELETE)$' $TMPDIR/watch.txt
 ```
 
-The watch prints a `PUT` — occasionally two — the instant you press return. You edited an object with `kubectl`; the write landed in a key-value store on another machine; you saw it arrive. **That is the entire control plane in one observation** — `kubectl` talks to the API server, the API server writes etcd, and nothing else in the cluster stores anything.
+Each event is a `PUT` or `DELETE` line, then the key, then the binary value. The `grep` keeps the
+first line of each: `-a` reads a binary file as text, `-E` allows `|` for "or". The `sleep`s give the
+watch time to connect.
 
-Leave the watch running and keep going, because the interesting part is what you *didn't* do:
+```
+pod/db-0 labeled
+PUT
+```
+
+One `PUT`. You changed an object with `kubectl`, and the write landed in etcd. `kubectl` talks to
+the API server, the API server writes etcd, and no other component stores anything.
+
+Now delete the Pod, with the watch still running:
 
 ```bash
+# [mac]
 kubectl delete pod db-0 --wait=false
+sleep 5; grep -a -E '^(PUT|DELETE)$' $TMPDIR/watch.txt
+kill %1
 ```
 
-You get one `DELETE` — preceded by **three or four `PUT`s**, all inside about a second. Those extra writes are not yours, and there are more of them than the one thing you asked for. Something noticed the Pod was going away and updated it repeatedly — stamping a deletion time, changing its status, watching the container stop — before the key finally vanished. You asked for none of that. **Something else is watching this store and writing to it.**
+`--wait=false` returns at once instead of waiting for the Pod to go. `kill %1` stops the background
+watch, and your shell prints a line saying it was terminated.
 
-You already have the name for that. In [the Gateway API lesson](../act-05-kubernetes/06b-gateway-api.md) you created one object and found two you hadn't written, and called the loop **reconciliation** — watch the object, make the world match it. What you are looking at here is the *other end* of every such loop: the store they all watch, and the store they all write back to. There is no message bus, no queue, no direct call between components. They coordinate by reading and writing this one tree.
+```
+pod "db-0" deleted from default namespace
+PUT
+PUT
+PUT
+PUT
+PUT
+DELETE
+```
+
+The first `PUT` is your label. Then **four more `PUT`s** before the `DELETE`. Your delete did not
+remove the key: it made the API server stamp a deletion time on the Pod, the first of the four. The
+kubelet on `netlab-worker` saw the stamp, stopped the container and reported the Pod's status: the
+rest. Only then did the key go.
+
+The kubelet never touched etcd. It watches the API server and writes back through it. **Other
+components watch this store, through the API server, and write to it.** Act V called that loop
+**reconciliation** ([Gateway API](../act-05-kubernetes/06b-gateway-api.md)); this is its other end.
+There is no message bus and no direct call between components: they coordinate through this one
+tree.
 
 <!-- figure -->
 
@@ -140,7 +275,7 @@ You already have the name for that. In [the Gateway API lesson](../act-05-kubern
       v                                  v
    +----------+                       +------------+
    |   VFS    |  one set of ops       | API server |  one set of verbs
-   +----+-----+                       +-----+------+  GET/PUT/DELETE/WATCH
+   +----+-----+                       +-----+------+  GET/PUT/DELETE, and watch
         |                                   |
    procfs runs a function             etcd stores the bytes
    over live kernel state             /registry/<kind>/<ns>/<name>
@@ -150,69 +285,44 @@ You already have the name for that. In [the Gateway API lesson](../act-05-kubern
    the file is an INTERFACE, both times.
 ```
 
-> **Check yourself —** A colleague proposes backing up the cluster by running `kubectl get all -A -o yaml > backup.yaml` on a schedule. What does that capture, and what does it miss?
-
-<details>
-<summary>Answer</summary>
-
-It captures a *rendering* of some of the tree, not the tree. Two problems, and the second is the dangerous one.
-
-`kubectl get all` does not mean all — it is a short list of common workload and Service kinds. It omits Secrets, every custom resource behind a CRD, and everything cluster-scoped, along with a dozen kinds you have not met yet. Whole regions of `/registry` are simply absent, and you can prove it in one line: compare `kubectl get all -A -o name | wc -l` against the key count you took above.
-
-More subtly, even for what it does capture it saves the decoded, defaulted, status-carrying view rather than the stored record — resource versions, UIDs and owner references that objects reference each other by. Restoring it re-creates objects that *look* right and are not the same objects.
-
-The thing that would actually capture the cluster is a snapshot of the store itself, which is why the next few lessons are about etcd rather than about YAML.
-
-</details>
-
 ### What did that write pass through on the way in?
 
-You watched a `PUT` land in etcd. Nothing so far has said what happened between you pressing return and
-that `PUT` appearing — and that gap is where most of *"my apply was rejected and the message means
-nothing to me"* lives. The API server is not a thin door onto the store. A write walks a fixed line of
-stages, each of which can refuse, and **each refusal has a different signature.** Five requests will
-show you five of them.
+Between pressing return and the `PUT` arriving, the request walked a fixed line of stages. Each
+stage can refuse it, and **each refusal reads differently**. Five requests show five stages.
 
-> **Predict first —** you `curl` the API server with no credential at all, and then with a credential
-> that is simply wrong. Same status code both times, or different — and if different, which gets which?
+> **Predict first —** you `curl` the API server with no credential, then with a wrong one. Same
+> status code both times? If not, which gets which?
 
 ```bash
+# [mac]
 SRV=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')
 curl -sk -o /dev/null -w 'no header:  HTTP %{http_code}\n' "$SRV/api/v1/namespaces/default/pods"
 curl -sk -o /dev/null -w 'bad token:  HTTP %{http_code}\n' \
      -H 'Authorization: Bearer not-a-real-token' "$SRV/api/v1/namespaces/default/pods"
-```
-
-```
-no header:  HTTP 403
-bad token:  HTTP 401
-```
-
-**That is the opposite way round from the guess almost everyone makes.** Read the bodies and the reason
-appears:
-
-```bash
 curl -sk "$SRV/api/v1/namespaces/default/pods" | grep '"message"'
 curl -sk -H 'Authorization: Bearer not-a-real-token' \
      "$SRV/api/v1/namespaces/default/pods" | grep '"message"'
 ```
 
+`--minify` keeps only the cluster you are using, so the jsonpath finds its address. `-s` hides
+progress, `-k` skips checking the server's certificate (lesson 04 explains it), `-o /dev/null`
+throws the body away, and `-w` prints the status code.
+
 ```
-  "message": "pods is forbidden: User \"system:anonymous\" cannot list resource \"pods\" ...",
+no header:  HTTP 403
+bad token:  HTTP 401
+  "message": "pods is forbidden: User \"system:anonymous\" cannot list resource \"pods\" in API group \"\" in the namespace \"default\"",
   "message": "Unauthorized",
 ```
 
-Presenting no credential is not the absence of an identity — it **is** an identity, called
-`system:anonymous`. That request was named, and then refused on what the name is allowed to do. The bad
-token never got a name at all. Which fixes the two words for good:
+No credential is not "no identity". It **is** an identity, called `system:anonymous`. That request
+got a name, and was then refused for what the name may do. The bad token never got a name at all.
 
-- **401** — *I could not work out who you are.* No user in the message, because there is no user.
-- **403** — *I know exactly who you are, and no.* The message names the **user, the verb and the
-  resource**, which is what makes it the more useful of the two errors, and the one you can act on.
-
-Two stages, in that order. The third refusal is the one that looks like the second and is not:
+Now two broken Pods. The first misspells a field name, the second puts a nonsense value in a real
+field:
 
 ```bash
+# [mac]
 kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: Pod
@@ -220,22 +330,6 @@ metadata: {name: typo}
 spec:
   contaners: [{name: c, image: busybox:1.36}]
 EOF
-```
-
-```
-Error from server (BadRequest): error when creating "STDIN": Pod in version "v1" cannot be handled
-as a Pod: strict decoding error: unknown field "spec.contaners"
-```
-
-`BadRequest`, not `Forbidden`. Nobody refused you — the server could not turn your bytes into a Pod,
-because `contaners` is not a field and it declines to silently drop what it does not recognise. That is
-a **decode**, and it happens *after* the server knows who you are and *before* anything inspects the
-object's meaning: there is nothing yet to inspect.
-
-Which is exactly what makes the fourth one worth seeing next to it. Spell the field correctly and put a
-nonsense *value* in it:
-
-```bash
 kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: Pod
@@ -246,20 +340,16 @@ EOF
 ```
 
 ```
-The Pod "badport" is invalid: spec.containers[0].ports[0].containerPort: Invalid value: 99999:
-must be between 1 and 65535, inclusive
+Error from server (BadRequest): error when creating "STDIN": Pod in version "v1" cannot be handled as a Pod: strict decoding error: unknown field "spec.contaners"
+The Pod "badport" is invalid: spec.containers[0].ports[0].containerPort: Invalid value: 99999: must be between 1 and 65535, inclusive
 ```
 
-`422 Unprocessable Entity`, and the wording changed from *unknown field* to **is invalid**. The decoder
-was satisfied — `containerPort` is a real field holding a real integer — and then something further in
-asked whether the object *means* anything, and it does not. Two errors, two stages, one letter of
-difference in the manifest. Learn the three phrasings and you can place a failure without reading the
-manifest at all: `is forbidden` (someone said no), `unknown field` (it did not parse), `is invalid`
-(it parsed and is nonsense).
+`contaners` never became a Pod. `badport` did, and makes no sense.
 
-The fifth is not a refusal, which is why it is the one that changes how you read every object you own:
+The fifth request is not refused. `--restart=Never` makes a Pod that runs once and stops:
 
 ```bash
+# [mac]
 kubectl run w0 --image=busybox:1.36 --restart=Never --command -- sh -c 'echo hi'
 sleep 3
 kubectl get pod w0 -o jsonpath='serviceAccount: {.spec.serviceAccountName}{"\n"}volume: {.spec.volumes[0].name}{"\n"}'
@@ -267,73 +357,92 @@ kubectl get pod w0 -o jsonpath='serviceAccount: {.spec.serviceAccountName}{"\n"}
 
 ```
 serviceAccount: default
-volume: kube-api-access-qwm2w
+volume: kube-api-access-vwxck
 ```
 
-**Your command mentioned neither.** The object in etcd is not the object you sent: something on the way
-in assigned it an account and mounted a credential into it. You installed nothing, and there was no way
-to opt out, so this has happened to every Pod you have created since Act V. Objects are *edited* in
-transit, not merely accepted or rejected — which means `kubectl get -o yaml` shows you the stored
-result of a negotiation, and diffing it against your manifest will show differences that are nobody's
-bug.
+**Your command mentioned neither.** A ServiceAccount is the identity a Pod runs as. On the way in,
+something gave this Pod one and mounted a credential for it. So the stored object is not the object
+you sent.
 
-Line those five up and the pipeline draws itself. Every write you make, in order:
+Line the five up and the pipeline draws itself. Every write passes through these, in order:
 
 <!-- figure -->
 
 ```
    your request
      |
-     v  AUTHENTICATION      who are you?            refuses: 401, no user named
-     v  AUTHORIZATION       may you do this?        refuses: 403, names user+verb+resource
-     v  DECODE (strict)     are these real fields?  refuses: 400, "unknown field ..."
-     v  MUTATING admission  edit the object         the ServiceAccount token, above
-     v  OBJECT validation   does it mean anything?  refuses: 422, "... is invalid"
-     v  VALIDATING admission may it exist?          refuses: 403, names a policy
+     v  AUTHENTICATION       who are you?
+     v  AUTHORIZATION        may you do this?
+     v  DECODE (strict)      are these real fields?
+     v  MUTATING admission   edit the object         (added the ServiceAccount, above)
+     v  OBJECT validation    does it make sense?
+     v  VALIDATING admission may it exist?
      |
-     v  PERSISTED to etcd   the PUT you watched arrive
+     v  PERSISTED to etcd    the PUT you watched arrive
 ```
 
-Read it as a filter, not a menu: a request that dies at stage two never reaches stage three, so **the
-error you get tells you how far in you got.** A 401 means nothing about your YAML. A 403 that names a
-user is RBAC; a 403 that names a policy is admission, and those are two different files to go and edit.
-A `BadRequest` about a field means your permissions are fine and your typing is not. That distinction is
-most of the debugging.
+A request that dies at one stage never reaches the next. So **the wording of the error tells you
+which stage stopped it**:
 
-Two of the six stages are the interesting ones, because they are the only two the *cluster's operator*
-gets to put rules into: the mutating stage, which you just watched write a volume you never asked for,
-and the validating stage, which so far has refused you nothing. Everything Kubernetes calls **admission
-control** lives in those two rows, and [Act X](../act-10-cluster-security/04-deciding-before-it-exists.md)
-is where you write your own and find out which of the two runs first — a question this diagram
-deliberately does not answer, because the order is not the one most people assume.
+| The error says | Stage that refused |
+|---|---|
+| `Unauthorized` (401), no user named | authentication |
+| `User "…" cannot <verb> …` (403) | authorization |
+| `unknown field` | decode |
+| `is invalid` | object validation |
+| 403 that names a policy or webhook | validating admission ([Act X](../act-10-cluster-security/04-deciding-before-it-exists.md)) |
 
-**Clean up the two objects this section left:**
+The two admission stages are **admission control**, built for a cluster's operator to add checks
+to. [Act X](../act-10-cluster-security/04-deciding-before-it-exists.md) writes one.
+
+### Tear down
+
+`typo` and `badport` were never created. Remove the rest:
 
 ```bash
+# [mac]
 kubectl delete pod w0 --wait=false
+rm $TMPDIR/watch.txt
+kubectl get all
 ```
 
-(The `typo` Pod was never created — that was the point.)
-
-### What does this cost you?
-
-One store holds everything, which buys the coordination you just watched and hands you a single point of failure in exchange. Every component in the cluster is disposable except this one.
-
-That is not a hypothetical. Three facts you now have, taken together, should make you uneasy: the whole cluster is a few hundred keys; those keys are reachable by anyone holding three files from `/etc/kubernetes/pki/etcd/`; and you just read one with a shell command. If a Secret is in there, it is in there the way that Pod was.
-
-**Cleanup** — the two `delete` commands above already did it. Confirm nothing is left:
-
-```bash
-kubectl get pods
+```
+pod "w0" deleted from default namespace
+NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   5d
 ```
 
-> **You understand this when you can** explain why a Pod cannot be found on the disk of the node
-> that runs it, and what `kubectl get pod` is doing instead; say what the API server computes its
-> answers *from*, and why YAML is a rendering rather than the record; say why an `etcdctl watch`
-> shows writes you did not perform; and, given a rejected `apply`, name the stage that rejected it
-> from the wording alone.
+> **Check yourself —** back to your colleague's nightly `kubectl get all -A -o yaml > backup.yaml`.
+> What does it capture, and what does it miss?
 
-**Which raises:** those extra writes came from somewhere. Something is watching this store and acting on what it sees — and if that is how a Pod gets a deletion stamp, it may also be how a Pod gets *scheduled to a node at all*. Before you can watch one of those watchers stop, you need to know where they run. You have never seen the API server as a *process*.
+<details>
+<summary>Answer</summary>
+
+It captures a rendering of a small part of the tree. `get all` is a short list of common kinds, not
+everything. On this cluster `kubectl get all -A -o name | wc -l` prints `19`, against about `330`
+keys in etcd. Secrets, ConfigMaps, ServiceAccounts, permissions and every CRD's objects are
+missing.
+
+Even that does not come back the same. Every object created gets a new `uid`, and objects point
+at each other by `uid` (Act V's ownerReferences), so restored references point at nothing.
+
+Backing up the cluster means a snapshot of etcd itself. [Lesson 05](05-etcd-backup-and-restore.md)
+takes one.
+
+</details>
+
+> **You understand this when you can** say why a Pod's document is not on the disk of the node that
+> runs it; say what the API server reads its answers from, and why YAML is a rendering; say who made
+> the writes a watch showed you; and, given a rejected `apply`, name the stage from the wording
+> alone.
+
+**New words:** etcd · watch · protobuf · admission control
+
+**Where you are now** — The cluster is one store (about three hundred keys here), reached only
+through the API server, and every write passes six stages on the way in. One store is also one point
+of failure: anyone with the three files in `/etc/kubernetes/pki/etcd/` can read every key, Secrets
+included. Next: other components write to that store, so where do they run? You have never seen the
+API server as a *process*.
 
 ---
 
