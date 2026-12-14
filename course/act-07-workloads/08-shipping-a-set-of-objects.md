@@ -350,4 +350,4 @@ kubectl get ns | grep -q staging && echo "still there" || echo "gone"
 
 ---
 
-← Prev: **[When replicas are not interchangeable](07-the-other-workload-kinds.md)** · ↑ **[Act VII overview](README.md)** · Next: **[GitOps, which you have already built](08b-gitops.md)** →
+← Prev: **[When replicas are not interchangeable](07-the-other-workload-kinds.md)** · ↑ **[Act VII overview](README.md)** · Next: **[Helm, piece by piece](08a-helm-piece-by-piece.md)** →

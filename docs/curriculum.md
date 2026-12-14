@@ -2,7 +2,7 @@
 
 The course's knowledge graph: each concept, the lesson that introduces it, and what the planned lessons and the capstone need. The harness checks that nothing is needed before it is introduced.
 
-**Coverage:** 212 concepts (207 in built lessons, 5 planned), 1 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
+**Coverage:** 217 concepts (212 in built lessons, 5 planned), 1 planned lessons, 11 capstone phases. Coverage is partial by design: every concept in Act V's New words, plus everything a planned lesson or capstone phase depends on.
 
 ## Planned lessons, in reading order
 
@@ -246,6 +246,7 @@ Optional — Backstage: a developer portal over the same repos and teams
 | [Act VII · 03 Who decides a container is working](../course/act-07-workloads/03-probes.md) | probes |
 | [Act VII · 05 Configuration, and where a secret actually ends up](../course/act-07-workloads/05-configuration.md) | ConfigMap |
 | [Act VII · 08 Shipping a set of objects](../course/act-07-workloads/08-shipping-a-set-of-objects.md) | Helm, Kustomize |
+| [Act VII · 08a Helm, piece by piece](../course/act-07-workloads/08a-helm-piece-by-piece.md) | chart, values, release, revision, hook |
 | [Act VII · 08b GitOps, which you have already built](../course/act-07-workloads/08b-gitops.md) | GitOps |
 | [Act VII · 08c When the chart is not yours](../course/act-07-workloads/08c-when-the-chart-is-not-yours.md) | cert-manager |
 | [Act VII · 08d Argo CD — the loop with a record](../course/act-07-workloads/08d-argo-cd.md) | Application, prune |

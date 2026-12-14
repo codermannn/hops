@@ -1,11 +1,11 @@
 {
   "course": {
-    "words": 555610,
+    "words": 557653,
     "diagrams": 53,
-    "snippets": 2112,
-    "outputs": 1406,
+    "snippets": 2132,
+    "outputs": 1431,
     "pictures": 74,
-    "files": 187
+    "files": 188
   },
   "acts": {
     "(root)": {
@@ -73,12 +73,12 @@
       "files": 13
     },
     "act-07-workloads": {
-      "words": 57379,
+      "words": 59422,
       "diagrams": 1,
-      "snippets": 299,
-      "outputs": 135,
+      "snippets": 319,
+      "outputs": 160,
       "pictures": 1,
-      "files": 17
+      "files": 18
     },
     "act-08-trust": {
       "words": 32959,
@@ -178,10 +178,10 @@
           "n": 5,
           "counted": true,
           "drills": 12,
-          "words": 57379,
+          "words": 59422,
           "diagrams": 1,
-          "snippets": 299,
-          "outputs": 135,
+          "snippets": 319,
+          "outputs": 160,
           "pictures": 1
         },
         {
@@ -226,16 +226,16 @@
         }
       ],
       "path": {
-        "words": 436041,
+        "words": 438084,
         "diagrams": 49,
-        "snippets": 1760,
-        "outputs": 1142,
+        "snippets": 1780,
+        "outputs": 1167,
         "pictures": 57,
         "drills": 77
       },
       "optional": {
         "words": 84251,
-        "pct": 15.2
+        "pct": 15.1
       }
     },
     "C": {
@@ -336,10 +336,10 @@
           "n": 9,
           "counted": true,
           "drills": 12,
-          "words": 57379,
+          "words": 59422,
           "diagrams": 1,
-          "snippets": 299,
-          "outputs": 135,
+          "snippets": 319,
+          "outputs": 160,
           "pictures": 1
         },
         {
@@ -394,10 +394,10 @@
         }
       ],
       "path": {
-        "words": 555610,
+        "words": 557653,
         "diagrams": 53,
-        "snippets": 2112,
-        "outputs": 1406,
+        "snippets": 2132,
+        "outputs": 1431,
         "pictures": 74,
         "drills": 86
       }
@@ -1221,15 +1221,23 @@
       "flow_cues": 12
     },
     "act-07-workloads/08-shipping-a-set-of-objects.md": {
-      "words": 3152,
+      "words": 3150,
       "diagrams": 0,
       "snippets": 18,
       "outputs": 5,
       "pictures": 0,
       "flow_cues": 7
     },
+    "act-07-workloads/08a-helm-piece-by-piece.md": {
+      "words": 1753,
+      "diagrams": 0,
+      "snippets": 14,
+      "outputs": 20,
+      "pictures": 0,
+      "flow_cues": 2
+    },
     "act-07-workloads/08b-gitops.md": {
-      "words": 2428,
+      "words": 2432,
       "diagrams": 0,
       "snippets": 12,
       "outputs": 8,
@@ -1237,15 +1245,15 @@
       "flow_cues": 4
     },
     "act-07-workloads/08c-when-the-chart-is-not-yours.md": {
-      "words": 3769,
+      "words": 3963,
       "diagrams": 0,
-      "snippets": 28,
-      "outputs": 18,
+      "snippets": 32,
+      "outputs": 19,
       "pictures": 0,
       "flow_cues": 9
     },
     "act-07-workloads/08d-argo-cd.md": {
-      "words": 2510,
+      "words": 2509,
       "diagrams": 0,
       "snippets": 16,
       "outputs": 11,
@@ -1261,10 +1269,10 @@
       "flow_cues": 5
     },
     "act-07-workloads/09-adding-a-kind.md": {
-      "words": 2979,
+      "words": 3039,
       "diagrams": 0,
-      "snippets": 20,
-      "outputs": 7,
+      "snippets": 22,
+      "outputs": 11,
       "pictures": 0,
       "flow_cues": 7
     },
@@ -1277,7 +1285,7 @@
       "flow_cues": 8
     },
     "act-07-workloads/README.md": {
-      "words": 1593,
+      "words": 1628,
       "diagrams": 0,
       "snippets": 1,
       "outputs": 1,

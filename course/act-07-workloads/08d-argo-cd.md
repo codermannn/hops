@@ -337,7 +337,7 @@ Delete the Applications first, then everything this lesson created:
 # [lab]
 kubectl -n argocd delete application web typo
 kubectl delete namespace shop
-kubectl delete -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.0/manifests/install.yaml
+kubectl delete -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.0/manifests/install.yaml
 kubectl delete namespace argocd
 kubectl get all -A | grep -v "kube-system\|local-path-storage" ; kubectl get crd
 ```

@@ -277,8 +277,9 @@ are the mechanism, and the products are that mechanism plus the operational part
 - **Ordering that is declared rather than alphabetical.** Your `00-` prefix works and does not scale past
   the first thing that needs to wait for a CRD to be established.
 - **Prune, with a blast radius somebody thought about**, which is the whole of the previous section.
-- **Many repos, many clusters, one controller**, and the recursion where the thing that defines the apps
-  is itself an app in a repo — *app-of-apps*, which is just this loop applied to its own configuration.
+- **One controller for many repos and many clusters.** The list of apps can itself live in a repo, as
+  one file per app. The controller watches that repo too, so adding a file adds an app. This is called
+  *app-of-apps*.
 
 None of that changes the sentence at the top. If you can say why `unchanged` is the correct output, why
 self-heal is not healing, and why a deleted file is not a deletion, you can read any GitOps tool's docs as
@@ -337,4 +338,4 @@ template at all**, and what does `helm upgrade` do about it?
 
 ---
 
-← Prev: **[Shipping a set of objects](08-shipping-a-set-of-objects.md)** · ↑ **[Act VII overview](README.md)** · Next: **[When the chart is not yours](08c-when-the-chart-is-not-yours.md)** →
+← Prev: **[Helm, piece by piece](08a-helm-piece-by-piece.md)** · ↑ **[Act VII overview](README.md)** · Next: **[When the chart is not yours](08c-when-the-chart-is-not-yours.md)** →

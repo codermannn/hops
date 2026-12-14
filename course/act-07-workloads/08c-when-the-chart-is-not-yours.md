@@ -11,21 +11,41 @@ interaction is a `--set` and a hope. This lesson is the other half of lesson 08:
 but **reading and operating one you did not write**, which turns out to have a different set of sharp
 edges, most of them in the parts of a chart that are not templates at all.
 
+**Set up first**, in an empty folder:
+
+```bash
+# [mac]
+mkdir -p ~/chart-lab && cd ~/chart-lab
+```
+
+Every command below runs there.
+
+`prometheus-community/kube-prometheus-stack` is `<repo>/<chart>`, and Helm knows a repo name only
+after `helm repo add`, once per machine. Add the four this lesson uses:
+
+```bash
+# [mac]
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo add jetstack https://charts.jetstack.io
+helm repo add external-secrets https://charts.external-secrets.io
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm repo update
+helm repo list
+```
+
+A chart at an `oci://…` address (an Open Container Initiative (OCI) registry) needs no `repo add`.
+
 The primitive is the same one this course has used since Act I. Do not ask the tool to summarise;
 open the thing on disk:
 
 ```bash
+# [mac]
 helm pull prometheus-community/kube-prometheus-stack --untar
 find kube-prometheus-stack -maxdepth 2 -type d
 ```
 
-`helm show values` prints a values file with the comments stripped of context and
-`helm show chart` prints metadata. `--untar` gives you the directory, and the directory tells you
-things no `helm show` subcommand will — which is the same argument as reading `/proc/net/tcp`
-instead of trusting `netstat`.
-
-Because the first thing worth knowing is that a chart has a directory Helm treats completely
-differently from all the others, and nothing in the CLI's output will tell you.
+`--untar` gives you the chart's folder, which shows what no `helm show` command will. The first
+thing it shows: one folder that Helm treats differently from all the others.
 
 ---
 
@@ -131,7 +151,7 @@ cluster whose annotation is a program that never ran.
 
 ## The upgrade that reports success
 
-That is a curiosity. The consequence is not. Change the CRD — a new annotation and a renamed schema
+Now change the CRD — a new annotation and a renamed schema
 property — bump the chart version, and upgrade:
 
 ```bash
@@ -201,12 +221,7 @@ Go and look, because the answer is not the one the flag implies. These are the t
 four charts you are likely to meet:
 
 ```bash
-helm repo add jetstack https://charts.jetstack.io
-helm repo add external-secrets https://charts.external-secrets.io
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
-helm repo update
-
+# [mac] in ~/chart-lab; the four repos were added at the top of this lesson
 for c in jetstack/cert-manager external-secrets/external-secrets \
          prometheus-community/kube-prometheus-stack ingress-nginx/ingress-nginx; do
   helm pull "$c" --untar
@@ -385,6 +400,19 @@ data:
 EOF
 ```
 
+The subchart's `values.yaml` goes in `charts/sub/`, next to its `Chart.yaml`. Inside
+`templates/` it would be rendered as an object, not read as defaults.
+
+Give the parent's ConfigMap the same two keys, so you can compare the two charts:
+
+```bash
+# [mac]
+cat >> demo/templates/cm.yaml <<'EOF'
+  message: {{ .Values.message | quote }}
+  env: {{ .Values.global.env | quote }}
+EOF
+```
+
 and give the parent a `values.yaml`. The `hook:` block is for the next section; put it in now so
 every command below renders:
 
@@ -417,14 +445,17 @@ helm template demo ./demo --set message=TOP --set global.env=prod \
   env: "prod"
 ```
 
-**`--set message=TOP` did not reach the subchart.** A subchart sees only the subtree under its own
-name plus `global`, so the parent's `message` and the subchart's `message` are different keys that
-happen to be spelled the same. This is the single most common cause of "I set the value and nothing
-changed" on a big chart: the value you want is `subchartname.image.tag`, and you set `image.tag`,
-which is a real key belonging to something else and was accepted without complaint.
+**`--set message=TOP` did not reach the subchart.** Each chart sees its own slice of the values:
 
-`global` is the exception — the one namespace that crosses the boundary, which is why registry
-mirrors and `imagePullSecrets` are conventionally set there. And one sharp edge:
+| Key in the parent's values | Parent sees | Subchart sees |
+|---|---|---|
+| `message` | `.Values.message` | nothing |
+| `sub.message` | `.Values.sub.message` | `.Values.message` |
+| `global.env` | `.Values.global.env` | `.Values.global.env` |
+
+The value for subchart `sub` wins over `sub`'s own `values.yaml`. To change a subchart, put its
+name first: `--set sub.message=TOP`. On a big chart, `--set image.tag=…` sets the parent's key and
+is accepted silently. `global` reaches every chart, so registry settings go there. One sharp edge:
 
 ```bash
 helm template demo ./demo --set sub.message=null | grep -A2 "name: demo-sub"
@@ -570,11 +601,40 @@ state written into the release Secret at the *start* of the upgrade and rewritte
 nothing rewrites it, it stays — so the message is not a lie about a running process, it is a report
 of a flag nobody cleared. This is the payoff of lesson 08's finding that the release lives in a
 Secret: **that Secret is a lock as well as a record**, held by a client that may not exist any more,
-in a cluster with nothing whatsoever reconciling it. Nothing will time it out. It will still say that
-next week.
+and nothing times it out.
 
 `helm rollback demo <last-good>` clears it, and that is the fix worth knowing cold, because the
 error message names three verbs and does not tell you that one of them is the way out.
+
+---
+
+## Tear down
+
+`helm uninstall` leaves two things behind:
+
+| Left over | Why Helm keeps it |
+|---|---|
+| namespace `helmlab` | `--create-namespace` makes it; nothing in Helm deletes it |
+| CRD `widgets.demo.example` | CRDs from `crds/` are never deleted by Helm |
+
+```bash
+# [mac]
+helm uninstall demo -n helmlab           # skip if `helm list -n helmlab` is already empty
+kubectl get widgets -A                   # nothing should depend on the CRD
+kubectl delete crd widgets.demo.example
+kubectl delete namespace helmlab
+cd ~ && rm -rf ~/chart-lab
+```
+
+```
+release "demo" uninstalled
+No resources found
+customresourcedefinition.apiextensions.k8s.io "widgets.demo.example" deleted
+namespace "helmlab" deleted
+```
+
+Check `kubectl get widgets -A` first: deleting a CRD deletes every object of that kind. The four
+`helm repo` entries live only on your laptop; keep them.
 
 > **Check yourself —** a colleague upgraded a chart from 4.2.0 to 5.0.0. `helm list` says `deployed`,
 > `helm history` shows the new revision, the Pods are running the new image, and the operator is

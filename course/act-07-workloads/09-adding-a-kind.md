@@ -155,9 +155,32 @@ The useful generalisation: Act VI's rule that your `kubectl` arguments are the p
 
 ### Two subresources worth understanding rather than copying
 
-Before writing the loop, add two things to the CRD, because both explain a piece of Kubernetes you have already used.
+Before writing the loop, add four things to the CRD. None of them exists yet:
+
+| Added | What it gives you |
+|---|---|
+| `status` in the schema | room for `status.replicas` and `status.ready` |
+| `subresources.status` | a separate `/status` endpoint |
+| `subresources.scale` | a `/scale` endpoint, so `kubectl scale` works |
+| `additionalPrinterColumns` | the columns `kubectl get` prints |
+
+Try the two endpoints first:
 
 ```bash
+# [mac]
+kubectl patch ws hello --subresource=status --type=merge -p '{"status":{"ready":"2/2"}}'
+kubectl scale ws hello --replicas=4
+```
+
+```
+Error from server (NotFound): websites.example.com "hello" not found
+Error from server (NotFound): websites.example.com "hello" not found
+```
+
+`hello` exists. `/status` and `/scale` under it do not. Now add them:
+
+```bash
+# [mac]
 kubectl patch crd websites.example.com --type=merge -p '{
   "spec":{"versions":[{"name":"v1","served":true,"storage":true,
     "subresources":{"status":{},"scale":{
@@ -175,18 +198,49 @@ kubectl patch crd websites.example.com --type=merge -p '{
 kubectl get websites
 ```
 
-**Your `kubectl get` now has columns.** Which tells you something about `kubectl` you may not have noticed in six acts: it has no knowledge of any kind. Every table you have ever read — Pods, Nodes, PVCs — was rendered from `additionalPrinterColumns` shipped with the resource definition. The CLI is entirely generic; the server tells it what to print.
+**Your `kubectl get` now has columns.** `kubectl` knows no kind. Every table you have read, Pods, Nodes, PVCs, was printed from `additionalPrinterColumns` sent by the server.
 
-The `status` subresource is the more consequential one. It makes `status` a **separate endpoint** — `/status` alongside the object — and that separation exists for a reason you can now derive. Act VI showed you Pods where `spec` was written by you and `status` was written by a controller, and lesson 03 showed a Pod condition written by the kubelet. Two different writers on one document. Splitting them into two endpoints means **permissions can differ**: a controller can be allowed to write `status` and forbidden from touching `spec`, which is exactly what you want from a program whose job is to report on reality rather than change your intent. That distinction becomes load-bearing when you meet the objects that grant those permissions.
-
-And `scale` is a smaller marvel:
+**`status` does nothing by itself.** It is a slot for a report, and nothing writes it yet. What the subresource changes is *who can write where*:
 
 ```bash
-kubectl scale website hello --replicas=4
-kubectl get ws hello -o jsonpath='{.spec.replicas}{"\n"}'
+# [mac]
+kubectl patch ws hello --type=merge -p '{"status":{"ready":"2/2"}}'
+kubectl patch ws hello --subresource=status --type=merge -p '{"status":{"replicas":2,"ready":"2/2"}}'
+kubectl get ws hello -o jsonpath='{.status}{"\n"}'
 ```
 
-**`kubectl scale` works on a kind that did not exist ten minutes ago.** Not because anything special-cased it — because `scale` is a generic subresource, and you told the API server which field in *your* schema plays the role of the replica count. Anything that scales things by calling `/scale` will now scale your kind too, without knowing what it is.
+```
+website.example.com/hello patched (no change)
+website.example.com/hello patched
+{"ready":"2/2","replicas":2}
+```
+
+The main endpoint now ignores `status`, and `/status` ignores `spec`. That is the split Act VI showed on Pods: you write `spec`, a controller writes `status`. Two endpoints mean the permissions can differ, so a controller can be allowed to report and forbidden from changing your intent.
+
+**`scale` is a translation.** `/scale` returns a standard `Scale` object, built from the two paths you named:
+
+```bash
+# [mac]
+kubectl get --raw /apis/example.com/v1/namespaces/default/websites/hello/scale; echo
+kubectl scale website hello --replicas=4
+kubectl get ws
+```
+
+```
+{"kind":"Scale","apiVersion":"autoscaling/v1",…,"spec":{"replicas":2},"status":{"replicas":2}}
+website.example.com/hello scaled
+NAME    REPLICAS   READY
+hello   4          2/2
+```
+
+```
+kubectl scale --replicas=4  ->  /scale  spec.replicas: 4
+                                  |  specReplicasPath
+                                  v
+                            Website .spec.replicas: 4
+```
+
+Anything that scales by calling `/scale` now scales your kind, without knowing what it is. But `READY` still says `2/2`: the number changed and nothing ran, because no loop reads it.
 
 ### Adding the verb
 

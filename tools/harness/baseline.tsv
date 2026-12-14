@@ -233,11 +233,11 @@ course/act-07-workloads/08b-gitops.md	lesson.check-yourself	1
 course/act-07-workloads/08b-gitops.md	lesson.command-location	12
 course/act-07-workloads/08b-gitops.md	lesson.new-words	1
 course/act-07-workloads/08b-gitops.md	lesson.where-you-are-now	1
-course/act-07-workloads/08c-when-the-chart-is-not-yours.md	lesson.command-location	25
+course/act-07-workloads/08c-when-the-chart-is-not-yours.md	lesson.command-location	23
 course/act-07-workloads/08c-when-the-chart-is-not-yours.md	lesson.new-words	1
 course/act-07-workloads/08c-when-the-chart-is-not-yours.md	lesson.prose-length	10
 course/act-07-workloads/08c-when-the-chart-is-not-yours.md	lesson.where-you-are-now	1
-course/act-07-workloads/09-adding-a-kind.md	lesson.command-location	20
+course/act-07-workloads/09-adding-a-kind.md	lesson.command-location	18
 course/act-07-workloads/09-adding-a-kind.md	lesson.new-words	1
 course/act-07-workloads/09-adding-a-kind.md	lesson.prose-length	1
 course/act-07-workloads/09-adding-a-kind.md	lesson.where-you-are-now	1
@@ -349,7 +349,7 @@ course/act-10-cluster-security/08b-who-says-so.md	lesson.command-location	17
 course/act-10-cluster-security/08b-who-says-so.md	lesson.new-words	1
 course/act-10-cluster-security/08b-who-says-so.md	lesson.prose-length	9
 course/act-10-cluster-security/08b-who-says-so.md	lesson.where-you-are-now	1
-course/act-10-cluster-security/08b-who-says-so.md	terms.undefined-acronym	4
+course/act-10-cluster-security/08b-who-says-so.md	terms.undefined-acronym	3
 course/act-10-cluster-security/09-encryption-between-pods.md	lesson.command-location	16
 course/act-10-cluster-security/09-encryption-between-pods.md	lesson.new-words	1
 course/act-10-cluster-security/09-encryption-between-pods.md	lesson.prose-length	18
