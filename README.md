@@ -15,6 +15,8 @@ cd site && npm run dev      # http://localhost:4321
 
 `./setup.sh --check` reports what is missing without installing anything.
 
+On Ubuntu or Xubuntu, run `./setup-linux.sh` from the repository root. Use `./setup-linux.sh --lab-only` for Docker, kind and kubectl. See the [VM setup guide](vm-setup/README.md), [kind walkthrough](course/act-05-kubernetes/kind-on-a-vm.md) and [Linux host commands](reference/linux-host.md).
+
 ## Layout
 
 | Path | What lives there |

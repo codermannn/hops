@@ -8,6 +8,232 @@ That was [the TLS lesson](../act-03-the-internet/05-tls.md), and it named the ho
 
 You have not been idle in the meantime, and it has not been wasted. You have driven TLS, terminated it at an Ingress, read a certificate chain with `openssl s_client`, found a private key sitting in a Secret, and watched a cluster mint certificates for its own components. Every one of those was a *use* of something you could not yet explain. **The question this act answers is not "what is cryptography" but "what exactly was I trusting?"**
 
+## Preface — The mathematics behind hash security
+
+How can a 256-bit hash offer only 128 bits of protection against collisions? A hash gives a file a fixed-length fingerprint. A collision happens when two different files get the same fingerprint. These twelve optional experiments build up to the answer using only arithmetic. You can also [start with hashing](01-hashing.md) and come back when you reach the birthday paradox.
+
+Start with three light switches. Each can be on or off independently. How many settings can you make with one switch, then two, then three? Why?
+
+Open one experiment at a time. Make a prediction, run the block in Python 3, then explain the result aloud before moving on. Change a number and try again if you're unsure. Each block runs on its own.
+
+<details>
+<summary>01 · Counting — can you list every setting exactly once?</summary>
+
+Draw two branches from each setting, one for each position of the new switch. Use 0 for off and 1 for on.
+
+```python
+rows = [""]
+for switch in "ABC":
+    rows = [row + state for row in rows for state in "01"]
+    print(switch, *rows)
+```
+
+Each of the four two-switch settings gives two rows, one ending in 0 and one in 1. That's four groups of two, or eight. If C had three positions instead, how many rows would you draw?
+
+</details>
+
+<details>
+<summary>02 · Powers — what happens when you double the number of switches?</summary>
+
+A bit is one switch. Predict the counts for four and eight bits. Flip a digit below and see what changes.
+
+```python
+bits = "00000101"
+print("value", int(bits, 2))
+for n in (3, 4, 8):
+    print(n, "bits give", 2**n, "settings")
+```
+
+Write **N** for the number of settings and **n** for the bit count. Multiplying 2 by itself n times gives **N = 2^n**. Python writes powers with `**`. Each of 16 left halves can sit beside any of 16 right halves. That's 16 × 16 = 256 outputs for our tiny hash. Why does adding one bit double the count while doubling the bits squares it?
+
+</details>
+
+<details>
+<summary>03 · Logarithms — how many bits can label a million boxes?</summary>
+
+Start at one box. Count doublings until there are enough labels.
+
+```python
+boxes = 1_000_000
+n = 0
+while 2**n < boxes:
+    n += 1
+    print(n, 2**n)
+```
+
+The base-two logarithm, **log₂ N**, asks which power of two gives N. For 256 the answer is exactly 8. A million falls between the counts for 19 and 20 bits, so round up to 20 whole bits. How many bits would 257 outputs need?
+
+</details>
+
+For the remaining experiments imagine an ideal hash. Each **new, distinct input** lands independently in one of N equally likely boxes. Repeating an input always gives the same output. We'll simulate fresh inputs by drawing numbers with replacement.
+
+<details>
+<summary>04 · Probability — will box 42 get exactly one hit in 256 draws?</summary>
+
+```python
+from random import randrange
+for trial in range(10):
+    draws = [randrange(256) for _ in range(256)]
+    print("42:", "*" * draws.count(42), "occupied:", len(set(draws)))
+```
+
+One of 256 boxes is your target. That gives each draw a 1/256 chance. The stars count actual hits. Why can one run have empty boxes and another have several hits on 42?
+
+</details>
+
+<details>
+<summary>05 · Independence — after ten misses, is a hit due?</summary>
+
+Try a coin first, then a die. Imagine the last ten results all missed zero.
+
+```python
+from random import randrange
+for sides in (2, 6):
+    history = [1] * 10
+    print(history, "next draw:", randrange(sides))
+```
+
+The draw uses only the number of sides. No outcome was removed. A fresh hash still has a 1/256 chance of hitting 42. What would change if you drew numbered cards and kept each card out?
+
+</details>
+
+<details>
+<summary>06 · Complements — what is the chance of at least one hit?</summary>
+
+With two boxes and two draws, list 00, 01, 10, 11. If 0 wins, how many sequences lose both times?
+
+```python
+for N, k in [(2, 2), (256, 1), (256, 256)]:
+    miss = 1 - 1/N
+    print(N, k, 1 - miss**k)
+```
+
+Only 11 loses twice. Each draw keeps half the remaining losing paths. In general a miss has probability 1 − 1/N. Multiply that fraction for **k** independent attempts, then subtract from 1 to include every way to win. **P(hit at least once) = 1 − (1 − 1/N)^k**, where P means probability. Why do 256 attempts leave about 37% of searches unsuccessful?
+
+</details>
+
+<details>
+<summary>07 · Expectation — is the average wait also the halfway point?</summary>
+
+Predict which comes first. Watch how many searches finish in each group of 64 attempts.
+
+```python
+from random import randrange
+waits = []
+for trial in range(2000):
+    k = 1
+    while randrange(256) != 42:
+        k += 1
+    waits.append(k)
+for start in range(0, 512, 64):
+    print(start+1, "-" , start+64, "*" * (sum(start < w <= start+64 for w in waits)//10))
+print("mean", sum(waits)/len(waits), "over 512", sum(w > 512 for w in waits))
+for goal in (0.5, 0.99):
+    k = 0
+    while 1 - (255/256)**k < goal:
+        k += 1
+    print(goal, k)
+```
+
+Call the average wait E. Spend one attempt. On a miss you're back at the start, so E = 1 + (255/256) × E. Subtract the repeated part and E/256 = 1, giving E = 256. Long waits pull the mean above the 50% point of 178 attempts. Even 1,177 attempts only just cross 99%. Why can no finite number guarantee a hit?
+
+</details>
+
+<details>
+<summary>08 · Pairs — how many comparisons does a fifth person add?</summary>
+
+Draw A, B, C and D. Connect every pair once. Predict the new lines for E and F.
+
+```python
+people = ""
+for new in "ABCDEF":
+    print(new, [old + new for old in people])
+    people += new
+```
+
+Four people give six lines. E adds four and F adds five. With k people each has k − 1 partners. Counting from both ends counts AB and BA twice, so the number of unique pairs is **k(k − 1)/2**. How many pairs can ten distinct hash inputs produce?
+
+</details>
+
+<details>
+<summary>09 · Birthdays — do 23 people give an even chance of a match?</summary>
+
+Assume 365 equally likely days and independent birthdays. Try 22 and 23 people, then switch to 256 days for our hash.
+
+```python
+from random import randrange
+N, k = 365, 23
+clear = 1
+seen = set()
+for i in range(k):
+    day = randrange(N)
+    print(i+1, day, "repeat" if day in seen else "")
+    seen.add(day)
+    clear *= (N-i)/N
+print("chance of any match", 1-clear)
+```
+
+Given no previous match, i earlier people occupy i different days. The next person must choose one of N − i free days to keep everyone distinct. Multiply those chances, then subtract from 1. At 23 people the result is about 50.7%. Why does a single run without a match fit that prediction?
+
+</details>
+
+<details>
+<summary>10 · Approximation — can we replace all those multiplications?</summary>
+
+Imagine splitting one unit of growth into m equal steps, each earning growth on the previous total. Predict whether the result keeps climbing past 3.
+
+```python
+from math import exp
+for m in (1, 10, 100, 10000):
+    print(m, (1+1/m)**m)
+N, clear = 256, 1
+for k in range(1, 41):
+    clear *= 1-(k-1)/N
+    estimate = 1-exp(-k*(k-1)/(2*N))
+    print(k, round(1-clear, 4), round(estimate, 4))
+```
+
+The growth approaches **e**, about 2.71828. Python's `exp(x)` means e raised to x. For a tiny fraction x, e raised to −x is close to 1 − x. Try comparing `exp(-0.01)` with 0.99. Replace each no-match factor this way. Multiplying powers of the same base adds their exponents, and the numerators 0 through k − 1 sum to the pair count. So **P(collision) ≈ 1 − exp(−k(k − 1)/(2N))**. The symbol ≈ means approximately equal. Why does this work best when each occupied fraction is small?
+
+</details>
+
+<details>
+<summary>11 · Collision complexity — why does a square root appear?</summary>
+
+Predict which search crosses 50% first. Compare the two columns.
+
+```python
+N, clear = 256, 1
+for k in range(1, 179):
+    clear *= 1-(k-1)/N
+    if k in (16, 19, 20, 178):
+        print(k, "target", 1-(1-1/N)**k, "any pair", 1-clear)
+```
+
+An even chance of a collision leaves half the searches clear. **ln 2** is the power that turns e into 2, so exp(−ln 2) = 1/2. Match the exponents from step 10 to get k(k − 1)/(2N) ≈ ln 2. Multiply by 2N. For large k, replacing k − 1 by k gives k² ≈ 2N ln 2.
+
+A square root asks which positive number multiplied by itself gives that value. Thus **k ≈ √(2N ln 2) ≈ 1.1774 × √N**. For 256 outputs the scale is 16, while the exact first whole attempt above 50% is 20. Why would quadrupling N roughly double the collision work?
+
+</details>
+
+<details>
+<summary>12 · Security bits — can you derive the SHA-256 result?</summary>
+
+Start with eight bits. How many bits go in each of two equal halves? Repeat for 256 bits before running this.
+
+```python
+from math import sqrt, log
+for n in (8, 16, 256, 512):
+    N = 2**n
+    print(n, "mean target work", N, "approximate 50% collision work", sqrt(2*log(2)*N))
+```
+
+Two copies of 2^(n/2) multiply to 2^n. Taking the square root therefore halves the exponent. The 50% estimate becomes **1.1774 × 2^(n/2)**. We describe work on the scale of 2^b evaluations as b bits of security, ignoring constant factors. That gives SHA-256 about **128 bits of generic collision security** under the ideal classical model.
+
+Explain it back without formulas. Why do pairs grow roughly fourfold when you double the inputs? Why does that make early collisions roughly four times as likely? Why would 256 bits of generic collision security require a 512-bit output? Which assumptions would fail if every input landed in just a few boxes?
+
+</details>
+
 ## The idea that holds the act together
 
 Here is the move that makes the whole subject tractable, and almost nothing teaches it first.

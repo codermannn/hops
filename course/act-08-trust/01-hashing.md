@@ -81,9 +81,13 @@ Everyone lists these. They are much easier to keep straight if you derive them f
 
 > **Predict first —** SHA-256 gives 256 bits. Roughly how many hashes must an attacker compute to find *some* pair of inputs that collide? The obvious answer is 2^256, or 2^255 for an even chance. Both are wrong, and the true answer is small enough to matter.
 
-The reasoning is the one behind the "birthday paradox": in a room of 23 people two probably share a birthday, even though you need 253 people before one probably shares *yours*. Fixing the target is a much harder problem than finding any match, because with n items you get n(n−1)/2 *pairs* — the pairs grow as the square, so you need only about the square root of the space.
+For the step-by-step derivation, try the [Act VIII maths preface](README.md#preface-the-mathematics-behind-hash-security). Experiment 08 starts with four people and six pairs.
 
-**The square root of 2^256 is 2^128.** So collision resistance is worth **half the bits**, always:
+### What the birthday bound buys you
+
+With 23 people there are 253 pairs to compare. With a fixed birthday there are only 23 chances to match it. That difference is why a generic collision search takes roughly the square root of the output space. **For SHA-256 that means 2^128 evaluations on the scale of the attack.**
+
+These are generic classical work estimates. Weaknesses in a particular algorithm can make real collisions much cheaper.
 
 | Hash | Output bits | Preimage | Collision |
 |---|---|---|---|

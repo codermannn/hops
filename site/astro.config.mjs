@@ -126,6 +126,7 @@ export default defineConfig({
             { slug: 'reference/where-it-lives' },
             { slug: 'reference/how-tools-work' },
             { slug: 'reference/macos' },
+            { slug: 'reference/linux-host' },
             {
               label: 'Under the hood',
               collapsed: true,

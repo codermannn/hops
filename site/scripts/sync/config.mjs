@@ -152,6 +152,7 @@ export const SINGLES = [
   ['reference/where-it-lives.md', 'reference/where-it-lives.md', 7],
   ['reference/how-tools-work.md', 'reference/how-tools-work.md', 8],
   ['reference/macos.md', 'reference/macos.md', 9],
+  ['reference/linux-host.md', 'reference/linux-host.md', 10],
   // Generated from data/curriculum.json by tools/gen_curriculum.py: what is taught where.
   ['docs/curriculum.md', 'curriculum.md', 5],
   // The lab image the lessons run in, next to the capstone that uses it.
@@ -223,6 +224,7 @@ export const CODE_PAGE = { dest: 'capstone/the-code.md', order: 4 };
 /** Supporting pages sort after the numbered lessons, in the order each act's README recommends. */
 export const SUPPORTING_ORDER = {
   'levels.md': 880,
+  'kind-on-a-vm.md': 5,
   'kinds.md': 890,
   'test-yourself.md': 900,
   'diagnose.md': 910,
@@ -230,6 +232,7 @@ export const SUPPORTING_ORDER = {
 
 export const SUPPORTING_LABELS = {
   'levels.md': 'What you can see, and from where',
+  'kind-on-a-vm.md': 'Set up kind in an Ubuntu VM',
   'kinds.md': 'Every built-in kind',
   'test-yourself.md': 'Test yourself',
   'diagnose.md': 'Diagnose it',
