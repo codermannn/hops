@@ -10,227 +10,393 @@ You have not been idle in the meantime, and it has not been wasted. You have dri
 
 ## Preface — The mathematics behind hash security
 
-How can a 256-bit hash offer only 128 bits of protection against collisions? A hash gives a file a fixed-length fingerprint. A collision happens when two different files get the same fingerprint. These twelve optional experiments build up to the answer using only arithmetic. You can also [start with hashing](01-hashing.md) and come back when you reach the birthday paradox.
+Tear a piece of paper into four equal pieces. Draw a dot on three of them. Draw a star on the fourth.
 
-Start with three light switches. Each can be on or off independently. How many settings can you make with one switch, then two, then three? Why?
-
-Open one experiment at a time. Make a prediction, run the block in Python 3, then explain the result aloud before moving on. Change a number and try again if you're unsure. Each block runs on its own.
-
-<details>
-<summary>01 · Counting — can you list every setting exactly once?</summary>
-
-Draw two branches from each setting, one for each position of the new switch. Use 0 for off and 1 for on.
-
-```python
-rows = [""]
-for switch in "ABC":
-    rows = [row + state for row in rows for state in "01"]
-    print(switch, *rows)
+```text
+[ ● ]   [ ● ]   [ ● ]   [ ★ ]
 ```
 
-Each of the four two-switch settings gives two rows, one ending in 0 and one in 1. That's four groups of two, or eight. If C had three positions instead, how many rows would you draw?
+Fold them alike, put them in a bag and give it a good shake. Reach in without looking.
+
+**What could you see when you open your piece?**
+
+A dot or a star. Two possibilities.
+
+**If you had to bet your last biscuit, which would you pick?**
+
+Probably the dot. Spread the pieces out again. Point to every piece that would win you the biscuit if you picked “dot”. Now do the same for “star”.
+
+Three ways to win. One way to win. Yet there are still only two pictures to choose between.
+
+That little puzzle will take us all the way to a question about computers. Why is it so much easier to find **two files that share a fingerprint** than to find **a file with one particular fingerprint**?
+
+### What could happen? How likely is it?
+
+Imagine that each piece is just as easy to pick as any other. Each gets one equal share of the chance. There are four pieces, so each share is a quarter.
+
+| What you ask for | Pieces that would do it | Chance |
+| --- | --- | --- |
+| A star | ★ | 1 out of 4, or 25% |
+| A dot | ● ● ● | 3 out of 4, or 75% |
+| Either picture | ● ● ● ★ | 4 out of 4, or 100% |
+| A moon | None | 0 out of 4, or 0% |
+
+**Possible** means there's a way it could happen. **Probability** tells you how much of the chance it gets. The little mark % means “out of a hundred”. A quarter of a hundred is 25.
+
+Draw a star over one dot. Did you make a new picture possible? Did you make a star more likely?
+
+You still have dots and stars. Now two pieces out of four win for each picture. **The list of possibilities stayed the same while the probabilities changed.**
+
+One more twist. Suppose the star is on a piece so big it catches your fingers most of the time. Can you still work out its chance just by counting pieces? You'd need to know how often your fingers catch it. Counting works when the things you count have equal chances.
+
+### Give each piece a name
+
+Go back to three dots and one star. Someone wants to know *which* dot you drew. How could you tell them?
+
+Draw two little lamps on the back of each piece. An empty circle means off. A filled circle means on. Give each piece a different pattern.
+
+```text
+picture       ●      ●      ●      ★
+lamps        ○ ○    ○ ●    ● ○    ● ●
+short name    00     01     10     11
+```
+
+Now “I drew 01” tells us exactly which piece you got. Read that as “off, on”. Each place that can hold a 0 or a 1 is called a **bit**.
+
+Try the next three games with your finger on the page. Each opens to show the reasoning. The Python experiments are optional. To run one, save its block as `experiment.py` and run `python3 experiment.py` in a terminal in that folder. Each runs on its own on your computer.
+
+<details>
+<summary>01 · Add a third lamp. How many names can you make?</summary>
+
+Take each old name and make two copies. End one in 0 and the other in 1.
+
+```text
+00 → 000  001
+01 → 010  011
+10 → 100  101
+11 → 110  111
+```
+
+Four old names, two endings each. That's eight. This is why we multiply. You can point to both children of every old name.
+
+```python
+names = [""]
+for lamp in range(1, 4):
+    longer = []
+    for name in names:
+        longer.append(name + "0")
+        longer.append(name + "1")
+    names = longer
+    print(lamp, *names)
+```
+
+What if the last lamp is broken and always off? Cover the right column. Only four names remain. The extra lamp helped because it gave us a choice.
 
 </details>
 
 <details>
-<summary>02 · Powers — what happens when you double the number of switches?</summary>
+<summary>02 · How many names can eight lamps make?</summary>
 
-A bit is one switch. Predict the counts for four and eight bits. Flip a digit below and see what changes.
+Start with one blank piece. Double the number of names each time you add a working lamp.
 
-```python
-bits = "00000101"
-print("value", int(bits, 2))
-for n in (3, 4, 8):
-    print(n, "bits give", 2**n, "settings")
+```text
+lamps    0   1   2   3   4   5   6    7    8
+names    1   2   4   8  16  32  64  128  256
 ```
 
-Write **N** for the number of settings and **n** for the bit count. Multiplying 2 by itself n times gives **N = 2^n**. Python writes powers with `**`. Each of 16 left halves can sit beside any of 16 right halves. That's 16 × 16 = 256 outputs for our tiny hash. Why does adding one bit double the count while doubling the bits squares it?
+Writing 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 gets tiresome. We write **2⁸** instead. The raised number, the **exponent**, tells you how many twos you multiplied. Python writes it as `2**8`.
+
+```python
+for lamps in range(9):
+    print(lamps, 2**lamps)
+```
+
+Four lamps give 16 names. Add one lamp and you get 32. Add a whole second row of four and each of the 16 first rows can go with any of 16 second rows. That's 16 × 16 = 256. Doubling the number of lamps squares the number of names.
 
 </details>
 
 <details>
-<summary>03 · Logarithms — how many bits can label a million boxes?</summary>
+<summary>03 · Turn it around. How many lamps do you need for 32 pieces?</summary>
 
-Start at one box. Count doublings until there are enough labels.
+Find 32 on the bottom line above. Look up. Five lamps.
 
-```python
-boxes = 1_000_000
-n = 0
-while 2**n < boxes:
-    n += 1
-    print(n, 2**n)
+A **logarithm** asks that question backwards. Read **log₂ 32** aloud as “How many doublings take me from one to 32?” The little 2 tells you to double.
+
+```text
+2⁵ = 32        I know the lamps. Tell me the names.
+log₂ 32 = 5    I know the names. Tell me the lamps.
 ```
 
-The base-two logarithm, **log₂ N**, asks which power of two gives N. For 256 the answer is exactly 8. A million falls between the counts for 19 and 20 bits, so round up to 20 whole bits. How many bits would 257 outputs need?
+What if a friend brings one more piece? Five lamps are full. Six give 64 names, so 31 go spare. The exact log₂ of 33 lies between 5 and 6. For whole lamps we round up.
+
+```python
+pieces = 33
+lamps = 0
+while 2**lamps < pieces:
+    lamps += 1
+print(lamps, "lamps give", 2**lamps, "names")
+```
+
+Try 257. Eight lamps fall one name short, so you need nine.
 
 </details>
 
-For the remaining experiments imagine an ideal hash. Each **new, distinct input** lands independently in one of N equally likely boxes. Repeating an input always gives the same output. We'll simulate fresh inputs by drawing numbers with replacement.
+### Put the pieces back in the bag
+
+Keep the four names 00, 01, 10 and 11. Put the star on 11. Shake well, pick a piece, write down its name **and put it back**. Shake again before every pick.
+
+With two lamps we made four names. With four equally likely pieces, the chance of drawing one particular name is **1/4**. Every extra lamp doubles the number of names. If we put one identical folded piece in the bag for every name, that halves the chance of drawing the particular one we want.
+
+| Lamps | Possible names | Chance of one chosen name per draw |
+| --- | --- | --- |
+| 1 | 2 | 1/2 |
+| 2 | 4 | 1/4 |
+| 3 | 8 | 1/8 |
+| 8 | 256 | 1/256 |
+
+Follow a row in either direction. Powers tell you how many names. Logarithms tell you how many lamps. Equal chances let you turn the count into a probability.
 
 <details>
-<summary>04 · Probability — will box 42 get exactly one hit in 256 draws?</summary>
+<summary>04 · Four picks. Must the star appear once?</summary>
+
+Try it. You might draw 00, 00, 01, 10. You might even draw four stars. Putting the piece back lets the same name come up again.
 
 ```python
-from random import randrange
-for trial in range(10):
-    draws = [randrange(256) for _ in range(256)]
-    print("42:", "*" * draws.count(42), "occupied:", len(set(draws)))
+from random import choice
+bag = ["00", "01", "10", "11"]
+for game in range(10):
+    picks = [choice(bag) for turn in range(4)]
+    print(*picks, "stars", picks.count("11"))
 ```
 
-One of 256 boxes is your target. That gives each draw a 1/256 chance. The stars count actual hits. Why can one run have empty boxes and another have several hits on 42?
-
-</details>
-
-<details>
-<summary>05 · Independence — after ten misses, is a hit due?</summary>
-
-Try a coin first, then a die. Imagine the last ten results all missed zero.
-
-```python
-from random import randrange
-for sides in (2, 6):
-    history = [1] * 10
-    print(history, "next draw:", randrange(sides))
-```
-
-The draw uses only the number of sides. No outcome was removed. A fresh hash still has a 1/256 chance of hitting 42. What would change if you drew numbered cards and kept each card out?
-
-</details>
-
-<details>
-<summary>06 · Complements — what is the chance of at least one hit?</summary>
-
-With two boxes and two draws, list 00, 01, 10, 11. If 0 wins, how many sequences lose both times?
-
-```python
-for N, k in [(2, 2), (256, 1), (256, 256)]:
-    miss = 1 - 1/N
-    print(N, k, 1 - miss**k)
-```
-
-Only 11 loses twice. Each draw keeps half the remaining losing paths. In general a miss has probability 1 − 1/N. Multiply that fraction for **k** independent attempts, then subtract from 1 to include every way to win. **P(hit at least once) = 1 − (1 − 1/N)^k**, where P means probability. Why do 256 attempts leave about 37% of searches unsuccessful?
+“One in four” describes the chance on each pick. A bag that remembers nothing about your last four turns can't arrange for exactly one star in every group of four.
 
 </details>
 
 <details>
-<summary>07 · Expectation — is the average wait also the halfway point?</summary>
+<summary>05 · Three dots in a row. Is the star due?</summary>
 
-Predict which comes first. Watch how many searches finish in each group of 64 attempts.
+Look inside the bag. If you put each piece back, you see three dots and one star. The next pick still has a one-in-four chance. When knowing the earlier picks leaves the next chance unchanged, we call the picks **independent**.
+
+Now keep each dot on the table. After three dots, only the star is left. This time the next pick is certain. The difference is right there in the bag.
+
+```python
+from random import choice
+bag = ["00", "01", "10", "11"]
+print("Pieces available with replacement", bag)
+for dot in ["00", "01", "10"]:
+    bag.remove(dot)
+print("Without replacement", choice(bag))
+```
+
+</details>
+
+<details>
+<summary>06 · What chance do you have of seeing a star in two picks?</summary>
+
+Put every piece back after each pick. Each row below is a possible first pick. Each column is a possible second pick. Mark a win if either pick gives you 11.
+
+```text
+           second pick
+           00  01  10  11
+first  00   ·   ·   ·   W
+pick   01   ·   ·   ·   W
+       10   ·   ·   ·   W
+       11   W   W   W   W
+```
+
+Seven wins out of sixteen equally likely paths. Why not eight? The bottom right corner wins on both picks. It's still only one path.
+
+Here's a trick that works even when the table gets too big to draw. Count the misses. Three of four first picks miss. For each of those, three of four second picks miss. That's 3/4 **of** 3/4, or 9/16. The rest win. One whole table minus 9/16 leaves 7/16.
+
+```python
+for picks in (1, 2, 4, 10):
+    all_misses = (3/4)**picks
+    print(picks, "picks, chance of a win", 1 - all_misses)
+```
+
+For **N** equally likely names and **k** independent picks, the same reasoning gives **1 − (1 − 1/N)^k**. Read it from the inside out. One name wins. All the others miss. Multiply the miss chance for every pick. Take those losing paths away from the whole.
+
+</details>
+
+<details>
+<summary>07 · If the average wait is four picks, when have half the players won?</summary>
+
+Imagine 64 people playing with separate bags. On average a quarter win on the first pick, leaving 48. A quarter of those win next, leaving 36. Another quarter win, leaving 27. By the third pick, more than half have won on average.
+
+Some unlucky players keep going for a long time. Their waits pull up the average.
 
 ```python
 from random import randrange
 waits = []
-for trial in range(2000):
-    k = 1
-    while randrange(256) != 42:
-        k += 1
-    waits.append(k)
-for start in range(0, 512, 64):
-    print(start+1, "-" , start+64, "*" * (sum(start < w <= start+64 for w in waits)//10))
-print("mean", sum(waits)/len(waits), "over 512", sum(w > 512 for w in waits))
-for goal in (0.5, 0.99):
-    k = 0
-    while 1 - (255/256)**k < goal:
-        k += 1
-    print(goal, k)
+for player in range(10000):
+    picks = 1
+    while randrange(4) != 3:
+        picks += 1
+    waits.append(picks)
+print("average wait", sum(waits) / len(waits))
+print("won by pick three", sum(w <= 3 for w in waits) / len(waits))
 ```
 
-Call the average wait E. Spend one attempt. On a miss you're back at the start, so E = 1 + (255/256) × E. Subtract the repeated part and E/256 = 1, giving E = 256. Long waits pull the mean above the 50% point of 178 attempts. Even 1,177 attempts only just cross 99%. Why can no finite number guarantee a hit?
+Why is the average exactly four in the model? Call the average wait W. Everyone spends one pick. Three quarters of the time you miss and face the original bag again, with the same average wait ahead. So W = 1 + ¾ × W. Take away three quarters of W from both sides. A quarter of W is one pick. All of W is four.
+
+</details>
+
+### Change just one rule to win much sooner
+
+Keep drawing, writing down names and putting the pieces back. This time **any name you've seen before wins**.
+
+Try the sequence `01, 10, 01`. Did you draw the star? No. Did you get a repeat? Yes, on pick three.
+
+Imagine a computer gives each file a short name called a **hash**. Think of it as a fingerprint. In our game, every time a *new* file arrives we draw a name and write it next to the file. If the very same file comes back, we look up its old name. A real hash function calculates the same answer every time. The bag lets us model how the answers for different files might be spread out.
+
+When **two different files get the same name**, we call it a **collision**. We'll assume each new file gets an independent, equally likely pick. That's the ideal hash model.
+
+<details>
+<summary>08 · Why does each new file give you more chances to match?</summary>
+
+Put four files called A, B, C and D on the table. Point at every pair once.
+
+```text
+A arrives     nobody to compare with
+B arrives     AB
+C arrives     AC  BC
+D arrives     AD  BD  CD
+```
+
+Four files, six pairs. Bring E to the table and you get four more pairs. For the star game E has just one target. For the repeat game, if nobody has won yet, E can match any of four different names.
+
+```python
+for files in (4, 5, 10, 20):
+    print(files, "files", files * (files - 1) // 2, "pairs")
+```
+
+Each of k files can point to k − 1 others. That counts AB and BA separately, so divide by two. We get **k(k − 1)/2** pairs. Ten files give 45 pairs. Twenty give 190, a little over four times as many.
 
 </details>
 
 <details>
-<summary>08 · Pairs — how many comparisons does a fifth person add?</summary>
+<summary>09 · With four names, how likely is a repeat by pick three?</summary>
 
-Draw A, B, C and D. Connect every pair once. Predict the new lines for E and F.
+The first pick is always fresh. Three of four names keep the second pick fresh. If those two differ, only two of four keep the third fresh.
+
+So the chance of staying clear is 1 × 3/4 × 2/4 = 6/16. The other **10/16** have a repeat. Even though each draw is independent, the list of names to avoid grows.
+
+Replace names with birthdays. A shared birthday is a repeat. Assuming independent birthdays and 365 equally likely days, how many people would you invite for an even chance of a match?
 
 ```python
-people = ""
-for new in "ABCDEF":
-    print(new, [old + new for old in people])
-    people += new
+for names, picks in [(4, 3), (365, 22), (365, 23)]:
+    clear = 1
+    for used in range(picks):
+        clear *= (names - used) / names
+    print(picks, "picks, chance of a repeat", 1 - clear)
 ```
 
-Four people give six lines. E adds four and F adds five. With k people each has k − 1 partners. Counting from both ends counts AB and BA twice, so the number of unique pairs is **k(k − 1)/2**. How many pairs can ten distinct hash inputs produce?
+At 22 people it's about 47.6%. At 23 it's 50.7%. Nobody had to match *your* birthday. Any two guests could match each other.
+
+</details>
+
+### How big a bag would a computer need?
+
+Imagine 256 names. Finding one chosen name takes 256 picks on average. For a repeat, just 20 picks already give you a better than even chance. Where did that enormous difference come from?
+
+<details>
+<summary>10 · Can you find the halfway point without guessing?</summary>
+
+Keep the fraction of games that are still clear of repeats. Each pick shrinks that fraction. Stop when half or fewer are clear.
+
+```python
+for names in (16, 64, 256, 1024, 4096):
+    clear = 1
+    picks = 0
+    while clear > 0.5:
+        clear *= (names - picks) / names
+        picks += 1
+    print(names, "names need", picks, "picks")
+```
+
+You get 5, 10, 20, 38 and 76 picks. Each time we put **four times** as many names in the bag, we need about **twice** as many picks. Try to explain that with pairs before opening the next game.
 
 </details>
 
 <details>
-<summary>09 · Birthdays — do 23 people give an even chance of a match?</summary>
+<summary>11 · Why does a square root show up?</summary>
 
-Assume 365 equally likely days and independent birthdays. Try 22 and 23 people, then switch to 256 days for our hash.
+With four times as many names, any one pair is a quarter as likely to match. To make up for that, we want about four times as many pairs. Doubling the picks does just that.
+
+A square root runs squaring backwards. Sixteen rows of sixteen make 256 squares. So √256 = 16. The pair count grows roughly like the square of the picks, so the number of picks needed for a good chance of a repeat grows roughly like **√N**.
+
+Why did we get 20 instead of 16? A square root tells us how the work grows. For the precise halfway point we can use the previous game. Here is a check of the two games side by side.
 
 ```python
-from random import randrange
-N, k = 365, 23
 clear = 1
-seen = set()
-for i in range(k):
-    day = randrange(N)
-    print(i+1, day, "repeat" if day in seen else "")
-    seen.add(day)
-    clear *= (N-i)/N
-print("chance of any match", 1-clear)
+for picks in range(1, 21):
+    clear *= (256 - picks + 1) / 256
+    if picks in (16, 19, 20):
+        print(picks, "star", 1 - (255/256)**picks, "repeat", 1 - clear)
 ```
 
-Given no previous match, i earlier people occupy i different days. The next person must choose one of N − i free days to keep everyone distinct. Multiply those chances, then subtract from 1. At 23 people the result is about 50.7%. Why does a single run without a match fit that prediction?
+At 20 picks, the star has about a 7.5% chance and a repeat about a 53.3% chance. Same bag, same picks, different question.
 
 </details>
 
 <details>
-<summary>10 · Approximation — can we replace all those multiplications?</summary>
+<summary>Optional maths · Where does the more precise estimate 1.177 × √N come from?</summary>
 
-Imagine splitting one unit of growth into m equal steps, each earning growth on the previous total. Predict whether the result keeps climbing past 3.
+Look back at the chance of staying clear. With 256 names, the first few factors are 1, then 1 − 1/256, then 1 − 2/256. We need a shortcut for multiplying many numbers just below one.
 
-```python
-from math import exp
-for m in (1, 10, 100, 10000):
-    print(m, (1+1/m)**m)
-N, clear = 256, 1
-for k in range(1, 41):
-    clear *= 1-(k-1)/N
-    estimate = 1-exp(-k*(k-1)/(2*N))
-    print(k, round(1-clear, 4), round(estimate, 4))
+The number **e** is about 2.71828. One way to meet it is to multiply 1.01 by itself 100 times, then 1.001 a thousand times. As the steps get smaller, the result approaches e.
+
+Python writes e raised to x as `exp(x)`. For small x, `exp(-x)` is very close to 1 − x. At 0.01 you get 0.99005 instead of 0.99. At 0.5 you get 0.607 instead of 0.5. That tells us why the shortcut works best when only a small fraction of names have been used.
+
+Replace each factor by that close neighbour. Multiplying powers of the same base adds their exponents, just as 2³ × 2² = 2⁵. The numbers we add on top are 0 + 1 + 2 and so on up to k − 1. That's the pair count from game 8.
+
+```text
+chance of no repeat ≈ exp(−number of pairs / N)
 ```
 
-The growth approaches **e**, about 2.71828. Python's `exp(x)` means e raised to x. For a tiny fraction x, e raised to −x is close to 1 − x. Try comparing `exp(-0.01)` with 0.99. Replace each no-match factor this way. Multiplying powers of the same base adds their exponents, and the numerators 0 through k − 1 sum to the pair count. So **P(collision) ≈ 1 − exp(−k(k − 1)/(2N))**. The symbol ≈ means approximately equal. Why does this work best when each occupied fraction is small?
+The sign ≈ means “about equal”. What exponent gives us half? Just as log₂ asks for an exponent on 2, **ln** asks for an exponent on e. Raising e to ln 2 gives 2. Using the negative exponent gives its reciprocal, 1/2. So we want about N × ln 2 pairs.
+
+For large k, the pair count k(k − 1)/2 is close to k²/2. Double both sides and take the square root.
+
+```text
+k² ≈ 2 × N × ln 2
+k  ≈ √(2 × ln 2) × √N ≈ 1.177 × √N
+```
 
 </details>
 
 <details>
-<summary>11 · Collision complexity — why does a square root appear?</summary>
+<summary>12 · How can a 256-bit fingerprint give about 128 bits of collision security?</summary>
 
-Predict which search crosses 50% first. Compare the two columns.
+Watch the units. Our little bag had **256 names**, which took eight lamps. A 256-bit fingerprint has **256 lamps**. It can display 2²⁵⁶ names.
+
+Split the lamps into two rows of 128. Each row has 2¹²⁸ settings. Every top row can go with every bottom row. The two counts multiply to give 2²⁵⁶. So the square root of 2²⁵⁶ is 2¹²⁸.
 
 ```python
-N, clear = 256, 1
-for k in range(1, 179):
-    clear *= 1-(k-1)/N
-    if k in (16, 19, 20, 178):
-        print(k, "target", 1-(1-1/N)**k, "any pair", 1-clear)
+for bits in (8, 16, 256, 512):
+    print(bits, "bits give", 2**bits, "names")
+    print("square root of that count", 2**(bits // 2))
 ```
 
-An even chance of a collision leaves half the searches clear. **ln 2** is the power that turns e into 2, so exp(−ln 2) = 1/2. Match the exponents from step 10 to get k(k − 1)/(2N) ≈ ln 2. Multiply by 2N. For large k, replacing k − 1 by k gives k² ≈ 2N ln 2.
+We describe work on the scale of 2¹²⁸ tries as **128 bits of security**. That's the logarithm question again. How many doublings of the work does it take to get there?
 
-A square root asks which positive number multiplied by itself gives that value. Thus **k ≈ √(2N ln 2) ≈ 1.1774 × √N**. For 256 outputs the scale is 16, while the exact first whole attempt above 50% is 20. Why would quadrupling N roughly double the collision work?
+Under the ideal classical model, finding any collision for SHA-256 takes work on that scale. Finding a match for one particular fingerprint takes about 2²⁵⁶ tries on average. The fingerprint stays 256 bits long in both games.
 
 </details>
 
+### Can you teach the game to someone else?
+
+Make eight pieces. Give each a different three-bit name. Draw a star on two of them. Ask a friend which is easiest on the first pick — getting a star, getting exactly 101, or getting a repeat. Explain your prediction before you draw.
+
 <details>
-<summary>12 · Security bits — can you derive the SHA-256 result?</summary>
+<summary>Check your reasoning</summary>
 
-Start with eight bits. How many bits go in each of two equal halves? Repeat for 256 bits before running this.
+Two pieces win a star, so its chance is 2/8. Exactly one wins 101, so its chance is 1/8. A repeat is impossible on the first pick because there's nothing to match.
 
-```python
-from math import sqrt, log
-for n in (8, 16, 256, 512):
-    N = 2**n
-    print(n, "mean target work", N, "approximate 50% collision work", sqrt(2*log(2)*N))
-```
+Now put the piece back. On the second pick there's one previous name to match. If the first two names differ, on the third pick there are two. The chance of drawing 101 stays at 1/8 throughout.
 
-Two copies of 2^(n/2) multiply to 2^n. Taking the square root therefore halves the exponent. The 50% estimate becomes **1.1774 × 2^(n/2)**. We describe work on the scale of 2^b evaluations as b bits of security, ignoring constant factors. That gives SHA-256 about **128 bits of generic collision security** under the ideal classical model.
-
-Explain it back without formulas. Why do pairs grow roughly fourfold when you double the inputs? Why does that make early collisions roughly four times as likely? Why would 256 bits of generic collision security require a 512-bit output? Which assumptions would fail if every input landed in just a few boxes?
+That's the whole trick behind the birthday problem. The chosen name stays put. The list of names that would give you a repeat keeps growing until you win.
 
 </details>
 

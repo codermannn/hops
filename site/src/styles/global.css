@@ -1,15 +1,5 @@
-/* ============================================================================
-   global.css — structure and components only. Colour belongs to the theme.
-
-   `starlight-theme-flexoki` owns the palette and the type scale. Everything below is keyed to
-   Starlight's own variables (`--sl-color-*`, `--sl-text-*`) rather than to any literal hue, so
-   swapping the theme restyles this file for free. That's deliberate: the previous version hard-coded
-   a palette in unlayered `:root` rules, which would have overridden any theme installed on top.
-
-   Tailwind, daisyUI and @astrojs/starlight-tailwind have been removed — nothing used them once the
-   landing page moved to real component classes, and they were a standing source of conflict.
-   ============================================================================ */
-
+/* Flexoki supplies the type scale and syntax highlighting. Shared Starlight
+   colours keep the course, navigation and landing page in sync. */
 @import './tokens.css';
 
 :root {
@@ -18,31 +8,51 @@
   --sl-nav-height: 4rem;
 }
 
-/* ── Borders ─────────────────────────────────────────────────────────────────
-   Flexoki declares `--sl-color-hairline: var(--sl-color-gray-6)` — and nearly every container in this
-   file is `background: var(--sl-color-gray-6)` with `border: 1px solid var(--sl-color-hairline)`. Those
-   are the same colour, so every one of those borders was painting the fill directly beneath it: a
-   1.00:1 edge on the act cards, the figures, the diagram surfaces, the details reveals, the progress
-   panel, and the rule under every h2 in the course. It looked deliberate — nothing was visibly broken,
-   there just wasn't an edge anywhere on the site.
-
-   Two values, because a card edge and a control edge have different jobs. Measured against Flexoki's
-   own greys, in both themes:
-
-     gray-4   vs panel 2.34 (dark) / 2.89 (light)   — clearly perceptible, still quiet
-     gray-3   vs panel 4.67 (dark) / 4.01 (light)   — passes the 3:1 WCAG needs for a UI boundary
-
-   Decorative edges take gray-4: a card is identified by its fill and its content, not its outline, so
-   the 3:1 rule doesn't bind and gray-3 all round would read as a wireframe. Anything you can type in
-   or click takes gray-3 via `--kz-border-control`, because there the border IS what says "control" —
-   `.predict__input` sits on the page background, so at gray-6 it was an invisible text field, which is
-   a poor showing for the course's signature device.
-
-   Flexoki sets hairline inside `@layer flexoki` on `:root`; this file is unlayered, so it wins. */
+/* Dark mode is Starlight's default. Gray 3 carries secondary text and
+   control outlines, while gray 4 separates decorative surfaces. */
 :root {
+  --sl-color-black: #141b2b;
+  --sl-color-gray-6: #202b40;
+  --sl-color-gray-5: #30405a;
+  --sl-color-gray-4: #50617c;
+  --sl-color-gray-3: #a9b8d1;
+  --sl-color-gray-2: #d2dced;
+  --sl-color-gray-1: #e4eafa;
+  --sl-color-white: #f0f2ff;
+  --sl-color-accent-low: #353762;
+  --sl-color-accent: #b2adff;
+  --sl-color-accent-high: #cdcaff;
+  --sl-color-bg-sidebar: #1b2137;
+  --sl-color-bg-nav: #202641;
+  --kz-heading: #b9ceff;
+  --kz-subheading: #80d8c6;
   --sl-color-hairline: var(--sl-color-gray-4);
   --kz-border-control: var(--sl-color-gray-3);
 }
+
+:root[data-theme='light'] {
+  --sl-color-black: #fcfbf8;
+  --sl-color-gray-7: #f6f6fb;
+  --sl-color-gray-6: #eef1f8;
+  --sl-color-gray-5: #dbe1ef;
+  --sl-color-gray-4: #b3bfd4;
+  --sl-color-gray-3: #52617b;
+  --sl-color-gray-2: #303c50;
+  --sl-color-gray-1: #24314a;
+  --sl-color-white: #1c2945;
+  --sl-color-accent-low: #e4e1fc;
+  --sl-color-accent: #5546a3;
+  --sl-color-accent-high: #40347e;
+  --sl-color-bg-sidebar: #f1f1fa;
+  --sl-color-bg-nav: #ebeaf8;
+  --kz-heading: #304c84;
+  --kz-subheading: #146860;
+}
+
+.sl-markdown-content h2 { color: var(--kz-heading); }
+.sl-markdown-content h3 { color: var(--kz-subheading); }
+.sl-markdown-content th { background: var(--sl-color-gray-6); }
+.sl-markdown-content summary::marker { color: var(--sl-color-text-accent); }
 
 /* ── Type scale ─────────────────────────────────────────────────────────────
    Flexoki derives its *entire* scale — every `--sl-text-*`, including `--sl-text-h1` and
